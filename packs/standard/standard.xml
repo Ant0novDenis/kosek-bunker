@@ -124,6 +124,378 @@
     </card>
   </bunker>
 
+  <actionCard id="swap-prof" target="chosen" phases="turns discussion">
+    <title lang="ru">Обмен профессиями</title>
+    <title lang="en">Career swap</title>
+    <text lang="ru">Поменяйтесь профессиями с выбранным игроком.</text>
+    <text lang="en">Swap professions with a chosen player.</text>
+    <effects>
+      <swapCategory category="profession" />
+    </effects>
+  </actionCard>
+
+  <actionCard id="swap-baggage" target="chosen">
+    <title lang="ru">Обмен багажом</title>
+    <title lang="en">Luggage swap</title>
+    <text lang="ru">Поменяйтесь багажом с выбранным игроком.</text>
+    <text lang="en">Swap baggage with a chosen player.</text>
+    <effects>
+      <swapCategory category="baggage" />
+    </effects>
+  </actionCard>
+
+  <actionCard id="swap-health" target="chosen">
+    <title lang="ru">Чужая медкарта</title>
+    <title lang="en">Mixed-up records</title>
+    <text lang="ru">Поменяйтесь картами здоровья с выбранным игроком.</text>
+    <text lang="en">Swap health cards with a chosen player.</text>
+    <effects>
+      <swapCategory category="health" />
+    </effects>
+  </actionCard>
+
+  <actionCard id="expose-health" target="chosen">
+    <title lang="ru">Медосмотр</title>
+    <title lang="en">Check-up</title>
+    <text lang="ru">Здоровье выбранного игрока открывается всем.</text>
+    <text lang="en">The chosen player’s health is revealed to everyone.</text>
+    <effects>
+      <revealCategory category="health" />
+    </effects>
+  </actionCard>
+
+  <actionCard id="expose-phobia" target="chosen">
+    <title lang="ru">Допрос</title>
+    <title lang="en">Interrogation</title>
+    <text lang="ru">Фобия выбранного игрока открывается всем.</text>
+    <text lang="en">The chosen player’s phobia is revealed to everyone.</text>
+    <effects>
+      <revealCategory category="phobia" />
+    </effects>
+  </actionCard>
+
+  <actionCard id="expose-fact" target="chosen">
+    <title lang="ru">Компромат</title>
+    <title lang="en">Dirt</title>
+    <text lang="ru">Один факт выбранного игрока открывается всем.</text>
+    <text lang="en">One fact about the chosen player is revealed.</text>
+    <effects>
+      <revealCategory category="fact" />
+    </effects>
+  </actionCard>
+
+  <actionCard id="heal" target="self">
+    <title lang="ru">Чудесное исцеление</title>
+    <title lang="en">Miracle cure</title>
+    <text lang="ru">Замените своё здоровье на случайную карту «здоров».</text>
+    <text lang="en">Replace your health with a random healthy card.</text>
+    <effects>
+      <rerollCategory category="health" tag="healthy" />
+    </effects>
+  </actionCard>
+
+  <actionCard id="retrain" target="self">
+    <title lang="ru">Переобучение</title>
+    <title lang="en">Retraining</title>
+    <text lang="ru">Замените свою профессию на случайную из колоды.</text>
+    <text lang="en">Replace your profession with a random one from the deck.</text>
+    <effects>
+      <rerollCategory category="profession" />
+    </effects>
+  </actionCard>
+
+  <actionCard id="lost-baggage" target="chosen">
+    <title lang="ru">Потерянный багаж</title>
+    <title lang="en">Lost luggage</title>
+    <text lang="ru">Багаж выбранного игрока заменяется случайным.</text>
+    <text lang="en">The chosen player’s baggage is replaced with a random one.</text>
+    <effects>
+      <rerollCategory category="baggage" />
+    </effects>
+  </actionCard>
+
+  <actionCard id="theft" target="chosen">
+    <title lang="ru">Кража</title>
+    <title lang="en">Theft</title>
+    <text lang="ru">Заберите багаж выбранного игрока себе; ему достанется случайный.</text>
+    <text lang="en">Take the chosen player’s baggage; they get a random one.</text>
+    <effects>
+      <stealCard category="baggage" />
+    </effects>
+  </actionCard>
+
+  <actionCard id="shuffle-hobby">
+    <title lang="ru">Перетасовка хобби</title>
+    <title lang="en">Hobby shuffle</title>
+    <text lang="ru">Хобби всех игроков перемешиваются.</text>
+    <text lang="en">Everyone’s hobbies are shuffled.</text>
+    <effects>
+      <shuffleCategory category="hobby" />
+    </effects>
+  </actionCard>
+
+  <actionCard id="night-talk" phases="discussion">
+    <title lang="ru">Ночь откровений</title>
+    <title lang="en">Night of confessions</title>
+    <text lang="ru">Черты характера всех игроков перемешиваются.</text>
+    <text lang="en">Everyone’s personality cards are shuffled.</text>
+    <effects>
+      <shuffleCategory category="trait" />
+    </effects>
+  </actionCard>
+
+  <actionCard id="immunity" target="self" phases="voting revote">
+    <title lang="ru">Неприкосновенность</title>
+    <title lang="en">Immunity</title>
+    <text lang="ru">В этом голосовании против вас голосовать нельзя.</text>
+    <text lang="en">Nobody can vote against you in this vote.</text>
+    <effects>
+      <immunity />
+    </effects>
+  </actionCard>
+
+  <actionCard id="defend" target="chosen" phases="voting">
+    <title lang="ru">Заступничество</title>
+    <title lang="en">Defence</title>
+    <text lang="ru">В этом голосовании выбранного игрока изгнать нельзя.</text>
+    <text lang="en">The chosen player cannot be exiled in this vote.</text>
+    <effects>
+      <immunity />
+    </effects>
+  </actionCard>
+
+  <actionCard id="double" phases="voting revote">
+    <title lang="ru">Решающий голос</title>
+    <title lang="en">Casting vote</title>
+    <text lang="ru">Ваш голос в этом голосовании считается за два.</text>
+    <text lang="en">Your vote counts double in this vote.</text>
+    <effects>
+      <doubleVote />
+    </effects>
+  </actionCard>
+
+  <actionCard id="cancel" phases="voting revote">
+    <title lang="ru">Сорванное голосование</title>
+    <title lang="en">Disrupted vote</title>
+    <text lang="ru">Голосование отменяется и начинается заново.</text>
+    <text lang="en">The vote is cancelled and starts again.</text>
+    <effects>
+      <cancelVote />
+    </effects>
+  </actionCard>
+
+  <actionCard id="extra-bed">
+    <title lang="ru">Дополнительная койка</title>
+    <title lang="en">Extra bunk</title>
+    <text lang="ru">В бункере на одно место больше.</text>
+    <text lang="en">The bunker gets one more seat.</text>
+    <effects>
+      <changeSeats delta="1" />
+    </effects>
+  </actionCard>
+
+  <actionCard id="collapse">
+    <title lang="ru">Обвал</title>
+    <title lang="en">Cave-in</title>
+    <text lang="ru">В бункере на одно место меньше.</text>
+    <text lang="en">The bunker loses one seat.</text>
+    <effects>
+      <changeSeats delta="-1" />
+    </effects>
+  </actionCard>
+
+  <actionCard id="banish" target="chosen" phases="discussion">
+    <title lang="ru">Изгнание</title>
+    <title lang="en">Banishment</title>
+    <text lang="ru">Выбранный игрок изгоняется немедленно.</text>
+    <text lang="en">The chosen player is exiled at once.</text>
+    <effects>
+      <exile />
+    </effects>
+  </actionCard>
+
+  <actionCard id="gift" target="chosen">
+    <title lang="ru">Подарок</title>
+    <title lang="en">Gift</title>
+    <text lang="ru">Выбранный игрок получает новую карту действия.</text>
+    <text lang="en">The chosen player gets a new action card.</text>
+    <effects>
+      <giveActionCard />
+    </effects>
+  </actionCard>
+
+  <actionCard id="scout">
+    <title lang="ru">Разведка</title>
+    <title lang="en">Scouting</title>
+    <text lang="ru">Открывается следующая карта бункера.</text>
+    <text lang="en">The next bunker card is revealed.</text>
+    <effects>
+      <revealBunkerCard />
+    </effects>
+  </actionCard>
+
+  <actionCard id="deal" target="chosen">
+    <title lang="ru">Сделка</title>
+    <title lang="en">Deal</title>
+    <text lang="ru">Обменяйтесь фактом с выбранным игроком, и он получает новую карту действия.</text>
+    <text lang="en">Swap a fact with the chosen player; they get a new action card.</text>
+    <effects>
+      <swapCategory category="fact" />
+      <giveActionCard />
+    </effects>
+  </actionCard>
+
+  <threat id="epidemic">
+    <title lang="ru">Эпидемия внутри</title>
+    <title lang="en">Outbreak inside</title>
+    <text lang="ru">Кто-то принёс инфекцию. Справятся, если есть медик или медпункт.</text>
+    <text lang="en">Someone brought an infection. They cope with a medic or a medical bay.</text>
+    <counter>
+      <any>
+        <hasTag tag="medic" />
+        <bunkerHasTag tag="medicine" />
+      </any>
+    </counter>
+  </threat>
+
+  <threat id="frost">
+    <title lang="ru">Лютый холод</title>
+    <title lang="en">Deep freeze</title>
+    <text lang="ru">Отопление отказало. Нужна энергия или крепкие люди.</text>
+    <text lang="en">The heating failed. They need power or tough people.</text>
+    <counter>
+      <any>
+        <bunkerHasTag tag="energy" />
+        <hasTag tag="strong" />
+        <hasTag tag="energy" />
+      </any>
+    </counter>
+  </threat>
+
+  <threat id="hunger">
+    <title lang="ru">Голод</title>
+    <title lang="en">Hunger</title>
+    <text lang="ru">Запасы кончились раньше срока. Спасут еда, огород или умение добывать пищу.</text>
+    <text lang="en">Supplies ran out early. Food, farming or foraging skills will save them.</text>
+    <counter>
+      <any>
+        <bunkerHasTag tag="food" />
+        <hasTag tag="agriculture" />
+        <hasTag tag="food" />
+      </any>
+    </counter>
+  </threat>
+
+  <threat id="breakdown">
+    <title lang="ru">Поломка систем</title>
+    <title lang="en">System failure</title>
+    <text lang="ru">Вентиляция и насосы встали. Нужен инженер или инструменты.</text>
+    <text lang="en">Ventilation and pumps stopped. They need an engineer or tools.</text>
+    <counter>
+      <any>
+        <hasTag tag="engineer" />
+        <hasTag tag="tools" />
+      </any>
+    </counter>
+  </threat>
+
+  <threat id="raiders">
+    <title lang="ru">Мародёры</title>
+    <title lang="en">Raiders</title>
+    <text lang="ru">Снаружи пытаются прорваться. Нужно оружие или военная выучка.</text>
+    <text lang="en">Someone tries to break in. They need weapons or military training.</text>
+    <counter>
+      <any>
+        <hasTag tag="weapon" />
+        <hasTag tag="military" />
+        <bunkerHasTag tag="weapon" />
+      </any>
+    </counter>
+  </threat>
+
+  <threat id="madness">
+    <title lang="ru">Безумие изоляции</title>
+    <title lang="en">Cabin fever</title>
+    <text lang="ru">Люди срываются. Справятся без конфликтных и с психологом или досугом.</text>
+    <text lang="en">People snap. They cope without hotheads and with a psychologist or entertainment.</text>
+    <counter>
+      <all>
+        <not>
+          <hasTag tag="conflict" />
+        </not>
+        <any>
+          <hasTag tag="psych" />
+          <bunkerHasTag tag="morale" />
+          <hasTag tag="art" />
+        </any>
+      </all>
+    </counter>
+  </threat>
+
+  <threat id="poison-water">
+    <title lang="ru">Отравленная вода</title>
+    <title lang="en">Poisoned water</title>
+    <text lang="ru">Вода заражена. Нужна очистка или химик.</text>
+    <text lang="en">The water is contaminated. They need purification or a chemist.</text>
+    <counter>
+      <any>
+        <bunkerHasTag tag="water" />
+        <hasTag tag="chemistry" />
+        <hasTag tag="water" />
+      </any>
+    </counter>
+  </threat>
+
+  <threat id="extinction">
+    <title lang="ru">Вымирание</title>
+    <title lang="en">Extinction</title>
+    <text lang="ru">Чтобы род продолжился, нужны мужчина и женщина и никого бесплодного.</text>
+    <text lang="en">To carry on, they need a man and a woman and nobody infertile.</text>
+    <counter>
+      <all>
+        <hasTag tag="female" category="biology" />
+        <hasTag tag="male" category="biology" />
+        <not>
+          <hasCard category="health" card="infertile" />
+        </not>
+      </all>
+    </counter>
+  </threat>
+
+  <threat id="crowding">
+    <title lang="ru">Теснота</title>
+    <title lang="en">Crowding</title>
+    <text lang="ru">Слишком много людей на малой площади. Маленькая группа справится.</text>
+    <text lang="en">Too many people in too little space. A small group copes.</text>
+    <counter>
+      <aliveCount max="4" />
+    </counter>
+  </threat>
+
+  <threat id="luck">
+    <title lang="ru">Слепая удача</title>
+    <title lang="en">Blind luck</title>
+    <text lang="ru">Всё решает случай — или лидер, который удержит группу.</text>
+    <text lang="en">It is down to chance — or a leader who holds the group together.</text>
+    <counter>
+      <any>
+        <chance p="0.4" />
+        <hasTag tag="leader" />
+      </any>
+    </counter>
+  </threat>
+
+  <finale>
+    <bunkerSurvived lang="ru">Через год люк открылся. Обитатели бункера вышли на поверхность — уставшие, но живые и готовые строить новый мир.</bunkerSurvived>
+    <bunkerSurvived lang="en">A year later the hatch opened. The bunker’s survivors stepped out — tired, but alive and ready to build a new world.</bunkerSurvived>
+    <bunkerDied lang="ru">Бункер не выдержал испытаний. Через год внутри было тихо.</bunkerDied>
+    <bunkerDied lang="en">The bunker did not withstand the trials. A year later it was silent inside.</bunkerDied>
+    <outsideSurvived lang="ru">Изгнанные не пропали: они нашли укрытие и основали своё поселение.</outsideSurvived>
+    <outsideSurvived lang="en">The exiled did not perish: they found shelter and founded their own settlement.</outsideSurvived>
+    <outsideDied lang="ru">Снаружи никто не выжил.</outsideDied>
+    <outsideDied lang="en">Nobody survived outside.</outsideDied>
+  </finale>
+
   <category id="biology">
     <name lang="ru">Биология</name>
     <name lang="en">Biology</name>

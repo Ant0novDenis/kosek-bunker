@@ -155,6 +155,71 @@
     <xs:attribute name="supplies" type="Range" use="required"/>
   </xs:complexType>
 
+  <xs:complexType name="CategoryEffect">
+    <xs:attribute name="category" type="Id" use="required"/>
+  </xs:complexType>
+  <xs:complexType name="RerollEffect">
+    <xs:attribute name="category" type="Id" use="required"/>
+    <xs:attribute name="tag" type="xs:string"/>
+  </xs:complexType>
+  <xs:complexType name="SeatsEffect">
+    <xs:attribute name="delta" use="required">
+      <xs:simpleType><xs:restriction base="xs:integer"><xs:minInclusive value="-5"/><xs:maxInclusive value="5"/></xs:restriction></xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+
+  <xs:complexType name="Effects">
+    <xs:choice minOccurs="1" maxOccurs="10">
+      <xs:element name="swapCategory" type="CategoryEffect"/>
+      <xs:element name="revealCategory" type="CategoryEffect"/>
+      <xs:element name="rerollCategory" type="RerollEffect"/>
+      <xs:element name="stealCard" type="CategoryEffect"/>
+      <xs:element name="shuffleCategory" type="CategoryEffect"/>
+      <xs:element name="immunity" type="Empty"/>
+      <xs:element name="doubleVote" type="Empty"/>
+      <xs:element name="cancelVote" type="Empty"/>
+      <xs:element name="changeSeats" type="SeatsEffect"/>
+      <xs:element name="exile" type="Empty"/>
+      <xs:element name="giveActionCard" type="Empty"/>
+      <xs:element name="revealBunkerCard" type="Empty"/>
+    </xs:choice>
+  </xs:complexType>
+
+  <xs:complexType name="ActionCard">
+    <xs:sequence>
+      <xs:element name="title" type="Text" maxOccurs="unbounded"/>
+      <xs:element name="text" type="Text" maxOccurs="unbounded"/>
+      <xs:element name="effects" type="Effects"/>
+    </xs:sequence>
+    <xs:attribute name="id" type="Id" use="required"/>
+    <xs:attribute name="target">
+      <xs:simpleType><xs:restriction base="xs:string">
+        <xs:enumeration value="self"/><xs:enumeration value="chosen"/><xs:enumeration value="random"/><xs:enumeration value="all"/><xs:enumeration value="none"/>
+      </xs:restriction></xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="phases" type="xs:string"/>
+    <xs:attribute name="weight" type="xs:decimal"/>
+  </xs:complexType>
+
+  <xs:complexType name="Threat">
+    <xs:sequence>
+      <xs:element name="title" type="Text" maxOccurs="unbounded"/>
+      <xs:element name="text" type="Text" maxOccurs="unbounded"/>
+      <xs:element name="counter" type="SingleCondition"/>
+    </xs:sequence>
+    <xs:attribute name="id" type="Id" use="required"/>
+    <xs:attribute name="weight" type="xs:decimal"/>
+  </xs:complexType>
+
+  <xs:complexType name="Finale">
+    <xs:sequence>
+      <xs:element name="bunkerSurvived" type="Text" maxOccurs="unbounded"/>
+      <xs:element name="bunkerDied" type="Text" maxOccurs="unbounded"/>
+      <xs:element name="outsideSurvived" type="Text" maxOccurs="unbounded"/>
+      <xs:element name="outsideDied" type="Text" maxOccurs="unbounded"/>
+    </xs:sequence>
+  </xs:complexType>
+
   <xs:element name="pack">
     <xs:complexType>
       <xs:sequence>
@@ -162,6 +227,9 @@
         <xs:element name="description" type="Text" minOccurs="0" maxOccurs="unbounded"/>
         <xs:element name="catastrophe" type="Catastrophe" minOccurs="0" maxOccurs="1000"/>
         <xs:element name="bunker" type="Bunker" minOccurs="0"/>
+        <xs:element name="actionCard" type="ActionCard" minOccurs="0" maxOccurs="1000"/>
+        <xs:element name="threat" type="Threat" minOccurs="0" maxOccurs="1000"/>
+        <xs:element name="finale" type="Finale" minOccurs="0"/>
         <xs:element name="category" type="Category" minOccurs="1" maxOccurs="50"/>
       </xs:sequence>
       <xs:attribute name="format" type="xs:positiveInteger" default="1"/>

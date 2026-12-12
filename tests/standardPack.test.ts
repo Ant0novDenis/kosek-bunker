@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import type { Condition } from '../src/core/pack/types'
+import { CONDITION_TYPES, EFFECT_TYPES, type Condition } from '../src/core/pack/types'
 import { exportPackXml } from '../src/core/pack/xml/exportXml'
 import { importPackXml } from '../src/core/pack/xml/importXml'
 
@@ -59,5 +59,27 @@ describe('стандартный пак', () => {
     const used = new Set<string>()
     for (const c of pack.categories) for (const k of c.cards) if (k.requires) conditionTypes(k.requires, used)
     expect([...used].sort()).toEqual(['all', 'any', 'chance', 'hasCard', 'hasTag', 'not', 'playerCount'])
+  })
+})
+
+describe('стандартный пак — карты действий, угрозы, финал', () => {
+  it('20+ карт действий, и каждый из 12 эффектов встречается хотя бы раз', () => {
+    expect(pack.actionCards!.length).toBeGreaterThanOrEqual(20)
+    const used = new Set(pack.actionCards!.flatMap((a) => a.effects.map((e) => e.type)))
+    expect([...EFFECT_TYPES].filter((e) => !used.has(e))).toEqual([])
+  })
+
+  it('10 угроз и тексты финала на двух языках', () => {
+    expect(pack.threats).toHaveLength(10)
+    const f = pack.finale!
+    for (const t of [f.bunkerSurvived, f.bunkerDied, f.outsideSurvived, f.outsideDied, ...pack.threats!.flatMap((x) => [x.title, x.text]), ...pack.actionCards!.flatMap((a) => [a.title, a.text])])
+      expect(Boolean(t.ru && t.en)).toBe(true)
+  })
+
+  it('в паке используется каждый вид условия', () => {
+    const used = new Set<string>()
+    for (const c of pack.categories) for (const k of c.cards) if (k.requires) conditionTypes(k.requires, used)
+    for (const th of pack.threats!) conditionTypes(th.counter, used)
+    expect([...CONDITION_TYPES].filter((c) => !used.has(c))).toEqual([])
   })
 })

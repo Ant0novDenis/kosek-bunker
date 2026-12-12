@@ -1,16 +1,73 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { MembersPanel } from '../lobby/MembersPanel'
 import { getSession, useSession } from '../net/sessionStore'
+import { LogPanel } from './LogPanel'
+import { MyCards } from './MyCards'
+import { PhasePanel } from './PhasePanel'
+import { TablePanel } from './TablePanel'
+import { Timer } from './Timer'
+import { WorldPanel } from './WorldPanel'
 
-/** Экран партии. Полный интерфейс — этап 4. */
+/** Экран партии: шапка, что сейчас происходит, мои карты, стол, мир, журнал. */
 export function GameScreen() {
   const { t } = useTranslation()
-  const game = useSession((s) => s.game)
+  const view = useSession((s) => s.game)
+  const lobby = useSession((s) => s.lobby)
   const you = useSession((s) => s.you)
+  const [confirmLobby, setConfirmLobby] = useState(false)
+  if (!view || !lobby) return null
+  const myId = view.viewer.kind === 'player' ? view.viewer.id : undefined
+  const alive = view.players.filter((p) => p.status === 'alive').length
+
   return (
-    <section className="panel">
-      <h2>{t('lobby.gameRunning')}</h2>
-      <p className="muted">{game ? `${game.phase} · ${game.round}` : ''}</p>
-      {you?.isHost && <button onClick={() => getSession().getState().send({ type: 'backToLobby' })}>{t('lobby.backToLobby')}</button>}
-    </section>
+    <div className="game">
+      <header className="game-header panel">
+        <div>
+          <strong>{t(`game.phase.${view.phase}`)}</strong>
+          {view.round > 0 && <span className="muted"> · {t('game.round', { round: view.round, total: view.totalRounds })}</span>}
+        </div>
+        <div className="muted small">
+          {t('game.seats', { seats: view.seats })} · {t('game.alive', { count: alive })}
+          {view.round > 0 && view.phase !== 'ended' && <> · {t('game.exilesNow', { count: view.exilesThisRound })}</>}
+        </div>
+        <Timer {...(view.deadline !== undefined ? { deadline: view.deadline } : {})} />
+      </header>
+
+      <div className="game-grid">
+        <div className="game-main">
+          <PhasePanel view={view} you={you} />
+          {myId ? <MyCards view={view} myId={myId} /> : <p className="muted small">{t('game.spectating')}</p>}
+          <WorldPanel view={view} />
+        </div>
+        <div className="game-side">
+          <TablePanel view={view} lobby={lobby} {...(myId ? { myId } : {})} />
+          <LogPanel view={view} />
+          {(you?.isHost || you?.role === 'leader') && (
+            <details className="panel">
+              <summary>{t('game.participants')}</summary>
+              <MembersPanel />
+            </details>
+          )}
+          {you?.isHost && (
+            <div className="row">
+              {confirmLobby ? (
+                <>
+                  <span>{t('game.confirmToLobby')}</span>
+                  <button className="danger" onClick={() => getSession().getState().send({ type: 'backToLobby' })}>
+                    {t('lobby.yes')}
+                  </button>
+                  <button onClick={() => setConfirmLobby(false)}>{t('lobby.no')}</button>
+                </>
+              ) : (
+                <button onClick={() => (view.phase === 'ended' ? getSession().getState().send({ type: 'backToLobby' }) : setConfirmLobby(true))}>
+                  {view.phase === 'ended' ? t('game.toLobby') : t('game.endGame')}
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
   )
 }

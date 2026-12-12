@@ -1,0 +1,160 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { act as rtlAct, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, gamePack, HOST, LEADER, newGame, P, playTurns, speaker, voteAll, alive } from '@core/game/testkit'
+import type { GameState } from '@core/game/types'
+import { viewFor, type Viewer } from '@core/game/view'
+import { GameSettingsSchema } from '@core/game/settings'
+import type { LobbyView, MemberRole } from '@shared/protocol'
+import { initI18n } from '../i18n'
+import type { WebSocketLike } from '../net/connection'
+import { createSessionStore } from '../net/session'
+import { setSessionStore } from '../net/sessionStore'
+import { GameScreen } from './GameScreen'
+
+class WS implements WebSocketLike {
+  static last: WS
+  readyState = 1
+  sent: { type: string; action?: unknown }[] = []
+  onopen: WebSocketLike['onopen'] = null
+  onclose: WebSocketLike['onclose'] = null
+  onmessage: WebSocketLike['onmessage'] = null
+  onerror: WebSocketLike['onerror'] = null
+  constructor() {
+    WS.last = this
+  }
+  send(d: string) {
+    this.sent.push(JSON.parse(d))
+  }
+  close() {}
+}
+const pack = gamePack()
+const lastAction = () => [...WS.last.sent].reverse().find((m) => m.type === 'action')?.action
+
+function show(state: GameState, viewer: Viewer, you: { memberId: string; role?: MemberRole; isHost?: boolean }) {
+  const lobby: LobbyView = {
+    name: 'L',
+    phase: 'game',
+    members: state.players.map((p) => ({ id: p.id, name: p.name, role: 'player', isHost: p.id === 'p1', connected: true })),
+    settings: GameSettingsSchema.parse({}),
+    packs: [],
+    canStart: { ok: false, code: 'inGame' },
+  }
+  rtlAct(() =>
+    WS.last.onmessage?.({
+      data: JSON.stringify({
+        type: 'state',
+        lobby,
+        game: viewFor(state, viewer, pack),
+        you: { role: 'player', isHost: false, ...you },
+        serverNow: Date.now(),
+      }),
+    }),
+  )
+}
+
+beforeEach(async () => {
+  await initI18n('ru')
+  const store = createSessionStore({ storage: localStorage, createSocket: () => new WS() })
+  setSessionStore(store)
+  store.getState().connect('ws://h:1/ws')
+  rtlAct(() => WS.last.onopen?.({}))
+})
+afterEach(cleanup)
+
+describe('GameScreen', () => {
+  it('мой ход: обязательная профессия, кнопки «Открыть», «Закончить ход» после раскрытий', () => {
+    let s = act(newGame(4), HOST, { type: 'next' })
+    const me = speaker(s)
+    render(<GameScreen />)
+    show(s, { kind: 'player', id: me }, { memberId: me })
+    expect(screen.getByText('Ваш ход: откройте карты и расскажите о себе')).toBeTruthy()
+    expect(screen.getByText('Обязательно откройте: Профессия')).toBeTruthy()
+    expect((screen.getByRole('button', { name: 'Закончить ход' }) as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.click(screen.getAllByRole('button', { name: 'Открыть' })[1]!)
+    expect(lastAction()).toEqual({ type: 'reveal', slot: 1 })
+    s = act(s, P(me), { type: 'reveal', slot: 1 })
+    s = act(s, P(me), { type: 'reveal', slot: 0 })
+    show(s, { kind: 'player', id: me }, { memberId: me })
+    fireEvent.click(screen.getByRole('button', { name: 'Закончить ход' }))
+    expect(lastAction()).toEqual({ type: 'endTurn' })
+  })
+
+  it('чужой ход: «Говорит …»; хост может завершить ход за игрока', () => {
+    const s = act(newGame(4), HOST, { type: 'next' })
+    const other = s.turn!.order.find((id) => id !== 'p1')!
+    const s2 = speaker(s) === 'p1' ? act(s, P('p1'), { type: 'reveal', slot: 1 }) : s
+    void s2
+    render(<GameScreen />)
+    const watcher = speaker(s) === 'p1' ? other : 'p1'
+    show(s, { kind: 'player', id: watcher }, { memberId: watcher, isHost: true })
+    expect(screen.getByText(`Говорит ${s.players.find((p) => p.id === speaker(s))!.name}`)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Завершить ход за игрока' }))
+    expect(lastAction()).toEqual({ type: 'next' })
+  })
+
+  it('голосование: нельзя за себя, свой голос отмечен, можно отозвать', () => {
+    let s = act(newGame(4), HOST, { type: 'next' })
+    s = playTurns(s)
+    s = act(s, HOST, { type: 'next' })
+    s = act(s, P('p2'), { type: 'vote', target: 'p3' })
+    render(<GameScreen />)
+    show(s, { kind: 'player', id: 'p2' }, { memberId: 'p2' })
+    const grid = document.querySelector('.vote-grid') as HTMLElement
+    expect(within(grid).queryByRole('button', { name: /Игрок 2/ })).toBeNull()
+    expect(grid.querySelector('.vote-btn.on')!.textContent).toBe('Игрок 3 · ваш голос')
+    fireEvent.click(within(grid).getByRole('button', { name: 'Игрок 4' }))
+    expect(lastAction()).toEqual({ type: 'vote', target: 'p4' })
+    fireEvent.click(screen.getByRole('button', { name: 'Отозвать голос' }))
+    expect(lastAction()).toEqual({ type: 'vote', target: null })
+    expect(screen.getByText('Проголосовали: 1 из 4')).toBeTruthy()
+  })
+
+  it('итоги раунда: кто изгнан и сколько голосов', () => {
+    let s = act(newGame(4), HOST, { type: 'next' })
+    s = playTurns(s)
+    s = act(s, HOST, { type: 'next' })
+    s = voteAll(s, (v) => (v === 'p3' ? 'p4' : 'p3'))
+    render(<GameScreen />)
+    show(s, { kind: 'spectator' }, { memberId: 'x', role: 'spectator' })
+    expect(within(document.querySelector('.phase') as HTMLElement).getByText('Изгнаны: Игрок 3')).toBeTruthy()
+    expect(screen.getByText('Вы смотрите партию')).toBeTruthy()
+    expect(document.querySelector('.result-counts')!.textContent).toContain('Игрок 3 — 3')
+  })
+
+  it('ведущий видит все карты и может заменить карту игрока', () => {
+    const s = newGame(4, { leaderMode: true })
+    render(<GameScreen />)
+    show(s, { kind: 'leader' }, { memberId: 'L', role: 'leader' })
+    const replace = screen.getAllByLabelText('Заменить…')[1] as HTMLSelectElement
+    fireEvent.change(replace, { target: { value: 'prof20' } })
+    expect(lastAction()).toEqual({ type: 'editCard', player: 'p1', slot: 1, card: 'prof20' })
+    fireEvent.click(screen.getAllByRole('button', { name: 'Открыть' })[0]!)
+    expect(lastAction()).toEqual({ type: 'setRevealed', player: 'p1', slot: 0, revealed: true })
+    void LEADER
+  })
+
+  it('таймер показывает оставшееся время', () => {
+    const s = act(newGame(4), HOST, { type: 'next' }, Date.now())
+    render(<GameScreen />)
+    show(s, { kind: 'spectator' }, { memberId: 'x', role: 'spectator' })
+    expect(screen.getByRole('timer').textContent).toMatch(/^[01]:\d\d$/)
+  })
+
+  it('конец партии: кто попал в бункер; хост возвращает в лобби', () => {
+    let s = newGame(4)
+    for (let r = 0; r < 2; r++) {
+      s = act(s, HOST, { type: 'next' })
+      s = playTurns(s)
+      s = act(s, HOST, { type: 'next' })
+      const target = alive(s)[0]!
+      s = voteAll(s, (v, c) => (v === target ? c.find((x) => x !== target)! : target))
+    }
+    s = act(s, HOST, { type: 'next' })
+    render(<GameScreen />)
+    show(s, { kind: 'player', id: 'p1' }, { memberId: 'p1', isHost: true })
+    expect(screen.getByText(/^В бункер попали:/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Вернуться в лобби' }))
+    expect(WS.last.sent.at(-1)).toEqual({ type: 'backToLobby' })
+  })
+})

@@ -1,0 +1,174 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { GameAction } from '@core/game/types'
+import type { GameView } from '@core/game/view'
+import { getSession } from '../net/sessionStore'
+import { isController, loc, nameOf } from './gameText'
+
+type You = { memberId: string; role: string; isHost: boolean } | undefined
+
+/** Что происходит сейчас и что я могу сделать. */
+export function PhasePanel({ view, you }: { view: GameView; you: You }) {
+  const { t, i18n } = useTranslation()
+  const send = getSession().getState().send
+  const act = (action: GameAction) => send({ type: 'action', action })
+  const ctl = isController(view, you)
+  const myId = you?.memberId
+  const me = view.players.find((p) => p.id === myId)
+  const alive = me?.status === 'alive'
+  const name = (id: string) => nameOf(view, id)
+  const catNames = (ids: string[]) => ids.map((id) => loc(view.categories.find((c) => c.id === id)?.name, i18n.language)).join(', ')
+  const [picked, setPicked] = useState<string[]>([])
+
+  let body: React.ReactNode = null
+  switch (view.phase) {
+    case 'intro':
+      body = <p>{t('game.introText')}</p>
+      break
+    case 'turns': {
+      const speaker = view.turn!.speaker
+      if (speaker === myId) {
+        const done = view.turn!.must.length === 0 && view.turn!.free === 0
+        body = (
+          <>
+            <p className="strong">{t('game.yourTurn')}</p>
+            {view.turn!.must.length > 0 && <p className="accent-text">{t('game.mustReveal', { categories: catNames(view.turn!.must) })}</p>}
+            {view.turn!.must.length === 0 && view.turn!.free > 0 && <p>{t('game.freeReveal')}</p>}
+            {done && <p className="muted">{t('game.allDone')}</p>}
+            <button className="primary big" disabled={!done} onClick={() => act({ type: 'endTurn' })}>
+              {t('game.endTurn')}
+            </button>
+          </>
+        )
+      } else body = <p className="strong">{t('game.speakerIs', { name: name(speaker) })}</p>
+      break
+    }
+    case 'justification': {
+      const speaker = view.turn!.speaker
+      body =
+        speaker === myId ? (
+          <>
+            <p className="strong">{t('game.yourJustify')}</p>
+            <button className="primary big" onClick={() => act({ type: 'endTurn' })}>
+              {t('game.endSpeech')}
+            </button>
+          </>
+        ) : (
+          <p className="strong">{t('game.justifyIs', { name: name(speaker) })}</p>
+        )
+      break
+    }
+    case 'discussion':
+      body = <p>{t('game.discussionText')}</p>
+      break
+    case 'voting':
+    case 'revote': {
+      const v = view.vote!
+      body = (
+        <>
+          <p className="strong">
+            {view.phase === 'revote' ? t('game.revoteText', { names: v.candidates.map(name).join(', ') }) : t('game.votingText', { slots: v.slots })}
+          </p>
+          <p className="muted small">{t('game.votes', { voted: v.votedCount, total: v.eligibleCount })}</p>
+          {alive ? (
+            <div className="vote-grid">
+              {v.candidates
+                .filter((id) => id !== myId)
+                .map((id) => (
+                  <button key={id} className={`vote-btn ${v.myVote === id ? 'on' : ''}`} onClick={() => act({ type: 'vote', target: id })}>
+                    {name(id)}
+                    {v.myVote === id && <span className="small"> · {t('game.yourVote')}</span>}
+                  </button>
+                ))}
+              {v.myVote && <button onClick={() => act({ type: 'vote', target: null })}>{t('game.withdraw')}</button>}
+            </div>
+          ) : (
+            <p className="muted">{t('game.cantVote')}</p>
+          )}
+        </>
+      )
+      break
+    }
+    case 'leaderDecision': {
+      const v = view.vote!
+      body =
+        view.viewer.kind === 'leader' ? (
+          <>
+            <p className="strong">{t('game.leaderPickText', { slots: v.slots })}</p>
+            <div className="vote-grid">
+              {v.candidates.map((id) => (
+                <label key={id} className={`chip ${picked.includes(id) ? 'on' : ''}`}>
+                  <input type="checkbox" checked={picked.includes(id)} onChange={() => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))} />
+                  {name(id)}
+                </label>
+              ))}
+            </div>
+            <button
+              className="primary"
+              disabled={picked.length !== v.slots}
+              onClick={() => {
+                act({ type: 'leaderPick', players: picked })
+                setPicked([])
+              }}
+            >
+              {t('game.leaderPick')}
+            </button>
+          </>
+        ) : (
+          <p>{t('game.waitLeader')}</p>
+        )
+      break
+    }
+    case 'roundResult': {
+      const r = view.lastResult
+      body = (
+        <>
+          <p className="strong">{r && r.exiled.length ? t('game.resultExiled', { names: r.exiled.map(name).join(', ') }) : t('game.resultNobody')}</p>
+          {r && Object.keys(r.counts).length > 0 && (
+            <ul className="result-counts small">
+              {Object.entries(r.counts)
+                .sort((a, b) => b[1] - a[1])
+                .map(([id, n]) => (
+                  <li key={id}>
+                    {name(id)} — {n}
+                    {r.votes && (
+                      <span className="muted">
+                        {' '}
+                        ({Object.entries(r.votes).filter(([, target]) => target === id).map(([voter]) => name(voter)).join(', ')})
+                      </span>
+                    )}
+                  </li>
+                ))}
+            </ul>
+          )}
+        </>
+      )
+      break
+    }
+    case 'ended':
+      body = <p className="strong">{t('game.survivors', { names: (view.survivors ?? []).map(name).join(', ') })}</p>
+      break
+  }
+
+  const controlKey = view.phase as keyof typeof CONTROL_PHASES
+  return (
+    <section className={`panel phase phase-${view.phase}`}>
+      {body}
+      {ctl && CONTROL_PHASES[controlKey] && (
+        <div className="row control">
+          <button onClick={() => act({ type: 'next' })}>{t(`game.control.${view.phase}`)}</button>
+        </div>
+      )}
+    </section>
+  )
+}
+
+const CONTROL_PHASES = {
+  intro: true,
+  turns: true,
+  justification: true,
+  discussion: true,
+  voting: true,
+  revote: true,
+  roundResult: true,
+} as const

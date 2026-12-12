@@ -1,0 +1,32 @@
+{
+  "app": {
+    "title": "Kosek Bunker",
+    "tagline": "A survival discussion game over your local network",
+    "version": "Version {{version}}"
+  },
+  "menu": {
+    "createLobby": "Create lobby",
+    "join": "Join",
+    "packs": "Packs",
+    "settings": "Settings"
+  },
+  "common": {
+    "back": "Back",
+    "comingSoon": "This section arrives in stage {{stage}}."
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "languages": { "ru": "Русский", "en": "English" },
+    "logs": "Logs",
+    "logsHint": "If something breaks, attach the files from the logs folder to your bug report.",
+    "openLogs": "Open logs folder",
+    "logsDesktopOnly": "Logs are stored on the host computer."
+  },
+  "errors": {
+    "crashTitle": "Something went wrong",
+    "crashText": "The error was written to the log. Try going back to the menu.",
+    "toMenu": "To menu",
+    "openLogsFailed": "Could not open the logs folder: {{reason}}"
+  }
+}

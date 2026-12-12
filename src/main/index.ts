@@ -1,0 +1,96 @@
+import { join } from 'node:path'
+import { app, BrowserWindow, ipcMain, shell } from 'electron'
+import { ClientErrorReportSchema } from '@shared/clientError'
+import { IPC, type AppInfo, type OpenLogsResult } from '@shared/ipc'
+import { createLogger } from '@shared/log/logger'
+import { installProcessErrorHandlers } from './log/processHandlers'
+import { createRotatingFileSink } from './log/rotatingFileSink'
+
+// ASCII-путь для данных приложения (логи, паки, сохранения), независимо от productName.
+app.setPath('userData', join(app.getPath('appData'), 'kosek-bunker'))
+
+const logsDir = join(app.getPath('userData'), 'logs')
+const log = createLogger({
+  sink: createRotatingFileSink({ dir: logsDir, maxBytes: 5 * 1024 * 1024, maxFiles: 5 }),
+  module: 'main',
+  minLevel: app.isPackaged ? 'info' : 'debug',
+  context: () => ({ version: app.getVersion() }),
+})
+installProcessErrorHandlers(process, log)
+
+function registerIpc() {
+  const clientLog = log.child('client')
+  ipcMain.on(IPC.reportError, (event, payload: unknown) => {
+    const parsed = ClientErrorReportSchema.safeParse(payload)
+    if (!parsed.success) {
+      log.warn('некорректный отчёт об ошибке от окна', { issues: parsed.error.issues, payload })
+      return
+    }
+    const { err, ...rest } = parsed.data
+    clientLog.error(`ошибка в окне: ${parsed.data.message}`, { err, device: 'desktop', frame: event.senderFrame?.url, ...rest })
+  })
+  ipcMain.handle(IPC.openLogsFolder, async (): Promise<OpenLogsResult> => {
+    const reason = await shell.openPath(logsDir)
+    if (reason) {
+      log.warn('не удалось открыть папку логов', { logsDir, reason })
+      return { ok: false, reason }
+    }
+    return { ok: true }
+  })
+  ipcMain.handle(IPC.appInfo, (): AppInfo => ({ version: app.getVersion(), platform: process.platform, logsDir }))
+}
+
+function createWindow() {
+  const win = new BrowserWindow({
+    width: 1100,
+    height: 760,
+    minWidth: 720,
+    minHeight: 520,
+    show: false,
+    title: 'Kosek Бункер',
+    autoHideMenuBar: true,
+    webPreferences: {
+      preload: join(import.meta.dirname, '../preload/index.cjs'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
+  })
+  win.once('ready-to-show', () => win.show())
+  // Окно не открывает новые окна и не уходит на сторонние страницы.
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  win.webContents.on('will-navigate', (e, url) => {
+    if (url !== win.webContents.getURL()) {
+      e.preventDefault()
+      log.warn('заблокирован переход окна', { url })
+    }
+  })
+  win.webContents.on('render-process-gone', (_e, details) => {
+    log.error('процесс окна завершился аварийно', { reason: details.reason, exitCode: details.exitCode })
+  })
+  win.webContents.on('console-message', (event) => {
+    if (event.level === 'error') log.child('console').warn(event.message, { source: `${event.sourceId}:${event.lineNumber}` })
+  })
+
+  const devUrl = process.env['ELECTRON_RENDERER_URL']
+  if (!app.isPackaged && devUrl) void win.loadURL(devUrl)
+  else void win.loadFile(join(import.meta.dirname, '../renderer/index.html'))
+}
+
+app.on('child-process-gone', (_e, details) => {
+  log.error('дочерний процесс Electron завершился', { type: details.type, reason: details.reason, exitCode: details.exitCode })
+})
+
+app.whenReady().then(() => {
+  log.info('приложение запущено', { platform: process.platform, electron: process.versions.electron, logsDir })
+  registerIpc()
+  createWindow()
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+  })
+})
+
+app.on('window-all-closed', () => {
+  log.info('все окна закрыты, выход')
+  if (process.platform !== 'darwin') app.quit()
+})

@@ -1,0 +1,33 @@
+import type { PackIssue } from '@core/pack/issues'
+import type { LocalizedText } from '@core/pack/types'
+
+/** Краткие сведения о паке для списка. */
+export interface PackSummary {
+  id: string
+  name: LocalizedText
+  version: string
+  author?: string
+  languages: string[]
+  builtIn: boolean
+  categoryCount: number
+  cardCount: number
+  warningCount: number
+}
+
+/** Файл в папке паков, который не удалось прочитать. Его можно удалить из интерфейса. */
+export interface BrokenPackFile {
+  file: string
+  issues: PackIssue[]
+}
+
+export interface PackList {
+  packs: PackSummary[]
+  broken: BrokenPackFile[]
+}
+
+export type PackImportOutcome =
+  | { ok: true; summary: PackSummary; issues: PackIssue[]; replaced: boolean }
+  | { ok: false; reason: 'invalid'; issues: PackIssue[] }
+  | { ok: false; reason: 'exists'; id: string; issues: PackIssue[] }
+  | { ok: false; reason: 'builtIn'; id: string }
+  | { ok: false; reason: 'cancelled' }

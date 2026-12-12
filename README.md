@@ -3,7 +3,7 @@
 Дискуссионная игра «Бункер» для игры по локальной сети: хост запускает приложение на ПК,
 игроки подключаются с телефонов и компьютеров из той же сети.
 
-**Статус:** этап 0 из 10 — каркас (окно, меню, настройки, логи, i18n).
+**Статус:** этап 1 из 10 — паки: модель, проверка, XML, .bunkerpack, стандартный пак, экран «Паки».
 Исследование — [docs/research.md](docs/research.md), спецификация — [docs/spec.md](docs/spec.md),
 план — [docs/plan.md](docs/plan.md).
 
@@ -28,6 +28,12 @@ npm run dist:portable  # портативный exe → release/KosekBunker-<в�
 Структура: `src/core` и `src/shared` — чистая логика без Node и DOM (это проверяют отдельный
 tsconfig и ESLint), `src/main` — главный процесс Electron, `src/preload` — мост в окно,
 `src/client` — интерфейс (работает и в окне Electron, и в браузере телефона).
+
+## Паки
+
+Свой пак можно написать в XML — формат описан в [docs/pack-xml.md](docs/pack-xml.md),
+схема для подсказок в редакторе — [docs/pack.xsd](docs/pack.xsd). Стандартный пак —
+[packs/standard/standard.xml](packs/standard/standard.xml).
 
 ## Логи
 

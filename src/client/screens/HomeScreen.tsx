@@ -4,7 +4,7 @@ import { useNav, type Screen } from '../state/nav'
 const ITEMS: { key: string; target: Screen }[] = [
   { key: 'menu.createLobby', target: { name: 'stub', titleKey: 'menu.createLobby', stage: 3 } },
   { key: 'menu.join', target: { name: 'stub', titleKey: 'menu.join', stage: 3 } },
-  { key: 'menu.packs', target: { name: 'stub', titleKey: 'menu.packs', stage: 1 } },
+  { key: 'menu.packs', target: { name: 'packs' } },
   { key: 'menu.settings', target: { name: 'settings' } },
 ]
 

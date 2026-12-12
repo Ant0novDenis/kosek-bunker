@@ -32,10 +32,16 @@ describe('App', () => {
 
   it('незавершённые разделы показывают заглушку с номером этапа и кнопкой «Назад»', () => {
     render(<App />)
-    fireEvent.click(screen.getByRole('button', { name: 'Паки' }))
-    expect(screen.getByText('Этот раздел появится на этапе 1.')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Подключиться' }))
+    expect(screen.getByText('Этот раздел появится на этапе 3.')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Назад' }))
     expect(screen.getByRole('button', { name: 'Создать лобби' })).toBeTruthy()
+  })
+
+  it('«Паки» открывают экран паков', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Паки' }))
+    expect(screen.getByRole('heading', { name: 'Паки' })).toBeTruthy()
   })
 
   it('в браузере (без десктоп-моста) вместо кнопки логов — пояснение', () => {
@@ -54,6 +60,7 @@ describe('App', () => {
         return { ok: true }
       },
       getAppInfo: async () => ({ version: '0.1.0', platform: 'win32', logsDir: 'C:/logs' }),
+      packs: {} as NonNullable<typeof window.bunker>['packs'],
     }
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: 'Настройки' }))

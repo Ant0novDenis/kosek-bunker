@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-export type Screen = { name: 'home' } | { name: 'settings' } | { name: 'stub'; titleKey: string; stage: number }
+export type Screen = { name: 'home' } | { name: 'settings' } | { name: 'packs' } | { name: 'stub'; titleKey: string; stage: number }
 
 interface NavState {
   screen: Screen

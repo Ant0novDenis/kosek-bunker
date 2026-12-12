@@ -31,3 +31,13 @@ export type PackImportOutcome =
   | { ok: false; reason: 'exists'; id: string; issues: PackIssue[] }
   | { ok: false; reason: 'builtIn'; id: string }
   | { ok: false; reason: 'cancelled' }
+
+/** Ответ на импорт: при `exists` token позволяет повторить импорт того же файла с заменой. */
+export type PackImportResponse = PackImportOutcome & { fileName?: string; token?: string }
+
+export type PackExportFormat = 'xml' | 'archive'
+
+export type PackActionResult<T = object> =
+  | ({ ok: true } & T)
+  | { ok: false; reason: 'cancelled' }
+  | { ok: false; reason: 'error'; message: string }

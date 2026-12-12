@@ -1,10 +1,16 @@
+import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { app, BrowserWindow, ipcMain, shell } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
+import type { PackBundle } from '@core/pack/archive'
+import { importPackXml } from '@core/pack/xml/importXml'
 import { ClientErrorReportSchema } from '@shared/clientError'
 import { IPC, type AppInfo, type OpenLogsResult } from '@shared/ipc'
 import { createLogger } from '@shared/log/logger'
 import { installProcessErrorHandlers } from './log/processHandlers'
 import { createRotatingFileSink } from './log/rotatingFileSink'
+import { createPackStore } from './packs/packStore'
+import { registerPacksIpc } from './packs/packsIpc'
+import standardPackXml from '../../packs/standard/standard.xml?raw'
 
 // ASCII-путь для данных приложения (логи, паки, сохранения), независимо от productName.
 app.setPath('userData', join(app.getPath('appData'), 'kosek-bunker'))
@@ -38,6 +44,39 @@ function registerIpc() {
     return { ok: true }
   })
   ipcMain.handle(IPC.appInfo, (): AppInfo => ({ version: app.getVersion(), platform: process.platform, logsDir }))
+
+  const store = createPackStore({ dir: join(app.getPath('userData'), 'packs'), builtIns: loadBuiltInPacks(), log })
+  registerPacksIpc({
+    handle: (channel, listener) => ipcMain.handle(channel, listener),
+    store,
+    log,
+    pickFile: async () => {
+      const r = await dialog.showOpenDialog({
+        properties: ['openFile'],
+        filters: [{ name: 'Kosek Bunker pack', extensions: ['xml', 'bunkerpack'] }],
+      })
+      return r.canceled ? undefined : r.filePaths[0]
+    },
+    pickSavePath: async (defaultName, format) => {
+      const r = await dialog.showSaveDialog({
+        defaultPath: defaultName,
+        filters: [format === 'xml' ? { name: 'XML', extensions: ['xml'] } : { name: 'Kosek Bunker pack', extensions: ['bunkerpack'] }],
+      })
+      return r.canceled ? undefined : r.filePath
+    },
+    readFile: async (path) => new Uint8Array(await readFile(path)),
+    writeFile: (path, data) => writeFile(path, data),
+  })
+}
+
+/** Встроенные паки. Если стандартный пак вдруг не читается — пишем в лог и работаем без него. */
+function loadBuiltInPacks(): PackBundle[] {
+  const r = importPackXml(standardPackXml)
+  if (!r.pack) {
+    log.error('встроенный стандартный пак не прошёл проверку', { issues: r.issues.slice(0, 20) })
+    return []
+  }
+  return [{ pack: r.pack, images: new Map() }]
 }
 
 function createWindow() {

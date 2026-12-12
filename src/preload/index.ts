@@ -2,9 +2,17 @@ import { contextBridge, ipcRenderer } from 'electron'
 import { IPC, type AppInfo, type OpenLogsResult } from '@shared/ipc'
 import type { ClientErrorReport } from '@shared/clientError'
 
-// Минимальный мост: окно не получает доступа к Node, только к этим трём функциям.
+// Минимальный мост: окно не получает доступа к Node — только к этим функциям.
 contextBridge.exposeInMainWorld('bunker', {
   reportError: (report: ClientErrorReport) => ipcRenderer.send(IPC.reportError, report),
   openLogsFolder: (): Promise<OpenLogsResult> => ipcRenderer.invoke(IPC.openLogsFolder),
   getAppInfo: (): Promise<AppInfo> => ipcRenderer.invoke(IPC.appInfo),
+  packs: {
+    list: () => ipcRenderer.invoke(IPC.packsList),
+    importFile: (retry?: { token: string; replace: boolean }) => ipcRenderer.invoke(IPC.packsImport, retry),
+    exportPack: (id: string, format: 'xml' | 'archive') => ipcRenderer.invoke(IPC.packsExport, { id, format }),
+    duplicate: (id: string) => ipcRenderer.invoke(IPC.packsDuplicate, id),
+    remove: (id: string) => ipcRenderer.invoke(IPC.packsRemove, id),
+    removeBroken: (file: string) => ipcRenderer.invoke(IPC.packsRemoveBroken, file),
+  },
 })

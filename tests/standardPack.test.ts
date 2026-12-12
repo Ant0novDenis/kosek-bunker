@@ -1,0 +1,55 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import type { Condition } from '../src/core/pack/types'
+import { exportPackXml } from '../src/core/pack/xml/exportXml'
+import { importPackXml } from '../src/core/pack/xml/importXml'
+
+const xml = readFileSync(new URL('../packs/standard/standard.xml', import.meta.url), 'utf8')
+const result = importPackXml(xml)
+const pack = result.pack!
+
+function conditionTypes(c: Condition, out = new Set<string>()) {
+  out.add(c.type)
+  if (c.type === 'all' || c.type === 'any') c.of.forEach((s) => conditionTypes(s, out))
+  if (c.type === 'not') conditionTypes(c.of, out)
+  return out
+}
+
+describe('стандартный пак', () => {
+  it('импортируется без ошибок и предупреждений', () => {
+    expect(result.issues).toEqual([])
+    expect(pack.id).toBe('standard')
+  })
+
+  it('файл в каноничном виде (совпадает с экспортом)', () => {
+    expect(exportPackXml(pack)).toBe(xml.replace(/\r\n/g, '\n'))
+  })
+
+  it('девять категорий из спецификации, профессия открывается в первом раунде', () => {
+    expect(pack.categories.map((c) => c.id)).toEqual([
+      'biology', 'profession', 'body', 'health', 'hobby', 'phobia', 'trait', 'baggage', 'fact',
+    ])
+    expect(pack.categories.filter((c) => c.firstRound).map((c) => c.id)).toEqual(['profession'])
+    expect(pack.categories.find((c) => c.id === 'fact')?.perPlayer).toBe(2)
+  })
+
+  it('в каждой категории 30–42 карты и хватает на 16 игроков', () => {
+    for (const c of pack.categories) {
+      expect(c.cards.length, c.id).toBeGreaterThanOrEqual(Math.max(30, 16 * c.perPlayer))
+      expect(c.cards.length, c.id).toBeLessThanOrEqual(42)
+    }
+  })
+
+  it('все тексты есть на русском и английском', () => {
+    const missing = pack.categories.flatMap((c) =>
+      [c.name, ...c.cards.map((k) => k.text)].filter((t) => !t.ru || !t.en).map(() => c.id),
+    )
+    expect(missing).toEqual([])
+  })
+
+  it('в условиях раздачи используются all, any, not, hasTag, hasCard, playerCount, chance', () => {
+    const used = new Set<string>()
+    for (const c of pack.categories) for (const k of c.cards) if (k.requires) conditionTypes(k.requires, used)
+    expect([...used].sort()).toEqual(['all', 'any', 'chance', 'hasCard', 'hasTag', 'not', 'playerCount'])
+  })
+})

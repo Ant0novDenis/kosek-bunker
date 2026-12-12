@@ -1,0 +1,1373 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pack format="1" id="standard" version="1.0.0" languages="ru en" author="Kosek">
+  <name lang="ru">Стандартный</name>
+  <name lang="en">Standard</name>
+  <description lang="ru">Базовый набор карт Kosek Бункер: девять категорий характеристик.</description>
+  <description lang="en">The base Kosek Bunker card set: nine character categories.</description>
+
+  <category id="biology">
+    <name lang="ru">Биология</name>
+    <name lang="en">Biology</name>
+    <card id="f18" tags="female young">
+      <text lang="ru">Женщина, 18 лет</text>
+      <text lang="en">Woman, 18</text>
+    </card>
+    <card id="f19" tags="female young">
+      <text lang="ru">Женщина, 19 лет</text>
+      <text lang="en">Woman, 19</text>
+    </card>
+    <card id="f21" tags="female young">
+      <text lang="ru">Женщина, 21 год</text>
+      <text lang="en">Woman, 21</text>
+    </card>
+    <card id="f23" tags="female young">
+      <text lang="ru">Женщина, 23 года</text>
+      <text lang="en">Woman, 23</text>
+    </card>
+    <card id="f25" tags="female young">
+      <text lang="ru">Женщина, 25 лет</text>
+      <text lang="en">Woman, 25</text>
+    </card>
+    <card id="f27" tags="female young">
+      <text lang="ru">Женщина, 27 лет</text>
+      <text lang="en">Woman, 27</text>
+    </card>
+    <card id="f28" tags="female young">
+      <text lang="ru">Женщина, 28 лет</text>
+      <text lang="en">Woman, 28</text>
+    </card>
+    <card id="f30" tags="female adult">
+      <text lang="ru">Женщина, 30 лет</text>
+      <text lang="en">Woman, 30</text>
+    </card>
+    <card id="f32" tags="female adult">
+      <text lang="ru">Женщина, 32 года</text>
+      <text lang="en">Woman, 32</text>
+    </card>
+    <card id="f34" tags="female adult">
+      <text lang="ru">Женщина, 34 года</text>
+      <text lang="en">Woman, 34</text>
+    </card>
+    <card id="f36" tags="female adult">
+      <text lang="ru">Женщина, 36 лет</text>
+      <text lang="en">Woman, 36</text>
+    </card>
+    <card id="f38" tags="female adult">
+      <text lang="ru">Женщина, 38 лет</text>
+      <text lang="en">Woman, 38</text>
+    </card>
+    <card id="f41" tags="female adult">
+      <text lang="ru">Женщина, 41 год</text>
+      <text lang="en">Woman, 41</text>
+    </card>
+    <card id="f44" tags="female adult">
+      <text lang="ru">Женщина, 44 года</text>
+      <text lang="en">Woman, 44</text>
+    </card>
+    <card id="f47" tags="female adult">
+      <text lang="ru">Женщина, 47 лет</text>
+      <text lang="en">Woman, 47</text>
+    </card>
+    <card id="f52" tags="female adult">
+      <text lang="ru">Женщина, 52 года</text>
+      <text lang="en">Woman, 52</text>
+    </card>
+    <card id="f57" tags="female adult">
+      <text lang="ru">Женщина, 57 лет</text>
+      <text lang="en">Woman, 57</text>
+    </card>
+    <card id="f63" tags="female elderly">
+      <text lang="ru">Женщина, 63 года</text>
+      <text lang="en">Woman, 63</text>
+    </card>
+    <card id="f71" tags="female elderly">
+      <text lang="ru">Женщина, 71 год</text>
+      <text lang="en">Woman, 71</text>
+    </card>
+    <card id="f82" tags="female elderly">
+      <text lang="ru">Женщина, 82 года</text>
+      <text lang="en">Woman, 82</text>
+    </card>
+    <card id="m18" tags="male young">
+      <text lang="ru">Мужчина, 18 лет</text>
+      <text lang="en">Man, 18</text>
+    </card>
+    <card id="m20" tags="male young">
+      <text lang="ru">Мужчина, 20 лет</text>
+      <text lang="en">Man, 20</text>
+    </card>
+    <card id="m22" tags="male young">
+      <text lang="ru">Мужчина, 22 года</text>
+      <text lang="en">Man, 22</text>
+    </card>
+    <card id="m24" tags="male young">
+      <text lang="ru">Мужчина, 24 года</text>
+      <text lang="en">Man, 24</text>
+    </card>
+    <card id="m26" tags="male young">
+      <text lang="ru">Мужчина, 26 лет</text>
+      <text lang="en">Man, 26</text>
+    </card>
+    <card id="m29" tags="male young">
+      <text lang="ru">Мужчина, 29 лет</text>
+      <text lang="en">Man, 29</text>
+    </card>
+    <card id="m31" tags="male adult">
+      <text lang="ru">Мужчина, 31 год</text>
+      <text lang="en">Man, 31</text>
+    </card>
+    <card id="m33" tags="male adult">
+      <text lang="ru">Мужчина, 33 года</text>
+      <text lang="en">Man, 33</text>
+    </card>
+    <card id="m35" tags="male adult">
+      <text lang="ru">Мужчина, 35 лет</text>
+      <text lang="en">Man, 35</text>
+    </card>
+    <card id="m37" tags="male adult">
+      <text lang="ru">Мужчина, 37 лет</text>
+      <text lang="en">Man, 37</text>
+    </card>
+    <card id="m40" tags="male adult">
+      <text lang="ru">Мужчина, 40 лет</text>
+      <text lang="en">Man, 40</text>
+    </card>
+    <card id="m43" tags="male adult">
+      <text lang="ru">Мужчина, 43 года</text>
+      <text lang="en">Man, 43</text>
+    </card>
+    <card id="m46" tags="male adult">
+      <text lang="ru">Мужчина, 46 лет</text>
+      <text lang="en">Man, 46</text>
+    </card>
+    <card id="m49" tags="male adult">
+      <text lang="ru">Мужчина, 49 лет</text>
+      <text lang="en">Man, 49</text>
+    </card>
+    <card id="m54" tags="male adult">
+      <text lang="ru">Мужчина, 54 года</text>
+      <text lang="en">Man, 54</text>
+    </card>
+    <card id="m59" tags="male adult">
+      <text lang="ru">Мужчина, 59 лет</text>
+      <text lang="en">Man, 59</text>
+    </card>
+    <card id="m62" tags="male elderly">
+      <text lang="ru">Мужчина, 62 года</text>
+      <text lang="en">Man, 62</text>
+    </card>
+    <card id="m68" tags="male elderly">
+      <text lang="ru">Мужчина, 68 лет</text>
+      <text lang="en">Man, 68</text>
+    </card>
+    <card id="m75" tags="male elderly">
+      <text lang="ru">Мужчина, 75 лет</text>
+      <text lang="en">Man, 75</text>
+    </card>
+    <card id="m88" tags="male elderly">
+      <text lang="ru">Мужчина, 88 лет</text>
+      <text lang="en">Man, 88</text>
+    </card>
+  </category>
+
+  <category id="profession" firstRound="true">
+    <name lang="ru">Профессия</name>
+    <name lang="en">Profession</name>
+    <card id="doctor" tags="medic">
+      <text lang="ru">Врач-терапевт</text>
+      <text lang="en">General practitioner</text>
+    </card>
+    <card id="surgeon" tags="medic">
+      <text lang="ru">Хирург</text>
+      <text lang="en">Surgeon</text>
+    </card>
+    <card id="paramedic" tags="medic rescue">
+      <text lang="ru">Фельдшер скорой помощи</text>
+      <text lang="en">Paramedic</text>
+    </card>
+    <card id="dentist" tags="medic">
+      <text lang="ru">Стоматолог</text>
+      <text lang="en">Dentist</text>
+    </card>
+    <card id="psychologist" tags="psych">
+      <text lang="ru">Психолог</text>
+      <text lang="en">Psychologist</text>
+    </card>
+    <card id="vet" tags="medic animals">
+      <text lang="ru">Ветеринар</text>
+      <text lang="en">Veterinarian</text>
+    </card>
+    <card id="pharmacist" tags="medic chemistry">
+      <text lang="ru">Фармацевт</text>
+      <text lang="en">Pharmacist</text>
+    </card>
+    <card id="electrician" tags="engineer energy">
+      <text lang="ru">Инженер-электрик</text>
+      <text lang="en">Electrical engineer</text>
+    </card>
+    <card id="mechanic" tags="engineer tools">
+      <text lang="ru">Автомеханик</text>
+      <text lang="en">Car mechanic</text>
+    </card>
+    <card id="plumber" tags="engineer builder">
+      <text lang="ru">Сантехник</text>
+      <text lang="en">Plumber</text>
+    </card>
+    <card id="bricklayer" tags="builder">
+      <text lang="ru">Строитель-каменщик</text>
+      <text lang="en">Bricklayer</text>
+    </card>
+    <card id="architect" tags="builder science">
+      <text lang="ru">Архитектор</text>
+      <text lang="en">Architect</text>
+    </card>
+    <card id="welder" tags="builder tools">
+      <text lang="ru">Сварщик</text>
+      <text lang="en">Welder</text>
+    </card>
+    <card id="programmer" tags="it">
+      <text lang="ru">Программист</text>
+      <text lang="en">Software developer</text>
+    </card>
+    <card id="sysadmin" tags="it engineer">
+      <text lang="ru">Системный администратор</text>
+      <text lang="en">System administrator</text>
+    </card>
+    <card id="chemist" tags="science chemistry">
+      <text lang="ru">Химик-технолог</text>
+      <text lang="en">Chemical technologist</text>
+    </card>
+    <card id="microbiologist" tags="science medic">
+      <text lang="ru">Микробиолог</text>
+      <text lang="en">Microbiologist</text>
+    </card>
+    <card id="physicist" tags="science energy">
+      <text lang="ru">Физик-ядерщик</text>
+      <text lang="en">Nuclear physicist</text>
+    </card>
+    <card id="agronomist" tags="agriculture science">
+      <text lang="ru">Агроном</text>
+      <text lang="en">Agronomist</text>
+    </card>
+    <card id="farmer" tags="agriculture animals">
+      <text lang="ru">Фермер</text>
+      <text lang="en">Farmer</text>
+    </card>
+    <card id="chef" tags="cook">
+      <text lang="ru">Повар</text>
+      <text lang="en">Chef</text>
+    </card>
+    <card id="baker" tags="cook">
+      <text lang="ru">Пекарь</text>
+      <text lang="en">Baker</text>
+    </card>
+    <card id="teacher" tags="teacher">
+      <text lang="ru">Учитель начальных классов</text>
+      <text lang="en">Primary school teacher</text>
+    </card>
+    <card id="officer" tags="military leader">
+      <text lang="ru">Офицер запаса</text>
+      <text lang="en">Reserve army officer</text>
+    </card>
+    <card id="police" tags="military law">
+      <text lang="ru">Полицейский</text>
+      <text lang="en">Police officer</text>
+    </card>
+    <card id="firefighter" tags="rescue">
+      <text lang="ru">Пожарный</text>
+      <text lang="en">Firefighter</text>
+    </card>
+    <card id="rescuer" tags="rescue survival">
+      <text lang="ru">Спасатель</text>
+      <text lang="en">Emergency rescuer</text>
+    </card>
+    <card id="pilot" tags="transport">
+      <text lang="ru">Пилот гражданской авиации</text>
+      <text lang="en">Airline pilot</text>
+    </card>
+    <card id="trucker" tags="transport tools">
+      <text lang="ru">Дальнобойщик</text>
+      <text lang="en">Long-haul truck driver</text>
+    </card>
+    <card id="lawyer" tags="law">
+      <text lang="ru">Юрист</text>
+      <text lang="en">Lawyer</text>
+    </card>
+    <card id="priest" tags="spiritual">
+      <text lang="ru">Священник</text>
+      <text lang="en">Priest</text>
+    </card>
+    <card id="actor" tags="art">
+      <text lang="ru">Актёр театра</text>
+      <text lang="en">Stage actor</text>
+    </card>
+    <card id="musician" tags="art">
+      <text lang="ru">Музыкант</text>
+      <text lang="en">Musician</text>
+    </card>
+    <card id="blogger" tags="media">
+      <text lang="ru">Блогер</text>
+      <text lang="en">Blogger</text>
+    </card>
+    <card id="accountant" tags="office">
+      <text lang="ru">Бухгалтер</text>
+      <text lang="en">Accountant</text>
+    </card>
+    <card id="sales" tags="office">
+      <text lang="ru">Менеджер по продажам</text>
+      <text lang="en">Sales manager</text>
+    </card>
+    <card id="hairdresser" tags="craft">
+      <text lang="ru">Парикмахер</text>
+      <text lang="en">Hairdresser</text>
+    </card>
+    <card id="hunter" tags="survival weapon">
+      <text lang="ru">Охотник-промысловик</text>
+      <text lang="en">Professional hunter</text>
+    </card>
+    <card id="geologist" tags="science survival">
+      <text lang="ru">Геолог</text>
+      <text lang="en">Geologist</text>
+    </card>
+    <card id="student">
+      <text lang="ru">Студент</text>
+      <text lang="en">University student</text>
+      <requires>
+        <hasTag tag="young" category="biology" />
+      </requires>
+    </card>
+    <card id="pensioner" tags="tools">
+      <text lang="ru">Пенсионер, бывший слесарь</text>
+      <text lang="en">Retired metalworker</text>
+      <requires>
+        <hasTag tag="elderly" category="biology" />
+      </requires>
+    </card>
+    <card id="unemployed">
+      <text lang="ru">Безработный</text>
+      <text lang="en">Unemployed</text>
+    </card>
+  </category>
+
+  <category id="body">
+    <name lang="ru">Телосложение</name>
+    <name lang="en">Build</name>
+    <card id="athletic" tags="strong">
+      <text lang="ru">Атлетическое телосложение</text>
+      <text lang="en">Athletic build</text>
+    </card>
+    <card id="wiry" tags="strong">
+      <text lang="ru">Крепкое, жилистое</text>
+      <text lang="en">Wiry and tough</text>
+    </card>
+    <card id="wrestler" tags="strong">
+      <text lang="ru">Плотное, бывший борец</text>
+      <text lang="en">Stocky, former wrestler</text>
+    </card>
+    <card id="slim" weight="2">
+      <text lang="ru">Худощавое</text>
+      <text lang="en">Slim</text>
+    </card>
+    <card id="average" weight="3">
+      <text lang="ru">Среднее</text>
+      <text lang="en">Average build</text>
+    </card>
+    <card id="chubby">
+      <text lang="ru">Полноватое</text>
+      <text lang="en">Slightly overweight</text>
+    </card>
+    <card id="obese" tags="weak">
+      <text lang="ru">Ожирение третьей степени</text>
+      <text lang="en">Severe obesity</text>
+    </card>
+    <card id="fragile" tags="weak">
+      <text lang="ru">Хрупкое</text>
+      <text lang="en">Fragile</text>
+    </card>
+    <card id="tall">
+      <text lang="ru">Рост 2 метра 3 сантиметра</text>
+      <text lang="en">Height 6 ft 8 in</text>
+    </card>
+    <card id="short">
+      <text lang="ru">Рост 152 сантиметра</text>
+      <text lang="en">Height 4 ft 11 in</text>
+    </card>
+    <card id="broad" tags="strong">
+      <text lang="ru">Широкие плечи, большие руки</text>
+      <text lang="en">Broad shoulders, big hands</text>
+    </card>
+    <card id="stooped">
+      <text lang="ru">Сутулость</text>
+      <text lang="en">Stooped posture</text>
+    </card>
+    <card id="skinny" tags="weak">
+      <text lang="ru">Очень худое, вес 48 кг</text>
+      <text lang="en">Very skinny, 106 lb</text>
+    </card>
+    <card id="muscular" tags="strong">
+      <text lang="ru">Перекачанное, бодибилдер</text>
+      <text lang="en">Bodybuilder physique</text>
+    </card>
+    <card id="flexible">
+      <text lang="ru">Гибкое, бывшая гимнастика</text>
+      <text lang="en">Flexible, ex-gymnast</text>
+    </card>
+    <card id="heavy">
+      <text lang="ru">Крупное и тяжёлое, 130 кг</text>
+      <text lang="en">Big and heavy, 285 lb</text>
+    </card>
+    <card id="lanky">
+      <text lang="ru">Долговязое, длинные руки</text>
+      <text lang="en">Lanky, long arms</text>
+    </card>
+    <card id="compact" tags="strong">
+      <text lang="ru">Компактное и выносливое</text>
+      <text lang="en">Compact and enduring</text>
+    </card>
+    <card id="weakgrip">
+      <text lang="ru">Слабые руки, но сильные ноги</text>
+      <text lang="en">Weak arms, strong legs</text>
+    </card>
+    <card id="runner" tags="strong">
+      <text lang="ru">Сухое, марафонец</text>
+      <text lang="en">Lean, marathon runner</text>
+    </card>
+    <card id="potbelly">
+      <text lang="ru">Пивной живот</text>
+      <text lang="en">Beer belly</text>
+    </card>
+    <card id="scarred">
+      <text lang="ru">Много шрамов, бывший каскадёр</text>
+      <text lang="en">Covered in scars, ex-stuntperson</text>
+    </card>
+    <card id="pale">
+      <text lang="ru">Бледное, давно не видел солнца</text>
+      <text lang="en">Pale, hasn't seen the sun in ages</text>
+    </card>
+    <card id="tanned">
+      <text lang="ru">Загорелое, привык к жаре</text>
+      <text lang="en">Tanned, used to the heat</text>
+    </card>
+    <card id="clumsy">
+      <text lang="ru">Неуклюжее, всё роняет</text>
+      <text lang="en">Clumsy, drops everything</text>
+    </card>
+    <card id="agile">
+      <text lang="ru">Ловкое и быстрое</text>
+      <text lang="en">Quick and agile</text>
+    </card>
+    <card id="tattooed">
+      <text lang="ru">Татуировки по всему телу</text>
+      <text lang="en">Tattoos all over</text>
+    </card>
+    <card id="dwarfism">
+      <text lang="ru">Карликовость, рост 128 см</text>
+      <text lang="en">Dwarfism, 4 ft 2 in</text>
+    </card>
+    <card id="ambidextrous">
+      <text lang="ru">Одинаково владеет обеими руками</text>
+      <text lang="en">Ambidextrous</text>
+    </card>
+    <card id="enduring" tags="strong">
+      <text lang="ru">Невероятно вынослив, почти не устаёт</text>
+      <text lang="en">Incredible stamina</text>
+    </card>
+  </category>
+
+  <category id="health">
+    <name lang="ru">Здоровье</name>
+    <name lang="en">Health</name>
+    <card id="healthy" tags="healthy" weight="4">
+      <text lang="ru">Полностью здоров</text>
+      <text lang="en">Perfectly healthy</text>
+    </card>
+    <card id="immune" tags="healthy" weight="2">
+      <text lang="ru">Отличный иммунитет, почти не болеет</text>
+      <text lang="en">Excellent immunity, rarely ill</text>
+    </card>
+    <card id="asthma" tags="chronic">
+      <text lang="ru">Астма</text>
+      <text lang="en">Asthma</text>
+    </card>
+    <card id="diabetes" tags="chronic needs-medicine">
+      <text lang="ru">Сахарный диабет 1 типа</text>
+      <text lang="en">Type 1 diabetes</text>
+    </card>
+    <card id="nutallergy" tags="allergy">
+      <text lang="ru">Тяжёлая аллергия на орехи</text>
+      <text lang="en">Severe nut allergy</text>
+    </card>
+    <card id="myopia">
+      <text lang="ru">Сильная близорукость, −7</text>
+      <text lang="en">Severe short-sightedness, −7</text>
+    </card>
+    <card id="deafear" tags="disability">
+      <text lang="ru">Не слышит на одно ухо</text>
+      <text lang="en">Deaf in one ear</text>
+    </card>
+    <card id="hypertension" tags="chronic">
+      <text lang="ru">Гипертония</text>
+      <text lang="en">Hypertension</text>
+    </card>
+    <card id="infertile" tags="infertile">
+      <text lang="ru">Бесплодие</text>
+      <text lang="en">Infertility</text>
+    </card>
+    <card id="pregnant" tags="pregnant">
+      <text lang="ru">Беременность, 5 месяцев</text>
+      <text lang="en">Pregnant, 5 months</text>
+      <requires>
+        <all>
+          <hasTag tag="female" category="biology" />
+          <not>
+            <hasTag tag="elderly" category="biology" />
+          </not>
+        </all>
+      </requires>
+    </card>
+    <card id="prostatitis" tags="chronic">
+      <text lang="ru">Простатит</text>
+      <text lang="en">Prostatitis</text>
+      <requires>
+        <hasTag tag="male" category="biology" />
+      </requires>
+    </card>
+    <card id="dementia" tags="chronic">
+      <text lang="ru">Деменция начальной стадии</text>
+      <text lang="en">Early-stage dementia</text>
+      <requires>
+        <hasTag tag="elderly" category="biology" />
+      </requires>
+    </card>
+    <card id="osteoporosis" tags="chronic">
+      <text lang="ru">Остеопороз</text>
+      <text lang="en">Osteoporosis</text>
+      <requires>
+        <any>
+          <hasTag tag="elderly" category="biology" />
+          <all>
+            <hasTag tag="female" category="biology" />
+            <hasTag tag="adult" category="biology" />
+          </all>
+        </any>
+      </requires>
+    </card>
+    <card id="tuberculosis" tags="infectious">
+      <text lang="ru">Туберкулёз, проходит лечение</text>
+      <text lang="en">Tuberculosis, under treatment</text>
+    </card>
+    <card id="hiv" tags="chronic infectious needs-medicine">
+      <text lang="ru">ВИЧ, на терапии</text>
+      <text lang="en">HIV, on treatment</text>
+    </card>
+    <card id="epilepsy" tags="chronic">
+      <text lang="ru">Эпилепсия</text>
+      <text lang="en">Epilepsy</text>
+    </card>
+    <card id="migraine">
+      <text lang="ru">Сильные мигрени</text>
+      <text lang="en">Severe migraines</text>
+    </card>
+    <card id="insomnia">
+      <text lang="ru">Хроническая бессонница</text>
+      <text lang="en">Chronic insomnia</text>
+    </card>
+    <card id="depression" tags="psych">
+      <text lang="ru">Депрессия</text>
+      <text lang="en">Depression</text>
+    </card>
+    <card id="brokenleg" tags="injured">
+      <text lang="ru">Перелом ноги, в гипсе</text>
+      <text lang="en">Broken leg, in a cast</text>
+    </card>
+    <card id="amputee" tags="disability">
+      <text lang="ru">Нет левой кисти</text>
+      <text lang="en">Missing left hand</text>
+    </card>
+    <card id="oneeye" tags="disability">
+      <text lang="ru">Не видит одним глазом</text>
+      <text lang="en">Blind in one eye</text>
+    </card>
+    <card id="scoliosis">
+      <text lang="ru">Сколиоз</text>
+      <text lang="en">Scoliosis</text>
+    </card>
+    <card id="hemophilia" tags="chronic">
+      <text lang="ru">Гемофилия</text>
+      <text lang="en">Haemophilia</text>
+    </card>
+    <card id="pacemaker" tags="chronic">
+      <text lang="ru">Кардиостимулятор</text>
+      <text lang="en">Pacemaker</text>
+    </card>
+    <card id="stutter">
+      <text lang="ru">Заикание</text>
+      <text lang="en">Stutter</text>
+    </card>
+    <card id="recovering">
+      <text lang="ru">Алкоголизм, в ремиссии 2 года</text>
+      <text lang="en">Alcoholism, sober for 2 years</text>
+    </card>
+    <card id="fatigue">
+      <text lang="ru">Синдром хронической усталости</text>
+      <text lang="en">Chronic fatigue syndrome</text>
+    </card>
+    <card id="flatfeet">
+      <text lang="ru">Плоскостопие</text>
+      <text lang="en">Flat feet</text>
+    </card>
+    <card id="psoriasis">
+      <text lang="ru">Псориаз</text>
+      <text lang="en">Psoriasis</text>
+    </card>
+    <card id="varicose">
+      <text lang="ru">Варикоз</text>
+      <text lang="en">Varicose veins</text>
+      <requires>
+        <not>
+          <hasTag tag="young" category="biology" />
+        </not>
+      </requires>
+    </card>
+    <card id="petallergy" tags="allergy">
+      <text lang="ru">Аллергия на шерсть животных</text>
+      <text lang="en">Pet hair allergy</text>
+    </card>
+    <card id="colorblind">
+      <text lang="ru">Дальтонизм</text>
+      <text lang="en">Colour blindness</text>
+    </card>
+    <card id="anemia">
+      <text lang="ru">Анемия</text>
+      <text lang="en">Anaemia</text>
+    </card>
+    <card id="cold" tags="infectious">
+      <text lang="ru">Сильная простуда, заразен</text>
+      <text lang="en">Bad cold, contagious</text>
+    </card>
+  </category>
+
+  <category id="hobby">
+    <name lang="ru">Хобби</name>
+    <name lang="en">Hobby</name>
+    <card id="fishing" tags="survival food">
+      <text lang="ru">Рыбалка</text>
+      <text lang="en">Fishing</text>
+    </card>
+    <card id="hunting" tags="survival weapon">
+      <text lang="ru">Охота</text>
+      <text lang="en">Hunting</text>
+    </card>
+    <card id="gardening" tags="agriculture">
+      <text lang="ru">Огородничество</text>
+      <text lang="en">Vegetable gardening</text>
+    </card>
+    <card id="beekeeping" tags="agriculture">
+      <text lang="ru">Пчеловодство</text>
+      <text lang="en">Beekeeping</text>
+    </card>
+    <card id="knitting" tags="craft">
+      <text lang="ru">Вязание</text>
+      <text lang="en">Knitting</text>
+    </card>
+    <card id="woodwork" tags="craft builder">
+      <text lang="ru">Столярное дело</text>
+      <text lang="en">Woodworking</text>
+    </card>
+    <card id="chess">
+      <text lang="ru">Шахматы</text>
+      <text lang="en">Chess</text>
+    </card>
+    <card id="guitar" tags="art">
+      <text lang="ru">Игра на гитаре</text>
+      <text lang="en">Playing guitar</text>
+    </card>
+    <card id="singing" tags="art">
+      <text lang="ru">Пение в хоре</text>
+      <text lang="en">Choir singing</text>
+    </card>
+    <card id="painting" tags="art">
+      <text lang="ru">Живопись</text>
+      <text lang="en">Painting</text>
+    </card>
+    <card id="reading">
+      <text lang="ru">Чтение классики</text>
+      <text lang="en">Reading classics</text>
+    </card>
+    <card id="videogames">
+      <text lang="ru">Видеоигры</text>
+      <text lang="en">Video games</text>
+    </card>
+    <card id="parkour" tags="strong">
+      <text lang="ru">Паркур</text>
+      <text lang="en">Parkour</text>
+    </card>
+    <card id="yoga">
+      <text lang="ru">Йога</text>
+      <text lang="en">Yoga</text>
+    </card>
+    <card id="climbing" tags="strong">
+      <text lang="ru">Скалолазание</text>
+      <text lang="en">Rock climbing</text>
+    </card>
+    <card id="cooking" tags="cook">
+      <text lang="ru">Кулинария</text>
+      <text lang="en">Cooking</text>
+    </card>
+    <card id="sewing" tags="craft">
+      <text lang="ru">Шитьё</text>
+      <text lang="en">Sewing</text>
+    </card>
+    <card id="hamradio" tags="engineer radio">
+      <text lang="ru">Радиолюбитель</text>
+      <text lang="en">Ham radio</text>
+    </card>
+    <card id="electronics" tags="engineer">
+      <text lang="ru">Паяет электронику</text>
+      <text lang="en">DIY electronics</text>
+    </card>
+    <card id="firstaid" tags="medic">
+      <text lang="ru">Курсы первой помощи</text>
+      <text lang="en">First aid courses</text>
+    </card>
+    <card id="camping" tags="survival">
+      <text lang="ru">Походы с палаткой</text>
+      <text lang="en">Camping</text>
+    </card>
+    <card id="astronomy" tags="science">
+      <text lang="ru">Астрономия</text>
+      <text lang="en">Astronomy</text>
+    </card>
+    <card id="birdwatching">
+      <text lang="ru">Наблюдение за птицами</text>
+      <text lang="en">Birdwatching</text>
+    </card>
+    <card id="stamps">
+      <text lang="ru">Коллекционирует марки</text>
+      <text lang="en">Stamp collecting</text>
+    </card>
+    <card id="poker">
+      <text lang="ru">Покер</text>
+      <text lang="en">Poker</text>
+    </card>
+    <card id="dancing">
+      <text lang="ru">Бальные танцы</text>
+      <text lang="en">Ballroom dancing</text>
+    </card>
+    <card id="photography" tags="art">
+      <text lang="ru">Фотография</text>
+      <text lang="en">Photography</text>
+    </card>
+    <card id="martialarts" tags="strong fight">
+      <text lang="ru">Рукопашный бой</text>
+      <text lang="en">Hand-to-hand combat</text>
+    </card>
+    <card id="shooting" tags="weapon">
+      <text lang="ru">Спортивная стрельба</text>
+      <text lang="en">Sport shooting</text>
+    </card>
+    <card id="herbalism" tags="medic agriculture">
+      <text lang="ru">Сбор лекарственных трав</text>
+      <text lang="en">Herbalism</text>
+    </card>
+    <card id="brewing" tags="cook">
+      <text lang="ru">Домашнее пивоварение</text>
+      <text lang="en">Home brewing</text>
+    </card>
+    <card id="printing3d" tags="engineer">
+      <text lang="ru">3D-печать</text>
+      <text lang="en">3D printing</text>
+    </card>
+    <card id="boardgames">
+      <text lang="ru">Настольные игры</text>
+      <text lang="en">Board games</text>
+    </card>
+    <card id="meditation" tags="psych">
+      <text lang="ru">Медитация</text>
+      <text lang="en">Meditation</text>
+    </card>
+    <card id="standup" tags="art">
+      <text lang="ru">Стендап-комедия</text>
+      <text lang="en">Stand-up comedy</text>
+    </card>
+  </category>
+
+  <category id="phobia">
+    <name lang="ru">Фобия</name>
+    <name lang="en">Phobia</name>
+    <card id="none" weight="3">
+      <text lang="ru">Нет фобий</text>
+      <text lang="en">No phobias</text>
+    </card>
+    <card id="arachno">
+      <text lang="ru">Боязнь пауков</text>
+      <text lang="en">Fear of spiders</text>
+    </card>
+    <card id="claustro" tags="bad-for-bunker">
+      <text lang="ru">Боязнь замкнутых пространств</text>
+      <text lang="en">Fear of enclosed spaces</text>
+    </card>
+    <card id="agora">
+      <text lang="ru">Боязнь открытых пространств</text>
+      <text lang="en">Fear of open spaces</text>
+    </card>
+    <card id="dark" tags="bad-for-bunker">
+      <text lang="ru">Боязнь темноты</text>
+      <text lang="en">Fear of the dark</text>
+    </card>
+    <card id="blood">
+      <text lang="ru">Боязнь крови</text>
+      <text lang="en">Fear of blood</text>
+    </card>
+    <card id="bees">
+      <text lang="ru">Боязнь пчёл и ос</text>
+      <text lang="en">Fear of bees and wasps</text>
+      <requires>
+        <not>
+          <hasCard category="hobby" card="beekeeping" />
+        </not>
+      </requires>
+    </card>
+    <card id="heights">
+      <text lang="ru">Боязнь высоты</text>
+      <text lang="en">Fear of heights</text>
+    </card>
+    <card id="water">
+      <text lang="ru">Боязнь воды</text>
+      <text lang="en">Fear of water</text>
+    </card>
+    <card id="fire">
+      <text lang="ru">Боязнь огня</text>
+      <text lang="en">Fear of fire</text>
+    </card>
+    <card id="crowds">
+      <text lang="ru">Боязнь толпы</text>
+      <text lang="en">Fear of crowds</text>
+    </card>
+    <card id="germs">
+      <text lang="ru">Боязнь микробов</text>
+      <text lang="en">Fear of germs</text>
+    </card>
+    <card id="dogs">
+      <text lang="ru">Боязнь собак</text>
+      <text lang="en">Fear of dogs</text>
+    </card>
+    <card id="snakes">
+      <text lang="ru">Боязнь змей</text>
+      <text lang="en">Fear of snakes</text>
+    </card>
+    <card id="needles">
+      <text lang="ru">Боязнь уколов</text>
+      <text lang="en">Fear of needles</text>
+    </card>
+    <card id="loneliness">
+      <text lang="ru">Боязнь одиночества</text>
+      <text lang="en">Fear of being alone</text>
+    </card>
+    <card id="silence" tags="bad-for-bunker">
+      <text lang="ru">Боязнь тишины</text>
+      <text lang="en">Fear of silence</text>
+    </card>
+    <card id="death">
+      <text lang="ru">Боязнь смерти</text>
+      <text lang="en">Fear of death</text>
+    </card>
+    <card id="doctors">
+      <text lang="ru">Боязнь врачей</text>
+      <text lang="en">Fear of doctors</text>
+    </card>
+    <card id="noise">
+      <text lang="ru">Боязнь громких звуков</text>
+      <text lang="en">Fear of loud noises</text>
+    </card>
+    <card id="clowns">
+      <text lang="ru">Боязнь клоунов</text>
+      <text lang="en">Fear of clowns</text>
+    </card>
+    <card id="storms">
+      <text lang="ru">Боязнь грозы</text>
+      <text lang="en">Fear of thunderstorms</text>
+    </card>
+    <card id="mice">
+      <text lang="ru">Боязнь мышей</text>
+      <text lang="en">Fear of mice</text>
+    </card>
+    <card id="flying">
+      <text lang="ru">Боязнь полётов</text>
+      <text lang="en">Fear of flying</text>
+    </card>
+    <card id="buried" tags="bad-for-bunker">
+      <text lang="ru">Боязнь быть погребённым заживо</text>
+      <text lang="en">Fear of being buried alive</text>
+    </card>
+    <card id="mirrors">
+      <text lang="ru">Боязнь зеркал</text>
+      <text lang="en">Fear of mirrors</text>
+    </card>
+    <card id="thirteen">
+      <text lang="ru">Боязнь числа 13</text>
+      <text lang="en">Fear of the number 13</text>
+    </card>
+    <card id="speaking">
+      <text lang="ru">Боязнь публичных выступлений</text>
+      <text lang="en">Fear of public speaking</text>
+    </card>
+    <card id="birds">
+      <text lang="ru">Боязнь птиц</text>
+      <text lang="en">Fear of birds</text>
+    </card>
+    <card id="food">
+      <text lang="ru">Боязнь незнакомой еды</text>
+      <text lang="en">Fear of unfamiliar food</text>
+    </card>
+  </category>
+
+  <category id="trait">
+    <name lang="ru">Характер</name>
+    <name lang="en">Personality</name>
+    <card id="leader" tags="leader">
+      <text lang="ru">Прирождённый лидер</text>
+      <text lang="en">Natural leader</text>
+    </card>
+    <card id="coward">
+      <text lang="ru">Трус</text>
+      <text lang="en">Coward</text>
+    </card>
+    <card id="altruist">
+      <text lang="ru">Альтруист</text>
+      <text lang="en">Altruist</text>
+    </card>
+    <card id="egoist">
+      <text lang="ru">Эгоист</text>
+      <text lang="en">Egoist</text>
+    </card>
+    <card id="hothead" tags="conflict">
+      <text lang="ru">Вспыльчивый</text>
+      <text lang="en">Hot-tempered</text>
+    </card>
+    <card id="calm">
+      <text lang="ru">Невозмутимый</text>
+      <text lang="en">Unflappable</text>
+    </card>
+    <card id="optimist">
+      <text lang="ru">Неисправимый оптимист</text>
+      <text lang="en">Incurable optimist</text>
+    </card>
+    <card id="pessimist">
+      <text lang="ru">Пессимист</text>
+      <text lang="en">Pessimist</text>
+    </card>
+    <card id="liar">
+      <text lang="ru">Патологический лжец</text>
+      <text lang="en">Pathological liar</text>
+    </card>
+    <card id="blunt">
+      <text lang="ru">Честный до грубости</text>
+      <text lang="en">Brutally honest</text>
+    </card>
+    <card id="panicky">
+      <text lang="ru">Паникёр</text>
+      <text lang="en">Panics easily</text>
+    </card>
+    <card id="coldblooded">
+      <text lang="ru">Хладнокровный</text>
+      <text lang="en">Cold-blooded</text>
+    </card>
+    <card id="joker">
+      <text lang="ru">Шутник</text>
+      <text lang="en">Joker</text>
+    </card>
+    <card id="bore">
+      <text lang="ru">Зануда</text>
+      <text lang="en">Bore</text>
+    </card>
+    <card id="manipulator">
+      <text lang="ru">Манипулятор</text>
+      <text lang="en">Manipulator</text>
+    </card>
+    <card id="workaholic">
+      <text lang="ru">Трудоголик</text>
+      <text lang="en">Workaholic</text>
+    </card>
+    <card id="lazy">
+      <text lang="ru">Лентяй</text>
+      <text lang="en">Lazy</text>
+    </card>
+    <card id="pedant">
+      <text lang="ru">Педант</text>
+      <text lang="en">Pedant</text>
+    </card>
+    <card id="absentminded">
+      <text lang="ru">Рассеянный</text>
+      <text lang="en">Absent-minded</text>
+    </card>
+    <card id="quarrelsome" tags="conflict">
+      <text lang="ru">Конфликтный</text>
+      <text lang="en">Quarrelsome</text>
+    </card>
+    <card id="diplomat" tags="leader">
+      <text lang="ru">Дипломат</text>
+      <text lang="en">Diplomat</text>
+    </card>
+    <card id="jealous">
+      <text lang="ru">Ревнивый</text>
+      <text lang="en">Jealous</text>
+    </card>
+    <card id="generous">
+      <text lang="ru">Щедрый</text>
+      <text lang="en">Generous</text>
+    </card>
+    <card id="greedy">
+      <text lang="ru">Жадный</text>
+      <text lang="en">Greedy</text>
+    </card>
+    <card id="gossip">
+      <text lang="ru">Сплетник</text>
+      <text lang="en">Gossip</text>
+    </card>
+    <card id="secretive">
+      <text lang="ru">Скрытный</text>
+      <text lang="en">Secretive</text>
+    </card>
+    <card id="stubborn">
+      <text lang="ru">Упрямый</text>
+      <text lang="en">Stubborn</text>
+    </card>
+    <card id="naive">
+      <text lang="ru">Наивный</text>
+      <text lang="en">Naive</text>
+    </card>
+    <card id="cynic">
+      <text lang="ru">Циник</text>
+      <text lang="en">Cynic</text>
+    </card>
+    <card id="caring">
+      <text lang="ru">Заботливый</text>
+      <text lang="en">Caring</text>
+    </card>
+  </category>
+
+  <category id="baggage">
+    <name lang="ru">Багаж</name>
+    <name lang="en">Baggage</name>
+    <card id="firstaidkit" tags="medicine">
+      <text lang="ru">Большая аптечка</text>
+      <text lang="en">Large first aid kit</text>
+    </card>
+    <card id="seeds" tags="seeds agriculture">
+      <text lang="ru">Семена овощей</text>
+      <text lang="en">Vegetable seeds</text>
+    </card>
+    <card id="rifle" tags="weapon">
+      <text lang="ru">Охотничье ружьё и 40 патронов</text>
+      <text lang="en">Hunting rifle and 40 rounds</text>
+    </card>
+    <card id="toolbox" tags="tools">
+      <text lang="ru">Набор инструментов</text>
+      <text lang="en">Toolbox</text>
+    </card>
+    <card id="solar" tags="energy">
+      <text lang="ru">Портативная солнечная панель</text>
+      <text lang="en">Portable solar panel</text>
+    </card>
+    <card id="radio" tags="radio">
+      <text lang="ru">Рация с запасом батареек</text>
+      <text lang="en">Two-way radio with spare batteries</text>
+    </card>
+    <card id="stew" tags="food">
+      <text lang="ru">Ящик тушёнки</text>
+      <text lang="en">Crate of canned meat</text>
+    </card>
+    <card id="rice" tags="food">
+      <text lang="ru">Мешок риса, 25 кг</text>
+      <text lang="en">Bag of rice, 55 lb</text>
+    </card>
+    <card id="waterfilter" tags="water">
+      <text lang="ru">Фильтр для воды</text>
+      <text lang="en">Water filter</text>
+    </card>
+    <card id="tent">
+      <text lang="ru">Палатка на четверых</text>
+      <text lang="en">Four-person tent</text>
+    </card>
+    <card id="axe" tags="tools weapon">
+      <text lang="ru">Топор</text>
+      <text lang="en">Axe</text>
+    </card>
+    <card id="fuel" tags="fuel">
+      <text lang="ru">Канистра бензина</text>
+      <text lang="en">Jerrycan of petrol</text>
+    </card>
+    <card id="survivalbook" tags="knowledge">
+      <text lang="ru">Энциклопедия выживания</text>
+      <text lang="en">Survival encyclopedia</text>
+    </card>
+    <card id="laptop" tags="knowledge">
+      <text lang="ru">Ноутбук с офлайн-энциклопедией</text>
+      <text lang="en">Laptop with an offline encyclopedia</text>
+    </card>
+    <card id="guitar" tags="art">
+      <text lang="ru">Гитара</text>
+      <text lang="en">Guitar</text>
+    </card>
+    <card id="cards">
+      <text lang="ru">Колода карт</text>
+      <text lang="en">Deck of cards</text>
+    </card>
+    <card id="vodka" tags="alcohol">
+      <text lang="ru">Ящик водки</text>
+      <text lang="en">Crate of vodka</text>
+    </card>
+    <card id="cigarettes">
+      <text lang="ru">Блок сигарет</text>
+      <text lang="en">Carton of cigarettes</text>
+    </card>
+    <card id="cat" tags="animal">
+      <text lang="ru">Кошка в переноске</text>
+      <text lang="en">Cat in a carrier</text>
+    </card>
+    <card id="dog" tags="animal">
+      <text lang="ru">Собака-овчарка</text>
+      <text lang="en">German shepherd dog</text>
+    </card>
+    <card id="hens" tags="animal food">
+      <text lang="ru">Две курицы-несушки</text>
+      <text lang="en">Two laying hens</text>
+    </card>
+    <card id="microscope" tags="science">
+      <text lang="ru">Микроскоп</text>
+      <text lang="en">Microscope</text>
+    </card>
+    <card id="antibiotics" tags="medicine">
+      <text lang="ru">Запас антибиотиков</text>
+      <text lang="en">Supply of antibiotics</text>
+    </card>
+    <card id="insulin" tags="medicine">
+      <text lang="ru">Инсулин на полгода</text>
+      <text lang="en">Six months of insulin</text>
+    </card>
+    <card id="gasmask" tags="protection">
+      <text lang="ru">Противогаз</text>
+      <text lang="en">Gas mask</text>
+    </card>
+    <card id="dosimeter" tags="science protection">
+      <text lang="ru">Дозиметр</text>
+      <text lang="en">Geiger counter</text>
+    </card>
+    <card id="sewingmachine" tags="craft">
+      <text lang="ru">Механическая швейная машинка</text>
+      <text lang="en">Manual sewing machine</text>
+    </card>
+    <card id="fishingrod" tags="food">
+      <text lang="ru">Удочка и снасти</text>
+      <text lang="en">Fishing rod and tackle</text>
+    </card>
+    <card id="bow" tags="weapon">
+      <text lang="ru">Лук и 20 стрел</text>
+      <text lang="en">Bow and 20 arrows</text>
+    </card>
+    <card id="gold">
+      <text lang="ru">Слиток золота</text>
+      <text lang="en">Gold bar</text>
+    </card>
+    <card id="cash">
+      <text lang="ru">Чемодан наличных</text>
+      <text lang="en">Suitcase of cash</text>
+    </card>
+    <card id="photos">
+      <text lang="ru">Семейный фотоальбом</text>
+      <text lang="en">Family photo album</text>
+    </card>
+    <card id="constructor">
+      <text lang="ru">Большой набор конструктора</text>
+      <text lang="en">Huge construction toy set</text>
+    </card>
+    <card id="extinguisher" tags="rescue">
+      <text lang="ru">Огнетушитель</text>
+      <text lang="en">Fire extinguisher</text>
+    </card>
+    <card id="candles" tags="light">
+      <text lang="ru">Сто свечей и спички</text>
+      <text lang="en">A hundred candles and matches</text>
+    </card>
+  </category>
+
+  <category id="fact" perPlayer="2">
+    <name lang="ru">Факт</name>
+    <name lang="en">Fact</name>
+    <card id="army" tags="military">
+      <text lang="ru">Служил в армии</text>
+      <text lang="en">Served in the army</text>
+    </card>
+    <card id="prison" tags="criminal">
+      <text lang="ru">Отсидел три года за кражу</text>
+      <text lang="en">Did three years for theft</text>
+    </card>
+    <card id="languages">
+      <text lang="ru">Знает три иностранных языка</text>
+      <text lang="en">Speaks three foreign languages</text>
+    </card>
+    <card id="donor">
+      <text lang="ru">Регулярно сдавал кровь</text>
+      <text lang="en">Regular blood donor</text>
+    </card>
+    <card id="truckdriving" tags="transport">
+      <text lang="ru">Умеет водить грузовик</text>
+      <text lang="en">Can drive a lorry</text>
+    </card>
+    <card id="skydiver">
+      <text lang="ru">Прыгал с парашютом</text>
+      <text lang="en">Has gone skydiving</text>
+    </card>
+    <card id="planecrash">
+      <text lang="ru">Выжил в авиакатастрофе</text>
+      <text lang="en">Survived a plane crash</text>
+    </card>
+    <card id="cookingshow" tags="cook">
+      <text lang="ru">Победил в кулинарном шоу</text>
+      <text lang="en">Won a cooking show</text>
+    </card>
+    <card id="diary">
+      <text lang="ru">Тайно ведёт дневник обо всех</text>
+      <text lang="en">Secretly keeps a diary about everyone</text>
+    </card>
+    <card id="noswim">
+      <text lang="ru">Скрывает, что не умеет плавать</text>
+      <text lang="en">Hides that they can't swim</text>
+    </card>
+    <card id="dualcitizen">
+      <text lang="ru">Имеет двойное гражданство</text>
+      <text lang="en">Holds dual citizenship</text>
+    </card>
+    <card id="married5">
+      <text lang="ru">Был в браке пять раз</text>
+      <text lang="en">Has been married five times</text>
+    </card>
+    <card id="morse" tags="radio">
+      <text lang="ru">Знает азбуку Морзе</text>
+      <text lang="en">Knows Morse code</text>
+    </card>
+    <card id="injections" tags="medic">
+      <text lang="ru">Умеет делать уколы и ставить капельницы</text>
+      <text lang="en">Can give injections and IV drips</text>
+    </card>
+    <card id="chesschamp">
+      <text lang="ru">Чемпион района по шахматам</text>
+      <text lang="en">District chess champion</text>
+    </card>
+    <card id="nuclearplant" tags="science energy">
+      <text lang="ru">Работал на атомной станции</text>
+      <text lang="en">Worked at a nuclear plant</text>
+    </card>
+    <card id="brawl" tags="criminal">
+      <text lang="ru">Судим за драку</text>
+      <text lang="en">Convicted for a brawl</text>
+    </card>
+    <card id="village" tags="agriculture">
+      <text lang="ru">Вырос в деревне</text>
+      <text lang="en">Grew up in a village</text>
+    </card>
+    <card id="taiga" tags="survival">
+      <text lang="ru">Полгода жил один в тайге</text>
+      <text lang="en">Lived alone in the taiga for six months</text>
+    </card>
+    <card id="stitches" tags="medic">
+      <text lang="ru">Умеет зашивать раны</text>
+      <text lang="en">Can stitch wounds</text>
+    </card>
+    <card id="debt">
+      <text lang="ru">Должен крупную сумму опасным людям</text>
+      <text lang="en">Owes a fortune to dangerous people</text>
+    </card>
+    <card id="ufo">
+      <text lang="ru">Уверяет, что видел НЛО</text>
+      <text lang="en">Claims to have seen a UFO</text>
+    </card>
+    <card id="bunkerclub" tags="survival">
+      <text lang="ru">Состоит в клубе любителей бункеров</text>
+      <text lang="en">Member of a bunker enthusiasts' club</text>
+    </card>
+    <card id="moonshine" tags="cook">
+      <text lang="ru">Знает рецепт самогона</text>
+      <text lang="en">Knows how to make moonshine</text>
+    </card>
+    <card id="engines" tags="engineer">
+      <text lang="ru">Чинит любые двигатели</text>
+      <text lang="en">Can fix any engine</text>
+    </card>
+    <card id="survivalchannel">
+      <text lang="ru">Ведёт канал о выживании, но сам не пробовал</text>
+      <text lang="en">Runs a survival channel but never tried it</text>
+    </card>
+    <card id="savedlife" tags="rescue">
+      <text lang="ru">Однажды спас утопающего</text>
+      <text lang="en">Once saved a drowning person</text>
+    </card>
+    <card id="glutton">
+      <text lang="ru">Ест за троих</text>
+      <text lang="en">Eats enough for three</text>
+    </card>
+    <card id="nosleep">
+      <text lang="ru">Высыпается за 4 часа</text>
+      <text lang="en">Needs only 4 hours of sleep</text>
+    </card>
+    <card id="childhoodfriends">
+      <text lang="ru">Знает всех присутствующих с детства</text>
+      <text lang="en">Has known everyone here since childhood</text>
+      <requires>
+        <playerCount max="8" />
+      </requires>
+    </card>
+    <card id="photomemory">
+      <text lang="ru">Фотографическая память</text>
+      <text lang="en">Photographic memory</text>
+    </card>
+    <card id="cult">
+      <text lang="ru">Был в секте</text>
+      <text lang="en">Used to be in a cult</text>
+    </card>
+    <card id="hypnosis">
+      <text lang="ru">Умеет гипнотизировать</text>
+      <text lang="en">Can hypnotise people</text>
+    </card>
+    <card id="signlanguage">
+      <text lang="ru">Знает язык жестов</text>
+      <text lang="en">Knows sign language</text>
+    </card>
+    <card id="sniper" tags="weapon">
+      <text lang="ru">Отлично стреляет</text>
+      <text lang="en">Excellent marksman</text>
+    </card>
+    <card id="hiker" tags="survival">
+      <text lang="ru">Каждое лето ходил в походы</text>
+      <text lang="en">Went hiking every summer</text>
+    </card>
+    <card id="builthouse" tags="builder">
+      <text lang="ru">Сам построил дачу</text>
+      <text lang="en">Built a country house by hand</text>
+    </card>
+    <card id="lottery">
+      <text lang="ru">Дважды выигрывал в лотерею</text>
+      <text lang="en">Won the lottery twice</text>
+      <requires>
+        <chance p="0.5" />
+      </requires>
+    </card>
+    <card id="millionaire">
+      <text lang="ru">Бывший миллионер, всё потерял</text>
+      <text lang="en">Former millionaire who lost it all</text>
+    </card>
+    <card id="twin">
+      <text lang="ru">Где-то есть близнец, о котором никто не знает</text>
+      <text lang="en">Has a secret twin somewhere</text>
+    </card>
+    <card id="mushrooms" tags="survival food">
+      <text lang="ru">Разбирается в съедобных грибах</text>
+      <text lang="en">Knows which mushrooms are edible</text>
+    </card>
+    <card id="generator" tags="engineer energy">
+      <text lang="ru">Может собрать генератор из хлама</text>
+      <text lang="en">Can build a generator from scrap</text>
+    </card>
+  </category>
+</pack>

@@ -15,4 +15,16 @@ contextBridge.exposeInMainWorld('bunker', {
     remove: (id: string) => ipcRenderer.invoke(IPC.packsRemove, id),
     removeBroken: (file: string) => ipcRenderer.invoke(IPC.packsRemoveBroken, file),
   },
+  host: {
+    start: (opts: { name: string; port: number }) => ipcRenderer.invoke(IPC.hostStart, opts),
+    stop: () => ipcRenderer.invoke(IPC.hostStop),
+    info: () => ipcRenderer.invoke(IPC.hostInfo),
+    diagnostics: () => ipcRenderer.invoke(IPC.hostDiagnostics),
+  },
+  discovery: { list: () => ipcRenderer.invoke(IPC.discoveryList) },
+  presets: {
+    list: () => ipcRenderer.invoke(IPC.presetsList),
+    save: (preset: unknown) => ipcRenderer.invoke(IPC.presetsSave, preset),
+    remove: (name: string) => ipcRenderer.invoke(IPC.presetsRemove, name),
+  },
 })

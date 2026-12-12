@@ -8,7 +8,11 @@ import { IPC, type AppInfo, type OpenLogsResult } from '@shared/ipc'
 import { createLogger } from '@shared/log/logger'
 import { installProcessErrorHandlers } from './log/processHandlers'
 import { createRotatingFileSink } from './log/rotatingFileSink'
+import { DiscoveryList, startListener } from '../server/discovery'
+import { registerHostIpc } from './host/hostIpc'
+import { createHostService, type HostService } from './host/hostService'
 import { createPackStore } from './packs/packStore'
+import { createPresetStore } from './presets'
 import { registerPacksIpc } from './packs/packsIpc'
 import standardPackXml from '../../packs/standard/standard.xml?raw'
 
@@ -46,6 +50,7 @@ function registerIpc() {
   ipcMain.handle(IPC.appInfo, (): AppInfo => ({ version: app.getVersion(), platform: process.platform, logsDir }))
 
   const store = createPackStore({ dir: join(app.getPath('userData'), 'packs'), builtIns: loadBuiltInPacks(), log })
+  registerHosting(store)
   registerPacksIpc({
     handle: (channel, listener) => ipcMain.handle(channel, listener),
     store,
@@ -66,6 +71,30 @@ function registerIpc() {
     },
     readFile: async (path) => new Uint8Array(await readFile(path)),
     writeFile: (path, data) => writeFile(path, data),
+  })
+}
+
+let hostService: HostService | undefined
+
+/** Лобби на этом компьютере, автопоиск чужих лобби, пресеты настроек. */
+function registerHosting(store: ReturnType<typeof createPackStore>) {
+  hostService = createHostService({
+    log,
+    // Веб-клиент для телефонов: собранный интерфейс (в режиме разработки нужен npm run build).
+    staticDir: join(import.meta.dirname, '../renderer'),
+    appVersion: app.getVersion(),
+    packs: { list: () => store.list().packs, get: (id) => store.get(id) },
+  })
+  const found = new DiscoveryList()
+  startListener({ onAnnouncement: (from, a) => found.update(from, a, Date.now()), log })
+    .then(() => log.info('автопоиск лобби включён'))
+    .catch((e) => log.warn('автопоиск недоступен (порт UDP занят?) — подключение по адресу работает', { err: e }))
+  registerHostIpc({
+    handle: (channel, listener) => ipcMain.handle(channel, listener),
+    host: hostService,
+    presets: createPresetStore(join(app.getPath('userData'), 'presets.json'), log),
+    discovered: () => found.list(Date.now()),
+    log,
   })
 }
 
@@ -127,6 +156,10 @@ app.whenReady().then(() => {
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })
+})
+
+app.on('before-quit', () => {
+  void hostService?.stop()
 })
 
 app.on('window-all-closed', () => {

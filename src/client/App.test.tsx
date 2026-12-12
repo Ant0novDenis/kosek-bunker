@@ -61,7 +61,7 @@ describe('App', () => {
       },
       getAppInfo: async () => ({ version: '0.1.0', platform: 'win32', logsDir: 'C:/logs' }),
       packs: {} as NonNullable<typeof window.bunker>['packs'],
-    }
+    } as unknown as NonNullable<typeof window.bunker>
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: 'Настройки' }))
     fireEvent.click(screen.getByRole('button', { name: 'Открыть папку логов' }))

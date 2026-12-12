@@ -1,5 +1,6 @@
 import type { ClientErrorReport } from '@shared/clientError'
 import type { AppInfo, OpenLogsResult } from '@shared/ipc'
+import type { Diagnostics, DiscoveredLobbyInfo, HostInfo, HostStartResult, SettingsPreset } from '@shared/host'
 import type { PackActionResult, PackExportFormat, PackImportResponse, PackList } from '@shared/packs'
 
 /** API, которое preload выставляет в окно Electron. В браузере телефона его нет. */
@@ -8,6 +9,20 @@ export interface DesktopBridge {
   openLogsFolder(): Promise<OpenLogsResult>
   getAppInfo(): Promise<AppInfo>
   packs: PacksBridge
+  host: HostBridge
+  discovery: { list(): Promise<DiscoveredLobbyInfo[]> }
+  presets: {
+    list(): Promise<SettingsPreset[]>
+    save(preset: SettingsPreset): Promise<{ ok: boolean; message?: string }>
+    remove(name: string): Promise<{ ok: boolean }>
+  }
+}
+
+export interface HostBridge {
+  start(opts: { name: string; port: number }): Promise<HostStartResult>
+  stop(): Promise<void>
+  info(): Promise<HostInfo | undefined>
+  diagnostics(): Promise<Diagnostics | undefined>
 }
 
 export interface PacksBridge {

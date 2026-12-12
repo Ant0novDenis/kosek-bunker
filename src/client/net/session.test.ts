@@ -37,7 +37,7 @@ const storage: StorageLike = {
   setItem: (k, v) => void (data[k] = v),
   removeItem: (k) => void delete data[k],
 }
-let now = 10_000
+const now = 10_000
 const store = () => createSessionStore({ storage, createSocket: (u) => new WS(u), now: () => now })
 const lobby = { name: 'L', phase: 'lobby', members: [], settings: {}, packs: [], canStart: { ok: true } } as never
 

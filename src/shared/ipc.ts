@@ -9,6 +9,14 @@ export const IPC = {
   packsDuplicate: 'kb:packs:duplicate',
   packsRemove: 'kb:packs:remove',
   packsRemoveBroken: 'kb:packs:remove-broken',
+  hostStart: 'kb:host:start',
+  hostStop: 'kb:host:stop',
+  hostInfo: 'kb:host:info',
+  hostDiagnostics: 'kb:host:diagnostics',
+  discoveryList: 'kb:discovery:list',
+  presetsList: 'kb:presets:list',
+  presetsSave: 'kb:presets:save',
+  presetsRemove: 'kb:presets:remove',
 } as const
 
 export interface AppInfo {

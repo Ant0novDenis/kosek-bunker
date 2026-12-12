@@ -5,6 +5,7 @@ import { importPackFile } from '@core/pack/importFile'
 import type { Pack } from '@core/pack/types'
 import { exportPackXml } from '@core/pack/xml/exportXml'
 import type { Logger } from '@shared/log/logger'
+import { withFsRetry } from '../fsRetry'
 import type { BrokenPackFile, PackImportOutcome, PackList, PackSummary } from '@shared/packs'
 
 export interface PackStoreOptions {
@@ -82,13 +83,13 @@ export function createPackStore(opts: PackStoreOptions): PackStore {
     const tmp = `${target}.${process.pid}.tmp`
     try {
       writeFileSync(tmp, writePackArchive(bundle))
-      renameSync(tmp, target)
+      withFsRetry(() => renameSync(tmp, target))
     } catch (e) {
       rmSync(tmp, { force: true })
       log.error('не удалось сохранить пак', { id: bundle.pack.id, target, err: e })
       throw e
     }
-    if (previousFile && previousFile !== file) rmSync(join(opts.dir, previousFile), { force: true })
+    if (previousFile && previousFile !== file) withFsRetry(() => rmSync(join(opts.dir, previousFile), { force: true }))
     return file
   }
 
@@ -145,7 +146,7 @@ export function createPackStore(opts: PackStoreOptions): PackStore {
       if (builtIn.has(id)) throw new Error(`cannot remove built-in pack: ${id}`)
       const e = user.get(id)
       if (!e) throw new Error(`pack not found: ${id}`)
-      if (e.file) rmSync(join(opts.dir, e.file), { force: true })
+      if (e.file) withFsRetry(() => rmSync(join(opts.dir, e.file!), { force: true }))
       user.delete(id)
       log.info('пак удалён', { id })
     },
@@ -154,7 +155,7 @@ export function createPackStore(opts: PackStoreOptions): PackStore {
       const idx = broken.findIndex((b) => b.file === file)
       if (idx === -1 || basename(file) !== file) throw new Error(`not a broken pack file: ${file}`)
       const path = join(opts.dir, file)
-      if (existsSync(path)) rmSync(path)
+      if (existsSync(path)) withFsRetry(() => rmSync(path))
       broken.splice(idx, 1)
       log.info('удалён нечитаемый файл пака', { file })
     },

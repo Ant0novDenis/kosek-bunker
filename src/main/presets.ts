@@ -2,6 +2,7 @@ import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { GameSettingsSchema } from '@core/game/settings'
 import type { Logger } from '@shared/log/logger'
 import type { SettingsPreset } from '@shared/host'
+import { withFsRetry } from './fsRetry'
 
 export interface PresetStore {
   list(): SettingsPreset[]
@@ -38,7 +39,7 @@ export function createPresetStore(file: string, log: Logger): PresetStore {
   const persist = () => {
     const tmp = `${file}.tmp`
     writeFileSync(tmp, JSON.stringify(presets, null, 2))
-    renameSync(tmp, file)
+    withFsRetry(() => renameSync(tmp, file))
   }
 
   return {

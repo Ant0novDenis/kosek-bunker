@@ -1,7 +1,7 @@
 import type { Pack } from '../pack/types'
 import { dealHands } from './deal'
 import { GameError } from './errors'
-import { createRng, seedRng, type Rng } from './rng'
+import { createRng, seedRng, weightedIndex, type Rng } from './rng'
 import { computeSchedule, MAX_PLAYERS, MIN_PLAYERS } from './schedule'
 import type { GameSettings } from './settings'
 import { GAME_STATE_FORMAT, type Actor, type GameAction, type GameEvent, type GameState, type Phase, type PlayerState } from './types'
@@ -40,6 +40,11 @@ export function createGame(p: CreateGameParams): GameState {
 
   const rng = createRng(seedRng(p.seed))
   const { hands } = dealHands(p.pack, categories, ids, rng)
+  const schedule = computeSchedule(n, {
+    ...(p.settings.seats !== undefined ? { seats: p.settings.seats } : {}),
+    ...(p.settings.rounds !== undefined ? { rounds: p.settings.rounds } : {}),
+  })
+  const world = pickWorld(p.pack, schedule.exiles.length, rng)
   const state: GameState = {
     format: GAME_STATE_FORMAT,
     id: p.id,
@@ -51,10 +56,8 @@ export function createGame(p: CreateGameParams): GameState {
     phase: 'intro',
     step: 1,
     round: 0,
-    schedule: computeSchedule(n, {
-      ...(p.settings.seats !== undefined ? { seats: p.settings.seats } : {}),
-      ...(p.settings.rounds !== undefined ? { rounds: p.settings.rounds } : {}),
-    }),
+    schedule,
+    ...world,
     players: p.players.map((x) => ({ id: x.id, name: x.name, status: 'alive', hand: hands[x.id]! })),
     exiledThisRound: [],
     log: [],
@@ -62,6 +65,24 @@ export function createGame(p: CreateGameParams): GameState {
   const ctx: Ctx = { s: state, env: { pack: p.pack, now: p.now }, events: [], rng }
   emit(ctx, { type: 'gameStarted', players: ids })
   return state
+}
+
+/** Катастрофа и бункер партии: случайно по весам и в диапазонах пака. */
+function pickWorld(pack: Pack, rounds: number, rng: Rng): Pick<GameState, 'catastrophe' | 'bunker'> {
+  const out: Pick<GameState, 'catastrophe' | 'bunker'> = {}
+  if (pack.catastrophes?.length) out.catastrophe = pack.catastrophes[weightedIndex(pack.catastrophes.map((c) => c.weight), rng)]!.id
+  const b = pack.bunker
+  if (b) {
+    const inRange = (r: { min: number; max: number }) => r.min + rng.int(r.max - r.min + 1)
+    const pool = [...b.cards]
+    const cards: { id: string; revealed: boolean }[] = []
+    while (cards.length < rounds && pool.length > 0) {
+      const [c] = pool.splice(weightedIndex(pool.map((x) => x.weight), rng), 1)
+      cards.push({ id: c!.id, revealed: false })
+    }
+    out.bunker = { area: inRange(b.area), stay: inRange(b.stay), supplies: inRange(b.supplies), cards }
+  }
+  return out
 }
 
 /** Применяет действие. Чистая функция: исходное состояние не меняется. */
@@ -178,6 +199,11 @@ function startRound(ctx: Ctx, round: number) {
   const seating = s.players.filter((p) => p.status === 'alive').map((p) => p.id)
   const at = seating.indexOf(starter)
   emit(ctx, { type: 'roundStarted', round, exiles: s.schedule.exiles[round - 1] ?? 0 })
+  const nextBunker = s.bunker?.cards.find((c) => !c.revealed)
+  if (nextBunker) {
+    nextBunker.revealed = true
+    emit(ctx, { type: 'bunkerCardRevealed', card: nextBunker.id, round })
+  }
   s.turn = { order: [...seating.slice(at), ...seating.slice(0, at)], index: 0, purpose: 'reveal', must: [], free: 0 }
   beginTurn(ctx)
 }

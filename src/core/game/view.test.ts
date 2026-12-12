@@ -102,3 +102,24 @@ describe('viewFor', () => {
     expect(JSON.stringify(v)).not.toContain('"rng"')
   })
 })
+
+describe('viewFor — катастрофа, бункер, подсказки ведущему', () => {
+  it('катастрофа видна всем, у бункера — только открытые карты', () => {
+    const s = act(newGame(4), HOST, { type: 'next' })
+    const v = viewFor(s, { kind: 'spectator' }, pack)
+    expect(v.catastrophe).toMatchObject({ id: s.catastrophe, title: expect.any(Object), text: expect.any(Object) })
+    expect(v.bunker).toMatchObject({ area: s.bunker!.area, stay: 6, supplies: s.bunker!.supplies, total: 2 })
+    expect(v.bunker!.cards).toHaveLength(1)
+    const hidden = s.bunker!.cards[1]!.id
+    expect(JSON.stringify(v)).not.toContain(`"${hidden}"`)
+  })
+
+  it('ведущий видит все карты бункера и списки карт пака для правки', () => {
+    const s = newGame(4, { leaderMode: true })
+    const v = viewFor(s, { kind: 'leader' }, pack)
+    expect(v.bunker!.cards).toHaveLength(2)
+    expect(v.leaderOptions!['profession']).toHaveLength(20)
+    expect(v.leaderOptions!['profession']![0]).toEqual({ id: 'prof1', text: { ru: 'Профкарта 1', en: 'Профкарта EN 1' } })
+    expect(viewFor(s, { kind: 'player', id: 'p1' }, pack).leaderOptions).toBeUndefined()
+  })
+})

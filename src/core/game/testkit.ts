@@ -20,6 +20,16 @@ export function gamePack(): Pack {
     version: '1',
     languages: ['ru', 'en'],
     name: { ru: 'Игровой', en: 'Game' },
+    catastrophes: [
+      { id: 'flood', title: { ru: 'Потоп', en: 'Flood' }, text: { ru: 'Вода', en: 'Water' }, tags: ['water'], weight: 1 },
+      { id: 'virus', title: { ru: 'Вирус', en: 'Virus' }, text: { ru: 'Зараза', en: 'Plague' }, tags: [], weight: 1 },
+    ],
+    bunker: {
+      area: { min: 40, max: 120 },
+      stay: { min: 6, max: 6 },
+      supplies: { min: 3, max: 12 },
+      cards: Array.from({ length: 8 }, (_, i) => ({ id: `bk${i + 1}`, text: { ru: `Бункеркарта ${i + 1}`, en: `Bunker card ${i + 1}` }, tags: [], weight: 1 })),
+    },
     categories: [
       { id: 'biology', name: { ru: 'Биология', en: 'Biology' }, firstRound: false, perPlayer: 1, cards: mkCards('bio', 'Биокарта', 20, (i) => ({ tags: [i % 2 ? 'male' : 'female'] })) },
       { id: 'profession', name: { ru: 'Профессия', en: 'Profession' }, firstRound: true, perPlayer: 1, cards: mkCards('prof', 'Профкарта', 20) },

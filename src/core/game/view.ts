@@ -39,6 +39,10 @@ export interface GameView {
   vote?: { candidates: string[]; slots: number; revote: boolean; votedCount: number; eligibleCount: number; myVote?: string | null }
   lastResult?: RoundResult
   survivors?: string[]
+  catastrophe?: { id: string; title: LocalizedText; text: LocalizedText }
+  bunker?: { area: number; stay: number; supplies: number; total: number; cards: { id: string; text: LocalizedText }[] }
+  /** Только ведущему: карты пака по категориям — для правки карт игроков. */
+  leaderOptions?: Record<string, { id: string; text: LocalizedText }[]>
   log: GameEvent[]
 }
 
@@ -105,6 +109,27 @@ export function viewFor(state: GameState, viewer: Viewer, pack: Pack): GameView 
       eligibleCount: eligible.length,
     }
     if (ownId !== undefined && voting) view.vote.myVote = votes[ownId] ?? null
+  }
+  if (state.catastrophe) {
+    const c = pack.catastrophes?.find((x) => x.id === state.catastrophe)
+    view.catastrophe = { id: state.catastrophe, title: c?.title ?? { en: state.catastrophe }, text: c?.text ?? {} }
+  }
+  if (state.bunker) {
+    const showAll = isLeader || allOpen
+    view.bunker = {
+      area: state.bunker.area,
+      stay: state.bunker.stay,
+      supplies: state.bunker.supplies,
+      total: state.bunker.cards.length,
+      cards: state.bunker.cards
+        .filter((c) => c.revealed || showAll)
+        .map((c) => ({ id: c.id, text: pack.bunker?.cards.find((x) => x.id === c.id)?.text ?? { en: c.id } })),
+    }
+  }
+  if (isLeader) {
+    view.leaderOptions = Object.fromEntries(
+      state.categories.map((id) => [id, (pack.categories.find((c) => c.id === id)?.cards ?? []).map((k) => ({ id: k.id, text: k.text }))]),
+    )
   }
   if (state.lastResult) view.lastResult = state.lastResult
   if (state.survivors) view.survivors = [...state.survivors]

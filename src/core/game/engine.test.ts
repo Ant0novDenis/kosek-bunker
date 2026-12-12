@@ -403,3 +403,39 @@ describe('партии ботами', () => {
     }
   })
 })
+
+describe('катастрофа и бункер', () => {
+  it('при создании выбираются катастрофа, параметры бункера в диапазонах и карты бункера по числу раундов', () => {
+    const s = newGame(5)
+    expect(['flood', 'virus']).toContain(s.catastrophe)
+    expect(s.bunker!.area).toBeGreaterThanOrEqual(40)
+    expect(s.bunker!.area).toBeLessThanOrEqual(120)
+    expect(s.bunker!.stay).toBe(6)
+    expect(s.bunker!.cards).toHaveLength(s.schedule.exiles.length)
+    expect(new Set(s.bunker!.cards.map((c) => c.id)).size).toBe(s.bunker!.cards.length)
+    expect(s.bunker!.cards.every((c) => !c.revealed)).toBe(true)
+  })
+
+  it('в начале каждого раунда открывается следующая карта бункера', () => {
+    let s = act(newGame(4), HOST, { type: 'next' })
+    expect(s.bunker!.cards.map((c) => c.revealed)).toEqual([true, false])
+    const ev = s.log.find((e) => e.type === 'bunkerCardRevealed')
+    expect(ev).toMatchObject({ card: s.bunker!.cards[0]!.id, round: 1 })
+    s = playTurns(s)
+    s = act(s, HOST, { type: 'next' })
+    const target = alive(s)[0]!
+    s = voteAll(s, (v, c) => (v === target ? c.find((x) => x !== target)! : target))
+    s = act(s, HOST, { type: 'next' })
+    expect(s.bunker!.cards.map((c) => c.revealed)).toEqual([true, true])
+  })
+
+  it('пак без катастроф и бункера — партия без них', () => {
+    const pack = gamePack()
+    delete pack.catastrophes
+    delete pack.bunker
+    const s = createGame({ id: 'g', pack, players: Array.from({ length: 4 }, (_, i) => ({ id: `p${i}`, name: `n${i}` })), settings: settings(), seed: 1, now: T0 })
+    expect(s.catastrophe).toBeUndefined()
+    expect(s.bunker).toBeUndefined()
+    expect(applyAction(s, HOST, { type: 'next' }, { pack, now: T0 }).ok).toBe(true)
+  })
+})

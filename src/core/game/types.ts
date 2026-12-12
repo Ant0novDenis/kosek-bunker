@@ -72,6 +72,9 @@ export interface GameState {
   round: number
   schedule: Schedule
   players: PlayerState[]
+  /** id катастрофы из пака. */
+  catastrophe?: string
+  bunker?: { area: number; stay: number; supplies: number; cards: { id: string; revealed: boolean }[] }
   /** Кто начинал текущий раунд. */
   starter?: string
   exiledThisRound: string[]
@@ -89,6 +92,7 @@ type Ev<T extends string, P = object> = { seq: number; at: number; type: T } & P
 export type GameEvent =
   | Ev<'gameStarted', { players: string[] }>
   | Ev<'roundStarted', { round: number; exiles: number }>
+  | Ev<'bunkerCardRevealed', { card: string; round: number }>
   | Ev<'turnStarted', { player: string; purpose: TurnState['purpose'] }>
   | Ev<'cardRevealed', { player: string; slot: number; category: string; card: string; by: 'player' | 'leader' }>
   | Ev<'cardHidden', { player: string; slot: number; category: string }>

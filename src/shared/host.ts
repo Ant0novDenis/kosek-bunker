@@ -38,6 +38,14 @@ export interface DiscoveredLobbyInfo {
   appVersion: string
 }
 
+export interface SaveInfo {
+  name: string
+  savedAt: number
+  round: number
+  phase: string
+  players: number
+}
+
 export interface SettingsPreset {
   name: string
   settings: Partial<GameSettings>

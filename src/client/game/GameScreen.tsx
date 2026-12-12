@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { getBridge } from '../bridge'
 import { MembersPanel } from '../lobby/MembersPanel'
 import { getSession, useSession } from '../net/sessionStore'
 import { LogPanel } from './LogPanel'
@@ -16,6 +17,9 @@ export function GameScreen() {
   const lobby = useSession((s) => s.lobby)
   const you = useSession((s) => s.you)
   const [confirmLobby, setConfirmLobby] = useState(false)
+  const [exported, setExported] = useState('')
+  const isHostWindow = useSession((s) => s.isHostWindow)
+  const bridge = getBridge()
   if (!view || !lobby) return null
   const myId = view.viewer.kind === 'player' ? view.viewer.id : undefined
   const alive = view.players.filter((p) => p.status === 'alive').length
@@ -48,6 +52,20 @@ export function GameScreen() {
               <summary>{t('game.participants')}</summary>
               <MembersPanel />
             </details>
+          )}
+          {isHostWindow && bridge?.saves && view.phase !== 'ended' && (
+            <div className="row">
+              <button
+                onClick={() =>
+                  void bridge.saves.exportFile().then((r) => {
+                    if (r.ok) setExported(t('saves.exported', { path: r.path }))
+                  })
+                }
+              >
+                {t('saves.export')}
+              </button>
+              {exported && <span className="muted small">{exported}</span>}
+            </div>
           )}
           {you?.isHost && (
             <div className="row">

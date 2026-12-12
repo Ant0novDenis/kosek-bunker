@@ -14,7 +14,8 @@ export function MembersPanel() {
   const leader = lobby.members.find((m) => m.role === 'leader')
   const players = lobby.members.filter((m) => m.role === 'player')
   const spectators = lobby.members.filter((m) => m.role === 'spectator')
-  const amHost = you.isHost
+  const amHost = you.isHost || (!inLobby && you.role === 'leader')
+  const offlinePlayers = lobby.members.filter((m) => m.role === 'player' && !m.connected)
 
   const row = (m: LobbyMemberView) => {
     const me = m.id === you.memberId
@@ -42,6 +43,19 @@ export function MembersPanel() {
                 )}
                 {m.role !== 'leader' && (inLobby || (lobby.settings.leaderMode && m.role === 'spectator')) && (
                   <button onClick={() => send({ type: 'setLeader', member: m.id })}>{t('lobby.makeLeader')}</button>
+                )}
+                {!inLobby && m.role === 'spectator' && offlinePlayers.length > 0 && (
+                  <label className="bind">
+                    <span>{t('lobby.bind')}</span>
+                    <select value="" onChange={(e) => e.target.value && send({ type: 'bindMember', member: m.id, target: e.target.value })}>
+                      <option value="">—</option>
+                      {offlinePlayers.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
                 )}
                 <button onClick={() => send({ type: 'transferHost', member: m.id })}>{t('lobby.makeHost')}</button>
                 {m.role !== 'leader' || inLobby ? <button className="danger" onClick={() => setConfirm(m.id)}>{t('lobby.kick')}</button> : null}

@@ -4,6 +4,7 @@ import { getBridge } from '../bridge'
 import { getSession } from '../net/sessionStore'
 import { useNav } from '../state/nav'
 import { lastLobbyName } from '../storage/prefs'
+import { SavedGamePanel } from '../lobby/SavedGamePanel'
 import { BackButton } from './BackButton'
 
 export const DEFAULT_PORT = 47800
@@ -60,8 +61,8 @@ export function CreateLobbyScreen() {
           <label className="field">
             <span>{t('create.port')}</span>
             <input type="number" min={1024} max={65535} value={port} onChange={(e) => setPort(e.target.value)} />
-            <span className="muted small">{t('create.portHint')}</span>
           </label>
+          <p className="muted small">{t('create.portHint')}</p>
           {error && (
             <div className="notice error">
               <p>{error.text}</p>
@@ -77,6 +78,7 @@ export function CreateLobbyScreen() {
           </button>
         </form>
       )}
+      {bridge && <SavedGamePanel port={Number(port) || DEFAULT_PORT} onStarted={(r) => enter(r.info.port, r.info.hostKey)} />}
     </main>
   )
 }

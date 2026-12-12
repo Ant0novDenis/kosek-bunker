@@ -22,6 +22,13 @@ contextBridge.exposeInMainWorld('bunker', {
     diagnostics: () => ipcRenderer.invoke(IPC.hostDiagnostics),
   },
   discovery: { list: () => ipcRenderer.invoke(IPC.discoveryList) },
+  saves: {
+    info: () => ipcRenderer.invoke(IPC.savesInfo),
+    resume: (port: number) => ipcRenderer.invoke(IPC.savesResume, { port }),
+    discard: () => ipcRenderer.invoke(IPC.savesDiscard),
+    exportFile: () => ipcRenderer.invoke(IPC.savesExport),
+    importFile: (port: number) => ipcRenderer.invoke(IPC.savesImport, { port }),
+  },
   presets: {
     list: () => ipcRenderer.invoke(IPC.presetsList),
     save: (preset: unknown) => ipcRenderer.invoke(IPC.presetsSave, preset),

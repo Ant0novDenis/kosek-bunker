@@ -403,5 +403,19 @@
       "cardEdited": "The game master replaced a card of {{name}} ({{category}})",
       "gameEnded": "Game over. In the bunker: {{names}}"
     }
+  },
+  "saves": {
+    "pending": "Unfinished game “{{name}}”",
+    "details": "round {{round}}, {{players}} players, saved {{time}}",
+    "resume": "Continue the game",
+    "discard": "Delete save",
+    "confirmDiscard": "Delete the saved game? You won’t be able to continue it.",
+    "yes": "Yes, delete",
+    "no": "Cancel",
+    "importFile": "Load a save from file…",
+    "importHint": "Moving a game from another computer: on the old PC use “Export save” during the game.",
+    "importFailed": "Could not load the save: {{message}}",
+    "export": "Export save",
+    "exported": "Saved: {{path}}"
   }
 }

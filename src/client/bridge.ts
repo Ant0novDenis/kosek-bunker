@@ -1,6 +1,6 @@
 import type { ClientErrorReport } from '@shared/clientError'
 import type { AppInfo, OpenLogsResult } from '@shared/ipc'
-import type { Diagnostics, DiscoveredLobbyInfo, HostInfo, HostStartResult, SettingsPreset } from '@shared/host'
+import type { Diagnostics, DiscoveredLobbyInfo, HostInfo, HostStartResult, SaveInfo, SettingsPreset } from '@shared/host'
 import type { PackActionResult, PackExportFormat, PackImportResponse, PackList } from '@shared/packs'
 
 /** API, которое preload выставляет в окно Electron. В браузере телефона его нет. */
@@ -11,6 +11,13 @@ export interface DesktopBridge {
   packs: PacksBridge
   host: HostBridge
   discovery: { list(): Promise<DiscoveredLobbyInfo[]> }
+  saves: {
+    info(): Promise<SaveInfo | undefined>
+    resume(port: number): Promise<HostStartResult>
+    discard(): Promise<void>
+    exportFile(): Promise<PackActionResult<{ path: string }>>
+    importFile(port: number): Promise<HostStartResult | { ok: false; code: 'cancelled' }>
+  }
   presets: {
     list(): Promise<SettingsPreset[]>
     save(preset: SettingsPreset): Promise<{ ok: boolean; message?: string }>

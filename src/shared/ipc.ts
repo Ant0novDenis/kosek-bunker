@@ -17,6 +17,11 @@ export const IPC = {
   presetsList: 'kb:presets:list',
   presetsSave: 'kb:presets:save',
   presetsRemove: 'kb:presets:remove',
+  savesInfo: 'kb:saves:info',
+  savesResume: 'kb:saves:resume',
+  savesDiscard: 'kb:saves:discard',
+  savesExport: 'kb:saves:export',
+  savesImport: 'kb:saves:import',
 } as const
 
 export interface AppInfo {

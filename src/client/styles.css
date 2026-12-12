@@ -211,3 +211,6 @@ button.big { padding: 14px 28px; font-size: 1.15rem; width: 100%; }
   .card-row .card-cat { grid-column: 1 / -1; }
   .timer { font-size: 1.3rem; }
 }
+.saved-game .notice p { margin: 0 0 8px; }
+label.bind { display: inline-flex; gap: 6px; align-items: center; font-size: 0.85rem; }
+label.bind select { padding: 2px 6px; font-size: 0.85rem; }

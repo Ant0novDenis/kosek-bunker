@@ -13,6 +13,8 @@ import { registerHostIpc } from './host/hostIpc'
 import { createHostService, type HostService } from './host/hostService'
 import { createPackStore } from './packs/packStore'
 import { createPresetStore } from './presets'
+import { createSaveStore } from './saves/saveStore'
+import { registerSavesIpc } from './saves/savesIpc'
 import { registerPacksIpc } from './packs/packsIpc'
 import standardPackXml from '../../packs/standard/standard.xml?raw'
 
@@ -79,8 +81,10 @@ let hostService: HostService | undefined
 
 /** Лобби на этом компьютере, автопоиск чужих лобби, пресеты настроек. */
 function registerHosting(store: ReturnType<typeof createPackStore>) {
+  const saves = createSaveStore(join(app.getPath('userData'), 'saves'), log)
   hostService = createHostService({
     log,
+    saves,
     // Веб-клиент для телефонов: собранный интерфейс (в режиме разработки нужен npm run build).
     staticDir: join(import.meta.dirname, '../renderer'),
     appVersion: app.getVersion(),
@@ -96,6 +100,22 @@ function registerHosting(store: ReturnType<typeof createPackStore>) {
     presets: createPresetStore(join(app.getPath('userData'), 'presets.json'), log),
     discovered: () => found.list(Date.now()),
     log,
+  })
+  registerSavesIpc({
+    handle: (channel, listener) => ipcMain.handle(channel, listener),
+    saves,
+    host: hostService,
+    log,
+    pickOpenPath: async () => {
+      const r = await dialog.showOpenDialog({ properties: ['openFile'], filters: [{ name: 'Kosek Bunker save', extensions: ['json'] }] })
+      return r.canceled ? undefined : r.filePaths[0]
+    },
+    pickSavePath: async (name) => {
+      const r = await dialog.showSaveDialog({ defaultPath: name, filters: [{ name: 'Kosek Bunker save', extensions: ['json'] }] })
+      return r.canceled ? undefined : r.filePath
+    },
+    readText: (path) => readFile(path, 'utf8'),
+    writeText: (path, text) => writeFile(path, text, 'utf8'),
   })
 }
 

@@ -98,14 +98,17 @@ describe('HostService', () => {
   })
 })
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Loose = any
+
 describe('HostService: сохранение и восстановление', () => {
   async function client(port: number, hello: Record<string, unknown>) {
     const ws = new WebSocket(`ws://127.0.0.1:${port}/ws`)
-    const msgs: Record<string, any>[] = []
+    const msgs: Loose[] = []
     ws.on('message', (d) => msgs.push(JSON.parse(String(d))))
     await new Promise((res) => ws.once('open', res))
     ws.send(JSON.stringify({ type: 'hello', protocol: PROTOCOL_VERSION, ...hello }))
-    const waitFor = async (pred: (m: Record<string, any>) => boolean) => {
+    const waitFor = async (pred: (m: Loose) => boolean) => {
       for (let i = 0; i < 200; i++) {
         const m = msgs.find(pred)
         if (m) return m
@@ -133,7 +136,7 @@ describe('HostService: сохранение и восстановление', ()
     const welcomeA = await a.waitFor((m) => m.type === 'welcome' && m.memberId)
     host.send({ type: 'start' })
     const stateA = await a.waitFor((m) => m.type === 'state' && m.game)
-    const handA = stateA.game.players.find((p: any) => p.id === welcomeA.memberId).cards
+    const handA = stateA.game.players.find((p: Loose) => p.id === welcomeA.memberId).cards
     expect(saves.info()).toMatchObject({ name: 'Сохраняемое', phase: 'intro', players: 4 })
     for (const c of [host, ...players]) c.ws.terminate()
     await s1.stop()
@@ -145,7 +148,7 @@ describe('HostService: сохранение и восстановление', ()
     const back = await client(r2.info.port, { token: welcomeA.token })
     const st = await back.waitFor((m) => m.type === 'state' && m.game)
     expect(st.you.memberId).toBe(welcomeA.memberId)
-    expect(st.game.players.find((p: any) => p.id === welcomeA.memberId).cards).toEqual(handA)
+    expect(st.game.players.find((p: Loose) => p.id === welcomeA.memberId).cards).toEqual(handA)
     back.ws.terminate()
   })
 })

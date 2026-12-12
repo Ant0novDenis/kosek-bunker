@@ -9,6 +9,7 @@ import { createSessionStore } from '../net/session'
 import { setSessionStore } from '../net/sessionStore'
 import { lastNick } from '../storage/prefs'
 import { LobbyScreen } from './LobbyScreen'
+import { MembersPanel } from '../lobby/MembersPanel'
 
 class WS implements WebSocketLike {
   static last: WS
@@ -154,5 +155,26 @@ describe('лобби', () => {
   it('протокол сообщений: hello содержит версию', () => {
     render(<LobbyScreen />)
     expect(WS.last.sent[0]).toMatchObject({ type: 'hello', protocol: PROTOCOL_VERSION })
+  })
+})
+
+describe('привязка к месту', () => {
+  it('хост в партии привязывает нового зрителя к месту отключённого игрока', () => {
+    render(<LobbyScreen />)
+    const l = lobby({
+      phase: 'game',
+      members: [
+        { id: 'h', name: 'Хост', role: 'player', isHost: true, connected: true },
+        { id: 'a', name: 'Аня', role: 'player', isHost: false, connected: false },
+        { id: 'n', name: 'Аня с планшета', role: 'spectator', isHost: false, connected: true },
+      ],
+    })
+    cleanup()
+    enter({ memberId: 'h', isHost: true }, l)
+    render(<MembersPanel />)
+    const select = screen.getByLabelText('Привязать к месту') as HTMLSelectElement
+    expect([...select.options].map((o) => o.textContent)).toContain('Аня')
+    fireEvent.change(select, { target: { value: 'a' } })
+    expect(WS.last.sent.at(-1)).toEqual({ type: 'bindMember', member: 'n', target: 'a' })
   })
 })

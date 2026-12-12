@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LANGUAGES, isLanguage } from '@shared/i18n/language'
 import type { AppInfo } from '@shared/ipc'
 import { getBridge } from '../bridge'
-import { setLanguage } from '../i18n'
+import { DeviceSettings } from '../ui/DeviceSettings'
 import { BackButton } from './BackButton'
 
 export function SettingsScreen() {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const bridge = getBridge()
   const [info, setInfo] = useState<AppInfo | null>(null)
   const [logsError, setLogsError] = useState<string | null>(null)
@@ -34,23 +33,7 @@ export function SettingsScreen() {
       <BackButton />
       <h2>{t('settings.title')}</h2>
 
-      <section className="panel">
-        <label className="field">
-          <span>{t('settings.language')}</span>
-          <select
-            value={i18n.language}
-            onChange={(e) => {
-              if (isLanguage(e.target.value)) void setLanguage(e.target.value)
-            }}
-          >
-            {LANGUAGES.map((l) => (
-              <option key={l} value={l}>
-                {t(`settings.languages.${l}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-      </section>
+      <DeviceSettings />
 
       <section className="panel">
         <h3>{t('settings.logs')}</h3>

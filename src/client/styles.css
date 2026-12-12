@@ -11,18 +11,6 @@
   --radius: 10px;
   color-scheme: light dark;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #17181a;
-    --surface: #222427;
-    --text: #ecebe8;
-    --muted: #a19d95;
-    --accent: #e0763f;
-    --accent-text: #17181a;
-    --border: #34373b;
-    --error: #f2b8b5;
-  }
-}
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }
 body {
@@ -74,7 +62,6 @@ select {
 
 /* ── Экран «Паки» ── */
 :root { --warning: #9a6700; --success: #2e7d32; }
-@media (prefers-color-scheme: dark) { :root { --warning: #e3b341; --success: #7ee787; } }
 button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
 button.danger { color: var(--error); }
 button.danger:hover { border-color: var(--error); }
@@ -214,3 +201,32 @@ button.big { padding: 14px 28px; font-size: 1.15rem; width: 100%; }
 .saved-game .notice p { margin: 0 0 8px; }
 label.bind { display: inline-flex; gap: 6px; align-items: center; font-size: 0.85rem; }
 label.bind select { padding: 2px 6px; font-size: 0.85rem; }
+
+/* ── Настройки устройства, тема ── */
+.gear { position: fixed; top: 10px; right: 10px; z-index: 30; border-radius: 50%; width: 40px; height: 40px; padding: 0; font-size: 1.2rem; }
+.device-settings { position: fixed; top: 56px; right: 10px; z-index: 30; width: min(94vw, 520px); max-height: 80vh; overflow: auto; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 12px; box-shadow: 0 8px 30px rgb(0 0 0 / 0.3); }
+.color-field { display: inline-flex; align-items: center; gap: 6px; }
+.color-field input[type='color'] { width: 44px; height: 32px; padding: 0; border: 1px solid var(--border); border-radius: 6px; background: none; }
+.theme-preview { margin: 10px 0; padding: 14px; border-radius: var(--radius); border: 1px solid; }
+.theme-preview-card { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 12px; border-radius: 8px; border: 1px solid; }
+.theme-preview-btn { padding: 6px 14px; border-radius: 8px; font-weight: 600; }
+.saved-themes { list-style: none; padding: 0; display: grid; gap: 6px; }
+.swatch { width: 34px; height: 22px; border-radius: 6px; border: 1px solid; display: inline-flex; align-items: center; justify-content: center; }
+.swatch span { width: 12px; height: 12px; border-radius: 50%; }
+.file-button { display: inline-flex; align-items: center; padding: 10px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); cursor: pointer; }
+.file-button input { display: none; }
+
+/* ── Общий экран (ТВ) ── */
+.screen.tv { max-width: none; padding: 24px 32px; font-size: 1.25rem; }
+.tv-title { font-size: 4rem; margin: 10vh 0 16px; text-align: center; }
+.tv-sub { text-align: center; font-size: 1.6rem; color: var(--muted); }
+.tv-names { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 0; font-size: 1.8rem; }
+.tv-names li { padding: 8px 20px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); }
+.tv-header { display: flex; justify-content: space-between; align-items: center; }
+.tv-phase { font-size: 2rem; font-weight: 700; }
+.tv-round { color: var(--muted); }
+.tv .timer { font-size: 3.4rem; }
+.tv-headline { font-size: 3rem; margin: 12px 0 20px; }
+.tv-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 16px; align-items: start; }
+.tv .players-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+@media (max-width: 1000px) { .tv-grid { grid-template-columns: 1fr; } }

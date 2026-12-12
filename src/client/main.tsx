@@ -8,6 +8,7 @@ import { installGlobalErrorHandlers } from './errors/reporter'
 import { initI18n } from './i18n'
 import { getSession, sameOriginWsUrl } from './net/sessionStore'
 import { useNav } from './state/nav'
+import { initTheme } from './theme/themeStore'
 import './styles.css'
 
 /** Окно приложения (есть мост) или браузер, открывший страницу хоста. */
@@ -29,6 +30,7 @@ function sendReport(report: ClientErrorReport) {
 }
 
 const errors = installGlobalErrorHandlers(window, sendReport)
+initTheme()
 
 if (mode === 'remote') getSession().getState().connect(sameOriginWsUrl())
 if (mode === 'screen') getSession().getState().connect(sameOriginWsUrl(), { screen: true })

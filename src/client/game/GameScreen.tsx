@@ -9,6 +9,7 @@ import { PhasePanel } from './PhasePanel'
 import { TablePanel } from './TablePanel'
 import { Timer } from './Timer'
 import { WorldPanel } from './WorldPanel'
+import { useGameSounds } from '../sound/soundStore'
 
 /** Экран партии: шапка, что сейчас происходит, мои карты, стол, мир, журнал. */
 export function GameScreen() {
@@ -16,6 +17,7 @@ export function GameScreen() {
   const view = useSession((s) => s.game)
   const lobby = useSession((s) => s.lobby)
   const you = useSession((s) => s.you)
+  useGameSounds(view, view?.viewer.kind === 'player' ? view.viewer.id : undefined)
   const [confirmLobby, setConfirmLobby] = useState(false)
   const [exported, setExported] = useState('')
   const isHostWindow = useSession((s) => s.isHostWindow)

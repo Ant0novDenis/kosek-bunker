@@ -417,5 +417,48 @@
     "importFailed": "Could not load the save: {{message}}",
     "export": "Export save",
     "exported": "Saved: {{path}}"
+  },
+  "theme": {
+    "title": "Theme",
+    "mode": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark",
+      "custom": "Custom"
+    },
+    "customHint": "Background and accent are required. Surface (panels) and text are optional — they are derived automatically.",
+    "bg": "Background",
+    "accent": "Accent",
+    "surface": "Surface",
+    "text": "Text",
+    "previewTitle": "Sample panel",
+    "previewMuted": "muted text",
+    "previewButton": "Button",
+    "lowContrast": "Hard to read (needs at least 4.5:1): {{pairs}}",
+    "pair": {
+      "text_bg": "text on background",
+      "text_surface": "text on panel",
+      "accentText_accent": "text on accent",
+      "muted_bg": "muted text"
+    },
+    "name": "Theme name",
+    "save": "Save",
+    "export": "Export",
+    "import": "Import…",
+    "apply": "Apply",
+    "delete": "Delete",
+    "saved": "Theme “{{name}}” saved.",
+    "imported": "Theme “{{name}}” loaded.",
+    "importFailed": "This is not a Kosek Bunker theme file."
+  },
+  "sound": {
+    "title": "Sound",
+    "enabled": "Sounds",
+    "volume": "Volume",
+    "test": "Test"
+  },
+  "screen": {
+    "join": "Join: {{url}}",
+    "voting": "Voting: {{voted}} of {{total}}"
   }
 }

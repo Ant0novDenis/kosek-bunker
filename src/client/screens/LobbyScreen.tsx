@@ -8,6 +8,8 @@ import { SettingsPanel } from '../lobby/SettingsPanel'
 import { getSession, useSession } from '../net/sessionStore'
 import { translateError } from '../ui/translateError'
 import { ErrorBanner } from '../ui/ErrorBanner'
+import { DeviceSettings } from '../ui/DeviceSettings'
+import { useState } from 'react'
 
 /** Лобби и партия. `onExit` — выход в меню (в десктопе); в браузере телефона выхода нет. */
 export function LobbyScreen({ onExit, onOtherAddress }: { onExit?: () => void; onOtherAddress?: () => void }) {
@@ -15,6 +17,7 @@ export function LobbyScreen({ onExit, onOtherAddress }: { onExit?: () => void; o
   const lobby = useSession((s) => s.lobby)
   const you = useSession((s) => s.you)
   const isHostWindow = useSession((s) => s.isHostWindow)
+  const [showSettings, setShowSettings] = useState(false)
   const leave = onExit
     ? () => {
         getSession().getState().disconnect()
@@ -24,6 +27,14 @@ export function LobbyScreen({ onExit, onOtherAddress }: { onExit?: () => void; o
 
   return (
     <main className="screen wide">
+      <button className="gear" aria-label={t('settings.title')} aria-expanded={showSettings} onClick={() => setShowSettings((v) => !v)}>
+        ⚙
+      </button>
+      {showSettings && (
+        <div className="device-settings">
+          <DeviceSettings />
+        </div>
+      )}
       <ConnectionBanner {...(onOtherAddress ? { onOtherAddress } : {})} {...(leave ? { onLeave: leave } : {})} />
       <ErrorBanner ignore={you ? [] : ['nickTaken']} />
       {!lobby ? null : !you ? (

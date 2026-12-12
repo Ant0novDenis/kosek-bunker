@@ -4,6 +4,6 @@
 игроки подключаются с телефонов и компьютеров из той же сети.
 
 **Статус:** проектирование. Исследование — [docs/research.md](docs/research.md).
-Спецификация и план появятся в `docs/spec.md` и `docs/plan.md`.
+Спецификация — [docs/spec.md](docs/spec.md), план — [docs/plan.md](docs/plan.md).
 
 Лицензия: MIT.

@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, session, shell } from 'electron'
 import type { PackBundle } from '@core/pack/archive'
 import { importPackXml } from '@core/pack/xml/importXml'
 import { ClientErrorReportSchema } from '@shared/clientError'
@@ -149,8 +149,11 @@ app.on('child-process-gone', (_e, details) => {
   log.error('дочерний процесс Electron завершился', { type: details.type, reason: details.reason, exitCode: details.exitCode })
 })
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
   log.info('приложение запущено', { platform: process.platform, electron: process.versions.electron, logsDir })
+  // Окно ходит только к хостам в локальной сети. Поиск системного прокси (WPAD/PAC, VPN-клиенты)
+  // задерживал WebSocket к 127.0.0.1 больше чем на 5 секунд — отключаем прокси для окна.
+  await session.defaultSession.setProxy({ mode: 'direct' }).catch((e) => log.warn('не удалось отключить прокси для окна', { err: e }))
   registerIpc()
   createWindow()
   app.on('activate', () => {

@@ -1,0 +1,5 @@
+{
+  "//": "Для редактора. Проверка типов: npm run typecheck (раздельные конфиги для pure/node/web).",
+  "extends": "./tsconfig.test.json",
+  "include": ["src/**/*", "tests/**/*", "*.config.ts"]
+}

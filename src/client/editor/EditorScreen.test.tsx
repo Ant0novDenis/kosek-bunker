@@ -1,0 +1,77 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { minimalPack } from '@core/pack/fixtures'
+import type { DesktopBridge } from '../bridge'
+import { initI18n } from '../i18n'
+import { EditorScreen } from './EditorScreen'
+
+let packs: { get: ReturnType<typeof vi.fn>; save: ReturnType<typeof vi.fn>; list: ReturnType<typeof vi.fn> }
+
+beforeEach(async () => {
+  await initI18n('ru')
+  localStorage.clear()
+  packs = {
+    list: vi.fn(async () => ({ packs: [], broken: [] })),
+    get: vi.fn(async () => minimalPack()),
+    save: vi.fn(async () => ({ ok: true, issues: [] })),
+  }
+  window.bunker = { packs } as unknown as DesktopBridge
+})
+afterEach(() => {
+  cleanup()
+  delete window.bunker
+})
+
+const field = (scope: HTMLElement, label: RegExp) => within(scope).getAllByLabelText(label)[0] as HTMLInputElement
+
+describe('EditorScreen', () => {
+  it('загружает пак, переименовывает категорию, добавляет карту, отменяет и сохраняет', async () => {
+    render(<EditorScreen packId="test" />)
+    fireEvent.click(await screen.findByRole('button', { name: /Биология/ }))
+    const main = document.querySelector('.editor-main') as HTMLElement
+    fireEvent.change(field(main, /Название категории ru/), { target: { value: 'Пол и возраст' } })
+    expect(screen.getByRole('button', { name: /Пол и возраст/ })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '+ Карта' }))
+    expect(screen.getByText('Карты (17)')).toBeTruthy()
+    // новая карта пустая → ошибки проверки, сохранить нельзя
+    expect(screen.getByText(/Ошибок: \d+ — сохранить нельзя/)).toBeTruthy()
+    expect((screen.getByRole('button', { name: 'Сохранить' }) as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: 'Отменить' }))
+    expect(screen.getByText('Карты (16)')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Сохранить' }))
+    await waitFor(() => expect(packs.save).toHaveBeenCalled())
+    const [saved, previousId] = packs.save.mock.calls[0]!
+    expect(saved.categories[0].name.ru).toBe('Пол и возраст')
+    expect(previousId).toBe('test')
+    expect(await screen.findByText('Пак сохранён.')).toBeTruthy()
+  })
+
+  it('«Перейти» у ошибки выбирает нужную категорию и карту', async () => {
+    const bad = minimalPack()
+    bad.categories[1]!.cards[3]!.text.ru = ''
+    packs.get.mockResolvedValueOnce(bad)
+    render(<EditorScreen packId="test" />)
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Перейти' }))[0]!)
+    expect(document.querySelector('.editor-card.focus')).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Профессия' })).toBeTruthy()
+  })
+
+  it('черновик сохраняется и предлагается при следующем открытии', async () => {
+    const { unmount } = render(<EditorScreen packId="test" />)
+    fireEvent.click(await screen.findByRole('button', { name: '+ Категория' }))
+    unmount()
+    render(<EditorScreen packId="test" />)
+    expect(await screen.findByText('Есть несохранённый черновик этого пака. Восстановить?')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Восстановить' }))
+    expect(within(document.querySelector('.editor-tree') as HTMLElement).getAllByRole('listitem')).toHaveLength(3)
+  })
+
+  it('тестовый персонаж — по карте из каждой категории', async () => {
+    render(<EditorScreen packId="test" />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Тестовый персонаж' }))
+    const rows = document.querySelectorAll('.preview .card-row')
+    expect(rows).toHaveLength(2)
+    expect(rows[0]!.textContent).toMatch(/Биология/)
+  })
+})

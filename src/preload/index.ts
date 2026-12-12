@@ -14,6 +14,8 @@ contextBridge.exposeInMainWorld('bunker', {
     duplicate: (id: string) => ipcRenderer.invoke(IPC.packsDuplicate, id),
     remove: (id: string) => ipcRenderer.invoke(IPC.packsRemove, id),
     removeBroken: (file: string) => ipcRenderer.invoke(IPC.packsRemoveBroken, file),
+    get: (id: string) => ipcRenderer.invoke(IPC.packsGet, id),
+    save: (pack: unknown, previousId?: string) => ipcRenderer.invoke(IPC.packsSave, { pack, ...(previousId ? { previousId } : {}) }),
   },
   host: {
     start: (opts: { name: string; port: number }) => ipcRenderer.invoke(IPC.hostStart, opts),

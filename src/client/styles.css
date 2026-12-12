@@ -233,3 +233,24 @@ label.bind select { padding: 2px 6px; font-size: 0.85rem; }
 .card-cat { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
 .card-list.compact .card-row { grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr) auto; }
 .card-list.compact .card-cat { font-size: 0.7rem; }
+
+/* ── Редактор паков ── */
+.editor-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.editor-title { font-size: 1.2rem; margin-right: auto; }
+.editor-grid { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 800px) { .editor-grid { grid-template-columns: 1fr; } }
+.editor-tree { display: grid; gap: 6px; position: sticky; top: 8px; }
+.editor-tree ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.editor-tree li button:not(.tree-item) { padding: 4px 8px; }
+.tree-item { flex: 1; text-align: left; display: flex; justify-content: space-between; gap: 8px; }
+.tree-item.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.lang-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin: 8px 0; }
+.lang-inputs textarea { font: inherit; padding: 8px 10px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--bg); color: var(--text); resize: vertical; }
+.editor-cards { list-style: none; padding: 0; display: grid; gap: 10px; }
+.editor-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; }
+.editor-card.focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.editor-card .field { max-width: none; }
+.editor-card-actions { margin-left: auto; align-self: end; }
+.editor-cat-head { justify-content: space-between; }
+.editor-cat-head h3 { margin: 0; }
+.issue-go { justify-self: start; padding: 2px 10px; font-size: 0.8rem; }

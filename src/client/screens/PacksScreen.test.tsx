@@ -28,6 +28,8 @@ beforeEach(async () => {
     duplicate: vi.fn(),
     remove: vi.fn(async () => ({ ok: true })),
     removeBroken: vi.fn(async () => ({ ok: true })),
+    get: vi.fn(),
+    save: vi.fn(),
   }
   window.bunker = { packs } as unknown as DesktopBridge
 })

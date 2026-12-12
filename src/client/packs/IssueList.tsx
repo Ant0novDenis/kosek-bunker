@@ -5,7 +5,7 @@ import { formatIssue } from './formatIssue'
 const MAX_SHOWN = 50
 
 /** Список проблем пака: сначала ошибки, затем предупреждения. */
-export function IssueList({ issues }: { issues: readonly PackIssue[] }) {
+export function IssueList({ issues, onSelect }: { issues: readonly PackIssue[]; onSelect?: (issue: PackIssue) => void }) {
   const { t } = useTranslation()
   const groups = [
     { key: 'error' as const, title: t('packs.issuesErrors'), items: issues.filter((i) => i.severity === 'error') },
@@ -24,6 +24,11 @@ export function IssueList({ issues }: { issues: readonly PackIssue[] }) {
               const f = formatIssue(issue, t)
               return (
                 <li key={idx} className={`issue ${f.severity}`}>
+                  {onSelect && (
+                    <button className="issue-go" onClick={() => onSelect(issue)}>
+                      {t('editor.goTo')}
+                    </button>
+                  )}
                   {f.location && <span className="issue-location">{f.location}</span>}
                   <span className="issue-message">{f.message}</span>
                   {(f.where || f.path) && (

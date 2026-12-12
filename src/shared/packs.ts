@@ -37,6 +37,11 @@ export type PackImportResponse = PackImportOutcome & { fileName?: string; token?
 
 export type PackExportFormat = 'xml' | 'archive'
 
+export type PackSaveResult =
+  | { ok: true; issues: PackIssue[] }
+  | { ok: false; reason: 'invalid'; issues: PackIssue[] }
+  | { ok: false; reason: 'builtIn' | 'exists'; id: string }
+
 export type PackActionResult<T = object> =
   | ({ ok: true } & T)
   | { ok: false; reason: 'cancelled' }

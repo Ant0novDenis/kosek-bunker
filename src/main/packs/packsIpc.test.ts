@@ -20,6 +20,7 @@ function setup(over: Partial<PacksIpcDeps> = {}) {
     removeBroken: vi.fn(),
     exportXml: vi.fn(() => '<pack/>'),
     exportArchive: vi.fn(() => new Uint8Array([0x50, 0x4b])),
+    savePack: vi.fn((): unknown => ({ ok: true, issues: [] })),
   } satisfies { [K in keyof PackStore]: Mock }
   const deps: PacksIpcDeps = {
     handle: (ch, fn) => void handlers.set(ch, fn),
@@ -41,7 +42,7 @@ describe('registerPacksIpc', () => {
   it('регистрирует все каналы паков', () => {
     const { handlers } = setup()
     expect([...handlers.keys()].sort()).toEqual(
-      [IPC.packsList, IPC.packsImport, IPC.packsExport, IPC.packsDuplicate, IPC.packsRemove, IPC.packsRemoveBroken].sort(),
+      [IPC.packsList, IPC.packsImport, IPC.packsExport, IPC.packsDuplicate, IPC.packsRemove, IPC.packsRemoveBroken, IPC.packsGet, IPC.packsSave].sort(),
     )
   })
 
@@ -113,5 +114,20 @@ describe('registerPacksIpc', () => {
     expect(await call(IPC.packsDuplicate, 'standard')).toEqual({ ok: true, id: 'standard-copy' })
     expect(await call(IPC.packsRemoveBroken, 'x.bunkerpack')).toEqual({ ok: true })
     expect(store.removeBroken).toHaveBeenCalledWith('x.bunkerpack')
+  })
+})
+
+describe('редактор: получить и сохранить пак', () => {
+  it('get возвращает пак; неизвестный — undefined', async () => {
+    const { call, store } = setup()
+    store.get.mockReturnValueOnce({ pack: { id: 'x' }, images: new Map() })
+    expect(await call(IPC.packsGet, 'x')).toEqual({ id: 'x' })
+    expect(await call(IPC.packsGet, 'nope')).toBeUndefined()
+  })
+  it('save передаёт пак и прежний id', async () => {
+    const { call, store } = setup()
+    expect(await call(IPC.packsSave, { pack: { id: 'p' }, previousId: 'old' })).toEqual({ ok: true, issues: [] })
+    expect(store.savePack).toHaveBeenCalledWith({ id: 'p' }, 'old')
+    expect(await call(IPC.packsSave, 'мусор')).toMatchObject({ ok: false, reason: 'error' })
   })
 })

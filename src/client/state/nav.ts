@@ -7,6 +7,7 @@ export type Screen =
   | { name: 'createLobby' }
   | { name: 'join' }
   | { name: 'lobby' }
+  | { name: 'editor'; packId?: string }
   | { name: 'stub'; titleKey: string; stage: number }
 
 interface NavState {

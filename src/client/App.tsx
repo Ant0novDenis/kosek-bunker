@@ -1,3 +1,4 @@
+import { EditorScreen } from './editor/EditorScreen'
 import { CreateLobbyScreen } from './screens/CreateLobbyScreen'
 import { HomeScreen } from './screens/HomeScreen'
 import { JoinScreen } from './screens/JoinScreen'
@@ -33,6 +34,8 @@ export function App({ mode = 'desktop' }: { mode?: AppMode }) {
       return <JoinScreen />
     case 'lobby':
       return <LobbyScreen onExit={() => go({ name: 'home' })} onOtherAddress={() => go({ name: 'join' })} />
+    case 'editor':
+      return <EditorScreen {...(screen.packId ? { packId: screen.packId } : {})} />
     case 'stub':
       return <StubScreen titleKey={screen.titleKey} stage={screen.stage} />
   }

@@ -1,7 +1,8 @@
 import type { ClientErrorReport } from '@shared/clientError'
 import type { AppInfo, OpenLogsResult } from '@shared/ipc'
 import type { Diagnostics, DiscoveredLobbyInfo, HostInfo, HostStartResult, SaveInfo, SettingsPreset } from '@shared/host'
-import type { PackActionResult, PackExportFormat, PackImportResponse, PackList } from '@shared/packs'
+import type { PackActionResult, PackExportFormat, PackImportResponse, PackList, PackSaveResult } from '@shared/packs'
+import type { Pack } from '@core/pack/types'
 
 /** API, которое preload выставляет в окно Electron. В браузере телефона его нет. */
 export interface DesktopBridge {
@@ -40,6 +41,8 @@ export interface PacksBridge {
   duplicate(id: string): Promise<PackActionResult<{ id: string }>>
   remove(id: string): Promise<PackActionResult>
   removeBroken(file: string): Promise<PackActionResult>
+  get(id: string): Promise<Pack | undefined>
+  save(pack: Pack, previousId?: string): Promise<PackSaveResult | PackActionResult>
 }
 
 declare global {

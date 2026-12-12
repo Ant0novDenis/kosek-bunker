@@ -9,6 +9,8 @@ export const IPC = {
   packsDuplicate: 'kb:packs:duplicate',
   packsRemove: 'kb:packs:remove',
   packsRemoveBroken: 'kb:packs:remove-broken',
+  packsGet: 'kb:packs:get',
+  packsSave: 'kb:packs:save',
   hostStart: 'kb:host:start',
   hostStop: 'kb:host:stop',
   hostInfo: 'kb:host:info',

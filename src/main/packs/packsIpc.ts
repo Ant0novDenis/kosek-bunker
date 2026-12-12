@@ -95,6 +95,12 @@ export function registerPacksIpc(deps: PacksIpcDeps): void {
     return { ok: true }
   })
 
+  on(IPC.packsGet, 'packsGet', IdArg, (id) => deps.store.get(id)?.pack)
+
+  on(IPC.packsSave, 'packsSave', z.object({ pack: z.unknown(), previousId: IdArg.optional() }), ({ pack, previousId }) =>
+    deps.store.savePack(pack, previousId),
+  )
+
   on(IPC.packsRemoveBroken, 'packsRemoveBroken', FileArg, (file): PackActionResult => {
     deps.store.removeBroken(file)
     return { ok: true }

@@ -6,7 +6,8 @@ import type { Pack } from '@core/pack/types'
 import { exportPackXml } from '@core/pack/xml/exportXml'
 import type { Logger } from '@shared/log/logger'
 import { withFsRetry } from '../fsRetry'
-import type { BrokenPackFile, PackImportOutcome, PackList, PackSummary } from '@shared/packs'
+import type { BrokenPackFile, PackImportOutcome, PackList, PackSaveResult, PackSummary } from '@shared/packs'
+import { validatePack } from '@core/pack/validate'
 
 export interface PackStoreOptions {
   /** Папка пользовательских паков (<id>.bunkerpack). */
@@ -28,6 +29,8 @@ export interface PackStore {
   removeBroken(file: string): void
   exportXml(id: string): string
   exportArchive(id: string): Uint8Array
+  /** Сохранить пак из редактора. previousId — прежний id, если его сменили. */
+  savePack(pack: unknown, previousId?: string): PackSaveResult
 }
 
 const EXT = '.bunkerpack'
@@ -158,6 +161,21 @@ export function createPackStore(opts: PackStoreOptions): PackStore {
       if (existsSync(path)) withFsRetry(() => rmSync(path))
       broken.splice(idx, 1)
       log.info('удалён нечитаемый файл пака', { file })
+    },
+
+    savePack(raw, previousId) {
+      const r = validatePack(raw)
+      if (!r.pack) return { ok: false, reason: 'invalid', issues: r.issues }
+      const pack = r.pack
+      if (builtIn.has(pack.id)) return { ok: false, reason: 'builtIn', id: pack.id }
+      if (pack.id !== previousId && user.has(pack.id) && previousId !== undefined) return { ok: false, reason: 'exists', id: pack.id }
+      const prev = user.get(previousId ?? pack.id) ?? user.get(pack.id)
+      const bundle: PackBundle = { pack, images: prev?.bundle.images ?? new Map() }
+      const file = persist(bundle, prev?.file)
+      if (previousId && previousId !== pack.id) user.delete(previousId)
+      user.set(pack.id, { bundle, file, warningCount: r.issues.length })
+      log.info('пак сохранён из редактора', { id: pack.id, previousId, warnings: r.issues.length })
+      return { ok: true, issues: r.issues }
     },
 
     exportXml: (id) => exportPackXml(mustGet(id).bundle.pack),

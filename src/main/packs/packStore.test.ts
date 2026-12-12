@@ -132,3 +132,26 @@ describe('PackStore', () => {
     expect(readdirSync(dir)).toEqual(['mine.bunkerpack'])
   })
 })
+
+describe('PackStore.savePack (редактор)', () => {
+  it('сохраняет новый пак и перезаписывает существующий; переименование id удаляет старый файл', () => {
+    const s = open()
+    expect(s.savePack(userPack('ed', 'Черновик'))).toMatchObject({ ok: true })
+    expect(readdirSync(dir)).toEqual(['ed.bunkerpack'])
+    expect(s.savePack({ ...userPack('ed', 'Новое имя') })).toMatchObject({ ok: true })
+    expect(open().get('ed')?.pack.name.ru).toBe('Новое имя')
+    expect(s.savePack(userPack('ed2', 'Другой id'), 'ed')).toMatchObject({ ok: true })
+    expect(readdirSync(dir)).toEqual(['ed2.bunkerpack'])
+    expect(s.get('ed')).toBeUndefined()
+  })
+
+  it('пак с ошибками не сохраняется; встроенный id занять нельзя; чужой id — конфликт', () => {
+    const s = open()
+    const bad = userPack('bad')
+    bad.categories[0]!.cards = []
+    expect(s.savePack(bad)).toMatchObject({ ok: false, reason: 'invalid' })
+    expect(s.savePack(userPack('standard'))).toMatchObject({ ok: false, reason: 'builtIn' })
+    s.savePack(userPack('taken'))
+    expect(s.savePack(userPack('taken'), 'other')).toMatchObject({ ok: false, reason: 'exists' })
+  })
+})

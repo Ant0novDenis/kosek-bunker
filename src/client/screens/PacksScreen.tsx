@@ -5,6 +5,7 @@ import type { LocalizedText } from '@core/pack/types'
 import type { PackList, PackSummary } from '@shared/packs'
 import { getBridge, type PacksBridge } from '../bridge'
 import { IssueList } from '../packs/IssueList'
+import { useNav } from '../state/nav'
 import { BackButton } from './BackButton'
 
 export function PacksScreen() {
@@ -32,6 +33,7 @@ function PacksManager({ packs }: { packs: PacksBridge }) {
   const [replace, setReplace] = useState<{ token: string; id: string } | null>(null)
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const go = useNav((s) => s.go)
 
   const nameOf = (s: Pick<PackSummary, 'name' | 'languages'>) => localizedName(s.name, i18n.language, s.languages)
 
@@ -114,6 +116,7 @@ function PacksManager({ packs }: { packs: PacksBridge }) {
         <button className="primary" disabled={busy} onClick={() => void doImport()}>
           {t('packs.import')}
         </button>
+        <button onClick={() => go({ name: 'editor' })}>{t('editor.newPack')}</button>
         <span className="muted small">{t('packs.importHint')}</span>
       </section>
 
@@ -177,6 +180,11 @@ function PacksManager({ packs }: { packs: PacksBridge }) {
                 <button disabled={busy} onClick={() => void duplicate(p.id)}>
                   {t('packs.duplicate')}
                 </button>
+                {!p.builtIn && (
+                  <button disabled={busy} onClick={() => go({ name: 'editor', packId: p.id })}>
+                    {t('editor.edit')}
+                  </button>
+                )}
                 {!p.builtIn && (
                   <button className="danger" disabled={busy} onClick={() => setConfirmDelete(p.id)}>
                     {t('packs.delete')}

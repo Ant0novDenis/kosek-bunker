@@ -5,6 +5,10 @@ import WebSocket from 'ws'
 import { gamePack } from '@core/game/testkit'
 import { createLogger } from '@shared/log/logger'
 import { PROTOCOL_VERSION } from '@shared/protocol'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createSaveStore, type SaveStore } from '../saves/saveStore'
 import { createHostService, type HostService } from './hostService'
 
 const staticDir = fileURLToPath(new URL('../../server/__fixtures__/static', import.meta.url))
@@ -16,8 +20,9 @@ afterEach(async () => {
   while (services.length) await services.pop()!.stop()
 })
 
-function service() {
+function service(saves?: SaveStore) {
   const s = createHostService({
+    ...(saves ? { saves } : {}),
     log,
     staticDir,
     appVersion: '0.3.0',
@@ -90,5 +95,57 @@ describe('HostService', () => {
     const d = (await s.diagnostics())!
     expect(d.listening).toBe(true)
     expect(d.addresses.find((a) => a.address === '127.0.0.1')!.reachable).toBe(true)
+  })
+})
+
+describe('HostService: сохранение и восстановление', () => {
+  async function client(port: number, hello: Record<string, unknown>) {
+    const ws = new WebSocket(`ws://127.0.0.1:${port}/ws`)
+    const msgs: Record<string, any>[] = []
+    ws.on('message', (d) => msgs.push(JSON.parse(String(d))))
+    await new Promise((res) => ws.once('open', res))
+    ws.send(JSON.stringify({ type: 'hello', protocol: PROTOCOL_VERSION, ...hello }))
+    const waitFor = async (pred: (m: Record<string, any>) => boolean) => {
+      for (let i = 0; i < 200; i++) {
+        const m = msgs.find(pred)
+        if (m) return m
+        await new Promise((r) => setTimeout(r, 10))
+      }
+      throw new Error('timeout: ' + msgs.map((m) => m.type).join(','))
+    }
+    return { ws, msgs, waitFor, send: (m: unknown) => ws.send(JSON.stringify(m)) }
+  }
+
+  it('партия пишется на диск; после остановки хоста поднимается из снимка, игрок возвращается по токену', async () => {
+    const saves = createSaveStore(mkdtempSync(join(tmpdir(), 'kb-hs-saves-')), log)
+    const s1 = service(saves)
+    const r = await s1.start({ name: 'Сохраняемое', port: 0 })
+    if (!r.ok) throw new Error()
+    const host = await client(r.info.port, { hostKey: r.info.hostKey })
+    host.send({ type: 'join', name: 'Хост', role: 'player' })
+    const players = []
+    for (const n of ['A', 'B', 'C']) {
+      const c = await client(r.info.port, {})
+      c.send({ type: 'join', name: n, role: 'player' })
+      players.push(c)
+    }
+    const a = players[0]!
+    const welcomeA = await a.waitFor((m) => m.type === 'welcome' && m.memberId)
+    host.send({ type: 'start' })
+    const stateA = await a.waitFor((m) => m.type === 'state' && m.game)
+    const handA = stateA.game.players.find((p: any) => p.id === welcomeA.memberId).cards
+    expect(saves.info()).toMatchObject({ name: 'Сохраняемое', phase: 'intro', players: 4 })
+    for (const c of [host, ...players]) c.ws.terminate()
+    await s1.stop()
+
+    const snapshot = saves.load()!
+    const s2 = service(saves)
+    const r2 = await s2.start({ name: snapshot.name, port: 0, restore: snapshot })
+    if (!r2.ok) throw new Error()
+    const back = await client(r2.info.port, { token: welcomeA.token })
+    const st = await back.waitFor((m) => m.type === 'state' && m.game)
+    expect(st.you.memberId).toBe(welcomeA.memberId)
+    expect(st.game.players.find((p: any) => p.id === welcomeA.memberId).cards).toEqual(handA)
+    back.ws.terminate()
   })
 })

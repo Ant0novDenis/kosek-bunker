@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { gamePack } from '@core/game/testkit'
 import { createLogger } from '@shared/log/logger'
 import { PROTOCOL_VERSION, type ClientMessage, type ServerMessage } from '@shared/protocol'
-import { Room, type Connection } from './room'
+import { Room, type Connection, type RoomSnapshot } from './room'
 
 type StateMsg = Extract<ServerMessage, { type: 'state' }>
 
@@ -451,5 +451,91 @@ describe('партия', () => {
     spy.mockRestore()
     send(host, { type: 'start' })
     expect(host.state.lobby.phase).toBe('game')
+  })
+})
+
+describe('сохранение и восстановление', () => {
+  function restoredRoom(snap: RoomSnapshot, at: number) {
+    now = at
+    const pack = gamePack()
+    room = new Room(
+      {
+        name: snap.name,
+        hostKey: 'NEWKEY',
+        packs: { list: () => [{ id: 'gp' }], get: (id) => (id === 'gp' ? { pack, images: new Map() } : undefined) },
+        log: createLogger({ sink: { write: (l) => void logLines.push(l) }, module: 'room', minLevel: 'debug' }),
+        now: () => now,
+        setTimer: (ms, fn) => {
+          const h = setTimeout(fn, ms)
+          return () => clearTimeout(h)
+        },
+        random: () => 0.42,
+        newId: () => `r${++ids}`,
+        newToken: () => `rt${++ids}`,
+      },
+      snap,
+    )
+  }
+
+  it('после каждого изменения партии сохраняется снимок; возврат в лобби очищает сохранение', () => {
+    const saves: (RoomSnapshot | null)[] = []
+    room.onSnapshot = (s) => saves.push(s)
+    const { host } = lobbyWith(4)
+    expect(saves).toEqual([]) // в лобби без партии не сохраняем
+    send(host, { type: 'start' })
+    send(host, { type: 'action', action: { type: 'next' } })
+    expect(saves.length).toBeGreaterThanOrEqual(2)
+    const last = saves.at(-1)!
+    expect(last).toMatchObject({ format: 1, name: 'Тестовое лобби', savedAt: now })
+    expect(last.game!.phase).toBe('turns')
+    expect(last.members.map((m) => m.token).every(Boolean)).toBe(true)
+    send(host, { type: 'backToLobby' })
+    expect(saves.at(-1)).toBeNull()
+  })
+
+  it('восстановление: все офлайн, игрок возвращается по токену на своё место с картами, хост — по ключу', () => {
+    let snap!: RoomSnapshot
+    room.onSnapshot = (s) => {
+      if (s) snap = s
+    }
+    const { host, others } = lobbyWith(4)
+    send(host, { type: 'start' })
+    const tokenA = others[0]!.last('welcome')!.token!
+    const idA = memberId(others[0]!)
+    const handBefore = others[0]!.state.game!.players.find((p) => p.id === idA)!.cards
+    const hostToken = host.last('welcome')!.token!
+
+    restoredRoom(JSON.parse(JSON.stringify(snap)), now + 60_000)
+    const a = open('a-again', { token: tokenA })
+    expect(a.last('welcome')).toMatchObject({ memberId: idA })
+    expect(a.state.game!.players.find((p) => p.id === idA)!.cards).toEqual(handBefore)
+    expect(a.state.lobby.members.filter((m) => m.connected).map((m) => m.id)).toEqual([idA])
+    const h = open('h-again', { token: hostToken, hostKey: 'NEWKEY' })
+    expect(h.state.you!.isHost).toBe(true)
+    expect(logLines.some((l) => l.includes('восстановлен'))).toBe(true)
+  })
+
+  it('таймер фазы после восстановления продолжает с того же остатка', () => {
+    let snap!: RoomSnapshot
+    room.onSnapshot = (s) => {
+      if (s) snap = s
+    }
+    const l = lobbyWith(4)
+    send(l.host, { type: 'updateSettings', patch: { timers: { speech: 30, discussion: 0, justification: 0, voting: 0 } } })
+    send(l.host, { type: 'start' })
+    send(l.host, { type: 'action', action: { type: 'next' } })
+    now += 10_000
+    send(l.host, { type: 'ping' })
+    const speakerBefore = snap.game!.turn!.order[0]
+    snap = { ...snap, savedAt: now }
+    restoredRoom(JSON.parse(JSON.stringify(snap)), now + 300_000)
+    const watcher = open('w', { screen: true })
+    expect(watcher.state.game!.deadline).toBe(now + 20_000)
+    now += 19_000
+    vi.advanceTimersByTime(19_000)
+    expect(watcher.state.game!.turn!.speaker).toBe(speakerBefore)
+    now += 1_000
+    vi.advanceTimersByTime(1_000)
+    expect(watcher.state.game!.turn!.speaker).not.toBe(speakerBefore)
   })
 })

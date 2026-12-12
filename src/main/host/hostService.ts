@@ -7,7 +7,8 @@ import { PROTOCOL_VERSION } from '@shared/protocol'
 import { startAnnouncer, type Announcer } from '../../server/discovery'
 import { startHostServer, type HostServer } from '../../server/hostServer'
 import { broadcastFor, listIPv4, pickPrimary, type NetAddress } from '../../server/netinfo'
-import { Room } from '../../server/room'
+import { Room, type RoomSnapshot } from '../../server/room'
+import type { SaveStore } from '../saves/saveStore'
 
 export interface HostServiceDeps {
   log: Logger
@@ -18,10 +19,12 @@ export interface HostServiceDeps {
   addresses?: () => NetAddress[]
   /** Объявлять лобби по UDP (в тестах выключено). */
   announce?: boolean
+  /** Куда сохранять партию после каждого действия. */
+  saves?: SaveStore
 }
 
 export interface HostService {
-  start(opts: { name: string; port: number }): Promise<HostStartResult>
+  start(opts: { name: string; port: number; restore?: RoomSnapshot }): Promise<HostStartResult>
   stop(): Promise<void>
   info(): HostInfo | undefined
   diagnostics(): Promise<Diagnostics | undefined>
@@ -43,28 +46,48 @@ export function createHostService(deps: HostServiceDeps): HostService {
   let starting = false
 
   return {
-    async start({ name, port }) {
+    async start({ name, port, restore }) {
       if (running || starting) return { ok: false, code: 'alreadyRunning' }
       starting = true
       try {
         const hostKey = randomBytes(24).toString('base64url')
-        const room = new Room({
-          name,
-          hostKey,
-          packs: deps.packs,
-          log: deps.log,
-          now: () => Date.now(),
-          setTimer: (ms, fn) => {
-            const h = setTimeout(fn, ms)
-            return () => clearTimeout(h)
+        const room = new Room(
+          {
+            name,
+            hostKey,
+            packs: deps.packs,
+            log: deps.log,
+            now: () => Date.now(),
+            setTimer: (ms, fn) => {
+              const h = setTimeout(fn, ms)
+              return () => clearTimeout(h)
+            },
+            random: Math.random,
+            newId: () => randomUUID().slice(0, 8),
+            newToken: () => randomBytes(24).toString('base64url'),
           },
-          random: Math.random,
-          newId: () => randomUUID().slice(0, 8),
-          newToken: () => randomBytes(24).toString('base64url'),
-        })
+          restore,
+        )
+        const saves = deps.saves
+        if (saves) {
+          room.onSnapshot = (snap) => {
+            try {
+              if (snap) saves.write(snap)
+              else saves.clear()
+            } catch (e) {
+              log.error('не удалось записать сохранение партии', { err: e })
+            }
+          }
+        }
         let server: HostServer
         try {
-          server = await startHostServer({ port, staticDir: deps.staticDir, room, log: deps.log, info: () => ({ name, appVersion: deps.appVersion }) })
+          server = await startHostServer({
+            port,
+            staticDir: deps.staticDir,
+            room,
+            log: deps.log,
+            info: () => ({ name, appVersion: deps.appVersion }),
+          })
         } catch (e) {
           const code = (e as { code?: string }).code
           if (code === 'EADDRINUSE') {
@@ -93,17 +116,36 @@ export function createHostService(deps: HostServiceDeps): HostService {
           try {
             announcer = await startAnnouncer({
               log: deps.log,
-              info: () => ({ name, port: server.port, protocol: PROTOCOL_VERSION, appVersion: deps.appVersion, ...room.summary() }),
+              info: () => ({
+                name,
+                port: server.port,
+                protocol: PROTOCOL_VERSION,
+                appVersion: deps.appVersion,
+                ...room.summary(),
+              }),
               targets: () => [
-                ...new Set([...getAddresses().filter((a) => !a.virtual).map((a) => broadcastFor(a.address, a.netmask)), '255.255.255.255']),
+                ...new Set([
+                  ...getAddresses()
+                    .filter((a) => !a.virtual)
+                    .map((a) => broadcastFor(a.address, a.netmask)),
+                  '255.255.255.255',
+                ]),
               ],
             })
           } catch (e) {
-            log.warn('объявление лобби в сети недоступно (автопоиск не сработает, вход по адресу — работает)', { err: e })
+            log.warn(
+              'объявление лобби в сети недоступно (автопоиск не сработает, вход по адресу — работает)',
+              { err: e },
+            )
           }
         }
         running = { server, room, info, ...(announcer ? { announcer } : {}) }
-        log.info('лобби запущено', { name, port: server.port, primaryUrl, addresses: addresses.map((a) => a.address) })
+        log.info('лобби запущено', {
+          name,
+          port: server.port,
+          primaryUrl,
+          addresses: addresses.map((a) => a.address),
+        })
         return { ok: true, info }
       } finally {
         starting = false
@@ -133,7 +175,10 @@ export function createHostService(deps: HostServiceDeps): HostService {
           return { ...a, reachable }
         }),
       )
-      log.info('диагностика сети', { port: r.info.port, addresses: addresses.map((a) => ({ address: a.address, reachable: a.reachable })) })
+      log.info('диагностика сети', {
+        port: r.info.port,
+        addresses: addresses.map((a) => ({ address: a.address, reachable: a.reachable })),
+      })
       return { port: r.info.port, listening: true, addresses }
     },
   }

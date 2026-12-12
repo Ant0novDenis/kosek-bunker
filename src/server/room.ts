@@ -1,5 +1,6 @@
 import { applyAction, createGame } from '@core/game/engine'
 import { assertDealable } from '@core/game/deal'
+import { resumeGame } from '@core/game/resume'
 import { GameError } from '@core/game/errors'
 import { GameSettingsSchema, type GameSettings } from '@core/game/settings'
 import type { Actor, GameAction, GameState } from '@core/game/types'
@@ -79,8 +80,21 @@ const deny = (code: string, params?: Record<string, string | number>): never => 
   throw new RoomError(code, params)
 }
 
+/** Всё, что нужно, чтобы поднять партию после перезапуска хоста (spec 11.2). */
+export interface RoomSnapshot {
+  format: 1
+  savedAt: number
+  name: string
+  settings: GameSettings
+  members: { id: string; name: string; role: MemberRole; isHost: boolean; token: string }[]
+  game?: GameState
+}
+
 /** Лобби + партия: все сообщения клиентов проходят через комнату. */
 export class Room {
+  /** Вызывается после каждого изменения, пока идёт партия; null — партии больше нет (сохранение можно удалить). */
+  onSnapshot?: (snapshot: RoomSnapshot | null) => void
+  private savedGame = false
   private readonly log: Logger
   private readonly conns = new Map<string, ConnRec>()
   private members: MemberRec[] = []
@@ -88,10 +102,39 @@ export class Room {
   private game?: GameState
   private cancelTimer?: () => void
 
-  constructor(readonly deps: RoomDeps) {
+  constructor(
+    readonly deps: RoomDeps,
+    restore?: RoomSnapshot,
+  ) {
     this.log = deps.log.child('room')
     const first = deps.packs.list()[0]?.id
     this.settings = GameSettingsSchema.parse(first ? { packId: first } : {})
+    if (restore) {
+      this.settings = restore.settings
+      this.members = restore.members.map((m) => ({ ...m }))
+      if (restore.game) {
+        this.game = resumeGame(restore.game, restore.savedAt, deps.now())
+        this.savedGame = true
+      }
+      this.log.info('партия восстановлена из сохранения', {
+        savedAt: new Date(restore.savedAt).toISOString(),
+        members: this.members.length,
+        phase: this.game?.phase ?? 'lobby',
+        round: this.game?.round,
+      })
+      this.schedule()
+    }
+  }
+
+  snapshot(): RoomSnapshot {
+    return {
+      format: 1,
+      savedAt: this.deps.now(),
+      name: this.deps.name,
+      settings: this.settings,
+      members: this.members.map(({ id, name, role, isHost, token }) => ({ id, name, role, isHost, token })),
+      ...(this.game ? { game: this.game } : {}),
+    }
   }
 
   connect(conn: Connection): void {
@@ -496,8 +539,24 @@ export class Room {
 
   private afterChange() {
     this.schedule()
+    this.persist()
     const lobby = this.lobbyView()
     for (const rec of this.conns.values()) this.sendState(rec, lobby)
+  }
+
+  private persist() {
+    if (!this.onSnapshot) return
+    try {
+      if (this.game) {
+        this.onSnapshot(this.snapshot())
+        this.savedGame = true
+      } else if (this.savedGame) {
+        this.onSnapshot(null)
+        this.savedGame = false
+      }
+    } catch (e) {
+      this.log.error('не удалось сохранить состояние партии', { err: e })
+    }
   }
 
   // ───────────────────────── помощники ─────────────────────────

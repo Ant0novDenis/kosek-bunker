@@ -17,7 +17,8 @@ import { registerPacksIpc } from './packs/packsIpc'
 import standardPackXml from '../../packs/standard/standard.xml?raw'
 
 // ASCII-путь для данных приложения (логи, паки, сохранения), независимо от productName.
-app.setPath('userData', join(app.getPath('appData'), 'kosek-bunker'))
+// KB_USER_DATA — отдельная папка для сквозных тестов, чтобы не трогать данные пользователя.
+app.setPath('userData', process.env['KB_USER_DATA'] || join(app.getPath('appData'), 'kosek-bunker'))
 
 const logsDir = join(app.getPath('userData'), 'logs')
 const log = createLogger({

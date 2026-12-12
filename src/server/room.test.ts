@@ -401,6 +401,11 @@ describe('партия', () => {
     ).toBe(true)
   })
 
+  it('summary для объявления в сети', () => {
+    lobbyWith(5)
+    expect(room.summary()).toEqual({ players: 5, phase: 'lobby' })
+  })
+
   it('ping → pong со временем сервера', () => {
     const c = open('x')
     send(c, { type: 'ping' })

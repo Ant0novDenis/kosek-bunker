@@ -139,6 +139,11 @@ export class Room {
     }
   }
 
+  /** Кратко для объявления в сети. */
+  summary(): { players: number; phase: 'lobby' | 'game' } {
+    return { players: this.members.filter((m) => m.role === 'player').length, phase: this.game ? 'game' : 'lobby' }
+  }
+
   disconnect(connId: string): void {
     const rec = this.conns.get(connId)
     if (!rec) return

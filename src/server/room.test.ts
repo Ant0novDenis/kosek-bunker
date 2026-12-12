@@ -515,6 +515,22 @@ describe('сохранение и восстановление', () => {
     expect(logLines.some((l) => l.includes('восстановлен'))).toBe(true)
   })
 
+  it('окно хоста без токена (потерян при падении) по ключу возвращается на место хоста', () => {
+    let snap!: RoomSnapshot
+    room.onSnapshot = (s) => {
+      if (s) snap = s
+    }
+    const { host } = lobbyWith(4)
+    send(host, { type: 'start' })
+    const hostId = memberId(host)
+    restoredRoom(JSON.parse(JSON.stringify(snap)), now + 1000)
+    const h = open('h-new', { hostKey: 'NEWKEY' })
+    expect(h.last('welcome')).toMatchObject({ memberId: hostId, isHost: true })
+    expect(h.state.game!.players.find((p) => p.id === hostId)!.cards.every((c) => c.card)).toBe(true)
+    const stranger = open('s', { hostKey: 'WRONG' })
+    expect(stranger.last('welcome')!.memberId).toBeUndefined()
+  })
+
   it('таймер фазы после восстановления продолжает с того же остатка', () => {
     let snap!: RoomSnapshot
     room.onSnapshot = (s) => {

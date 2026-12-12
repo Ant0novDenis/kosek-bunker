@@ -248,7 +248,10 @@ export class Room {
     rec.hello = true
     rec.screen = msg.screen === true
     rec.hostClaim = msg.hostKey !== undefined && msg.hostKey === this.deps.hostKey
-    const m = msg.token ? this.members.find((x) => x.token === msg.token) : undefined
+    let m = msg.token ? this.members.find((x) => x.token === msg.token) : undefined
+    // Окно хоста потеряло токен (например, при аварийном завершении localStorage не успел
+    // записаться) — ключ хоста подтверждает, что это оно: возвращаем на место отключённого хоста.
+    if (!m && rec.hostClaim && !rec.screen) m = this.members.find((x) => x.isHost && !x.connId)
     if (m && !rec.screen) {
       this.attach(rec, m)
       if (rec.hostClaim) this.makeHost(m)

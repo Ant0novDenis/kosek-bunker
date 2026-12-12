@@ -241,3 +241,64 @@ describe('validatePack — условие не объект', () => {
     expect(validatePack(raw).issues[0]).toMatchObject({ code: 'schema.required', params: { field: 'type' } })
   })
 })
+
+describe('validatePack — катастрофы и бункер', () => {
+  const withWorld = () => {
+    const p = clone(minimalPack())
+    p.catastrophes = [
+      { id: 'flood', title: { ru: 'Потоп', en: 'Flood' }, text: { ru: 'Вода везде', en: 'Water everywhere' }, tags: ['water'], weight: 1 },
+      { id: 'virus', title: { ru: 'Вирус', en: 'Virus' }, text: { ru: 'Эпидемия', en: 'Epidemic' }, tags: [], weight: 2 },
+    ]
+    p.bunker = {
+      area: { min: 40, max: 120 },
+      stay: { min: 6, max: 36 },
+      supplies: { min: 3, max: 12 },
+      cards: Array.from({ length: 6 }, (_, i) => ({ id: `b${i}`, text: { ru: `Бункер ${i}`, en: `Bunker ${i}` }, tags: [], weight: 1 })),
+    }
+    return p
+  }
+
+  it('принимает пак с катастрофами и бункером; значения по умолчанию подставляются', () => {
+    const raw = withWorld() as unknown as { catastrophes: Record<string, unknown>[] }
+    delete raw.catastrophes[0]!.tags
+    delete raw.catastrophes[0]!.weight
+    const r = validatePack(raw)
+    expect(r.issues).toEqual([])
+    expect(r.pack!.catastrophes![0]).toMatchObject({ tags: [], weight: 1 })
+    expect(r.pack!.bunker!.cards).toHaveLength(6)
+  })
+
+  it('пак без катастроф и бункера тоже корректен', () => {
+    expect(validatePack(minimalPack()).issues).toEqual([])
+  })
+
+  it('повторы id, неверные диапазоны, нехватка карт бункера', () => {
+    const p = withWorld()
+    p.catastrophes![1]!.id = 'flood'
+    p.bunker!.cards[1]!.id = 'b0'
+    p.bunker!.stay = { min: 40, max: 10 }
+    p.bunker!.cards = p.bunker!.cards.slice(0, 3)
+    const r = validatePack(p)
+    expect(r.issues.filter((i) => i.code === 'pack.duplicateId').map((i) => i.params)).toEqual([
+      { id: 'flood', kind: 'catastrophe' },
+      { id: 'b0', kind: 'bunkerCard' },
+    ])
+    expect(find(r.issues, 'pack.minGreaterThanMax')).toMatchObject({ path: ['bunker', 'stay'], params: { min: 40, max: 10 } })
+    expect(find(r.issues, 'pack.notEnoughBunkerCards')).toMatchObject({ severity: 'warning', params: { have: 3, need: 5 } })
+  })
+
+  it('место ошибки указывает катастрофу или карту бункера', () => {
+    const p = withWorld()
+    delete (p.catastrophes![1]!.text as Record<string, string>).en
+    delete (p.bunker!.cards[2]!.text as Record<string, string>).en
+    const r = validatePack(p)
+    const miss = r.issues.filter((i) => i.code === 'pack.missingTranslation')
+    expect(miss.map((i) => i.where)).toEqual([{ catastrophe: 'virus' }, { category: 'bunker', card: 'b2' }])
+  })
+
+  it('пустой список катастроф — ошибка', () => {
+    const p = withWorld()
+    p.catastrophes = []
+    expect(codes(validatePack(p).issues)).toContain('schema.tooFewItems')
+  })
+})

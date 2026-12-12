@@ -13,6 +13,25 @@ export function exportPackXml(pack: Pack): string {
   out.push(`<pack${rootAttrs}>`)
   texts(out, 1, 'name', pack.name, pack.languages)
   if (pack.description) texts(out, 1, 'description', pack.description, pack.languages)
+  for (const c of pack.catastrophes ?? []) {
+    out.push('')
+    out.push(`${ind(1)}<catastrophe${attrs([['id', c.id], ['tags', c.tags.length ? c.tags.join(' ') : undefined], ['weight', c.weight !== 1 ? String(c.weight) : undefined]])}>`)
+    texts(out, 2, 'title', c.title, pack.languages)
+    texts(out, 2, 'text', c.text, pack.languages)
+    out.push(`${ind(1)}</catastrophe>`)
+  }
+  if (pack.bunker) {
+    const b = pack.bunker
+    const r = (x: { min: number; max: number }) => (x.min === x.max ? String(x.min) : `${x.min}-${x.max}`)
+    out.push('')
+    out.push(`${ind(1)}<bunker${attrs([['area', r(b.area)], ['stay', r(b.stay)], ['supplies', r(b.supplies)]])}>`)
+    for (const c of b.cards) {
+      out.push(`${ind(2)}<card${attrs([['id', c.id], ['tags', c.tags.length ? c.tags.join(' ') : undefined], ['weight', c.weight !== 1 ? String(c.weight) : undefined]])}>`)
+      texts(out, 3, 'text', c.text, pack.languages)
+      out.push(`${ind(2)}</card>`)
+    }
+    out.push(`${ind(1)}</bunker>`)
+  }
   for (const cat of pack.categories) category(out, cat, pack.languages)
   out.push('</pack>')
   return out.join('\n') + '\n'

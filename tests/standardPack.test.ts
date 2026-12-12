@@ -47,6 +47,14 @@ describe('стандартный пак', () => {
     expect(missing).toEqual([])
   })
 
+  it('8 катастроф и бункер с 15 картами, всё на двух языках', () => {
+    expect(pack.catastrophes).toHaveLength(8)
+    expect(pack.bunker?.cards).toHaveLength(15)
+    const texts = [...pack.catastrophes!.flatMap((c) => [c.title, c.text]), ...pack.bunker!.cards.map((c) => c.text)]
+    expect(texts.every((t) => t.ru && t.en)).toBe(true)
+    expect(pack.bunker!.area.min).toBeLessThan(pack.bunker!.area.max)
+  })
+
   it('в условиях раздачи используются all, any, not, hasTag, hasCard, playerCount, chance', () => {
     const used = new Set<string>()
     for (const c of pack.categories) for (const k of c.cards) if (k.requires) conditionTypes(k.requires, used)

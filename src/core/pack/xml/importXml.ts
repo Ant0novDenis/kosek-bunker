@@ -135,14 +135,18 @@ class Converter {
     this.noText(root)
 
     const categories: unknown[] = []
+    const catastrophes: unknown[] = []
     const names: XNode[] = []
     const descriptions: XNode[] = []
     for (const child of root.children) {
       if (child.name === 'name') names.push(child)
       else if (child.name === 'description') descriptions.push(child)
       else if (child.name === 'category') categories.push(this.category(child, ['categories', categories.length]))
+      else if (child.name === 'catastrophe') catastrophes.push(this.catastrophe(child, ['catastrophes', catastrophes.length]))
+      else if (child.name === 'bunker') raw['bunker'] = this.bunker(child, ['bunker'])
       else this.unknownElement(child, root)
     }
+    if (catastrophes.length) raw['catastrophes'] = catastrophes
     if (names.length) raw['name'] = this.localized(names, ['name'])
     if (descriptions.length) raw['description'] = this.localized(descriptions, ['description'])
     raw['categories'] = categories
@@ -166,6 +170,63 @@ class Converter {
     }
     if (names.length) raw['name'] = this.localized(names, [...path, 'name'])
     raw['cards'] = cards
+    return raw
+  }
+
+  private catastrophe(node: XNode, path: Path): Record<string, unknown> {
+    this.mark(path, node)
+    this.attrs(node, ['id', 'tags', 'weight'])
+    this.noText(node)
+    const raw = this.tagged(node)
+    const titles: XNode[] = []
+    const texts: XNode[] = []
+    for (const child of node.children) {
+      if (child.name === 'title') titles.push(child)
+      else if (child.name === 'text') texts.push(child)
+      else this.unknownElement(child, node)
+    }
+    if (titles.length) raw['title'] = this.localized(titles, [...path, 'title'])
+    if (texts.length) raw['text'] = this.localized(texts, [...path, 'text'])
+    return raw
+  }
+
+  private bunker(node: XNode, path: Path): Record<string, unknown> {
+    this.mark(path, node)
+    this.attrs(node, ['area', 'stay', 'supplies'])
+    this.noText(node)
+    const raw: Record<string, unknown> = {}
+    for (const key of ['area', 'stay', 'supplies']) {
+      const v = node.attrs[key]
+      if (v !== undefined) raw[key] = range(v)
+      this.mark([...path, key], node)
+    }
+    const cards: unknown[] = []
+    for (const child of node.children) {
+      if (child.name !== 'card') {
+        this.unknownElement(child, node)
+        continue
+      }
+      const cpath: Path = [...path, 'cards', cards.length]
+      this.mark(cpath, child)
+      this.attrs(child, ['id', 'tags', 'weight'])
+      const c = this.tagged(child)
+      const texts = child.children.filter((x) => x.name === 'text')
+      for (const x of child.children) if (x.name !== 'text') this.unknownElement(x, child)
+      const inline = collapse(child.text)
+      if (texts.length) c['text'] = this.localized(texts, [...cpath, 'text'])
+      else if (inline) c['text'] = { [this.defaultLang]: inline }
+      cards.push(c)
+    }
+    raw['cards'] = cards
+    return raw
+  }
+
+  /** id, tags, weight — общие атрибуты карт и катастроф. */
+  private tagged(node: XNode): Record<string, unknown> {
+    const raw: Record<string, unknown> = {}
+    copy(raw, 'id', node.attrs['id'])
+    if (node.attrs['tags'] !== undefined) raw['tags'] = node.attrs['tags'].split(/\s+/).filter(Boolean)
+    if (node.attrs['weight'] !== undefined) raw['weight'] = num(node.attrs['weight'])
     return raw
   }
 
@@ -282,6 +343,14 @@ function copy(target: Record<string, unknown>, key: string, value: string | unde
 function num(s: string): number | string {
   const t = s.trim()
   return /^-?(\d+(\.\d*)?|\.\d+)([eE][-+]?\d+)?$/.test(t) ? Number(t) : s
+}
+
+/** «40-120» → {min: 40, max: 120}; «12» → {min: 12, max: 12}; иначе строка (ошибку покажет схема). */
+function range(s: string): { min: number | string; max: number | string } | string {
+  const m = /^\s*(\d+)\s*(?:[-–]\s*(\d+))?\s*$/.exec(s)
+  if (!m) return s
+  const min = Number(m[1])
+  return { min, max: m[2] !== undefined ? Number(m[2]) : min }
 }
 
 function bool(s: string): boolean | string {

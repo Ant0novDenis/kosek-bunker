@@ -20,6 +20,8 @@ export interface ValidateOptions {
 
 type Path = (string | number)[]
 const MAX_RAW_DEPTH = 64
+/** По карте бункера на раунд при авто-расписании (до 5 раундов). */
+const BUNKER_CARDS_NEEDED = 5
 
 /**
  * Полная проверка пака: схема (типы, форматы, ограничения), ссылки и повторы id,
@@ -142,6 +144,28 @@ function checkSemantics(pack: Pack, opts: ValidateOptions, add: Add) {
   checkText(pack.name, ['name'])
   checkText(pack.description, ['description'])
 
+  const seenCatastrophe = new Set<string>()
+  pack.catastrophes?.forEach((c, i) => {
+    if (seenCatastrophe.has(c.id)) add('error', 'pack.duplicateId', ['catastrophes', i, 'id'], { id: c.id, kind: 'catastrophe' })
+    seenCatastrophe.add(c.id)
+    checkText(c.title, ['catastrophes', i, 'title'])
+    checkText(c.text, ['catastrophes', i, 'text'])
+  })
+  if (pack.bunker) {
+    const b = pack.bunker
+    for (const key of ['area', 'stay', 'supplies'] as const) {
+      if (b[key].min > b[key].max) add('error', 'pack.minGreaterThanMax', ['bunker', key], { min: b[key].min, max: b[key].max })
+    }
+    const seenB = new Set<string>()
+    b.cards.forEach((c, i) => {
+      if (seenB.has(c.id)) add('error', 'pack.duplicateId', ['bunker', 'cards', i, 'id'], { id: c.id, kind: 'bunkerCard' })
+      seenB.add(c.id)
+      checkText(c.text, ['bunker', 'cards', i, 'text'])
+    })
+    if (b.cards.length < BUNKER_CARDS_NEEDED)
+      add('warning', 'pack.notEnoughBunkerCards', ['bunker', 'cards'], { have: b.cards.length, need: BUNKER_CARDS_NEEDED })
+  }
+
   const categoryIndex = new Map<string, number>()
   pack.categories.forEach((c, i) => {
     if (categoryIndex.has(c.id)) add('error', 'pack.duplicateId', ['categories', i, 'id'], { id: c.id, kind: 'category' })
@@ -234,6 +258,14 @@ function getAt(root: unknown, path: Path): unknown {
 }
 
 function whereOf(raw: unknown, path: Path): PackIssue['where'] | undefined {
+  if (path[0] === 'catastrophes' && typeof path[1] === 'number') {
+    const c = getAt(raw, ['catastrophes', path[1]])
+    return isObject(c) && typeof c['id'] === 'string' ? { catastrophe: c['id'] } : undefined
+  }
+  if (path[0] === 'bunker' && path[1] === 'cards' && typeof path[2] === 'number') {
+    const c = getAt(raw, ['bunker', 'cards', path[2]])
+    return isObject(c) && typeof c['id'] === 'string' ? { category: 'bunker', card: c['id'] } : undefined
+  }
   if (path[0] !== 'categories' || typeof path[1] !== 'number') return undefined
   const cat = getAt(raw, ['categories', path[1]])
   const where: NonNullable<PackIssue['where']> = {}

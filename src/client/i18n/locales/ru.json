@@ -104,8 +104,10 @@
       "requiresLaterCategory": "Условие смотрит на категорию «{{id}}», которая раздаётся позже, — при раздаче оно будет ложным",
       "minGreaterThanMax": "Минимум {{min}} больше максимума {{max}}",
       "missingImage": "Нет картинки «{{file}}» — карта будет без изображения",
-      "duplicateTag": "Тег повторяется"
-    }
+      "duplicateTag": "Тег повторяется",
+      "notEnoughBunkerCards": "В бункере карт: {{have}}, а на 5 раундов нужно {{need}}"
+    },
+    "whereCatastrophe": "катастрофа «{{catastrophe}}»"
   },
   "packs": {
     "title": "Паки",

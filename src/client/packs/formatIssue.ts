@@ -38,6 +38,7 @@ export function formatIssue(issue: PackIssue, t: TFunction): FormattedIssue {
         : t('packIssues.locationLine', { line: issue.line })
   }
   const where = [
+    issue.where?.catastrophe !== undefined ? t('packIssues.whereCatastrophe', { catastrophe: issue.where.catastrophe }) : undefined,
     issue.where?.category !== undefined ? t('packIssues.whereCategory', { category: issue.where.category }) : undefined,
     issue.where?.card !== undefined ? t('packIssues.whereCard', { card: issue.where.card }) : undefined,
   ].filter(Boolean)

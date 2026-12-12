@@ -6,7 +6,7 @@ export interface PackIssue {
   path: (string | number)[]
   params?: Record<string, string | number>
   /** Человекочитаемое место: id категории/карты, если путь их задевает. */
-  where?: { category?: string; card?: string }
+  where?: { category?: string; card?: string; catastrophe?: string }
   /** Для XML — позиция элемента или атрибута. */
   line?: number
   column?: number
@@ -66,6 +66,7 @@ export const PACK_ISSUE_CODES = [
   'pack.minGreaterThanMax',
   'pack.missingImage',
   'pack.duplicateTag',
+  'pack.notEnoughBunkerCards',
 ] as const
 
 export type PackIssueCode = (typeof PACK_ISSUE_CODES)[number]

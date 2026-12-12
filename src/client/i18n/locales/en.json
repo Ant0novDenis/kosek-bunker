@@ -104,8 +104,10 @@
       "requiresLaterCategory": "The condition looks at category “{{id}}”, which is dealt later, so it will be false when dealing",
       "minGreaterThanMax": "Minimum {{min}} is greater than maximum {{max}}",
       "missingImage": "Image “{{file}}” is missing; the card will have no picture",
-      "duplicateTag": "The tag is repeated"
-    }
+      "duplicateTag": "The tag is repeated",
+      "notEnoughBunkerCards": "The bunker has {{have}} cards, 5 rounds need {{need}}"
+    },
+    "whereCatastrophe": "catastrophe “{{catastrophe}}”"
   },
   "packs": {
     "title": "Packs",

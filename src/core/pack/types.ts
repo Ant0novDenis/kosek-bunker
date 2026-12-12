@@ -18,7 +18,41 @@ export interface Pack {
   name: LocalizedText
   description?: LocalizedText
   author?: string
+  /** Катастрофа партии выбирается случайно (по весам). */
+  catastrophes?: Catastrophe[]
+  bunker?: BunkerSpec
   categories: Category[]
+}
+
+export interface Catastrophe {
+  id: string
+  title: LocalizedText
+  text: LocalizedText
+  tags: string[]
+  weight: number
+}
+
+export interface Range {
+  min: number
+  max: number
+}
+
+export interface BunkerSpec {
+  /** Площадь, м². */
+  area: Range
+  /** Сколько сидеть в бункере, месяцев. */
+  stay: Range
+  /** На сколько месяцев запасов. */
+  supplies: Range
+  /** Карты бункера: по одной открывается в начале каждого раунда. */
+  cards: BunkerCard[]
+}
+
+export interface BunkerCard {
+  id: string
+  text: LocalizedText
+  tags: string[]
+  weight: number
 }
 
 export interface Category {

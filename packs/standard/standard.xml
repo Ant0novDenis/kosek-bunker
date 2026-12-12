@@ -5,6 +5,125 @@
   <description lang="ru">Базовый набор карт Kosek Бункер: девять категорий характеристик.</description>
   <description lang="en">The base Kosek Bunker card set: nine character categories.</description>
 
+  <catastrophe id="nuclear" tags="radiation cold">
+    <title lang="ru">Ядерная зима</title>
+    <title lang="en">Nuclear winter</title>
+    <text lang="ru">Обмен ядерными ударами. Небо затянуто пеплом, на поверхности холодно и радиоактивно. Выжило около 2% населения.</text>
+    <text lang="en">A nuclear exchange. Ash covers the sky; the surface is cold and radioactive. About 2% of people survived.</text>
+  </catastrophe>
+
+  <catastrophe id="pandemic" tags="infection">
+    <title lang="ru">Пандемия</title>
+    <title lang="en">Pandemic</title>
+    <text lang="ru">Новый вирус передаётся по воздуху и убивает за неделю. Вакцины нет. Снаружи — заражённые города.</text>
+    <text lang="en">A new airborne virus kills within a week. There is no vaccine. Outside — infected cities.</text>
+  </catastrophe>
+
+  <catastrophe id="flood" tags="water">
+    <title lang="ru">Великий потоп</title>
+    <title lang="en">Great flood</title>
+    <text lang="ru">Ледники растаяли за одно лето. Прибрежные города под водой, суша сокращается каждый месяц.</text>
+    <text lang="en">The glaciers melted in a single summer. Coastal cities are underwater and land shrinks every month.</text>
+  </catastrophe>
+
+  <catastrophe id="asteroid" tags="cold darkness">
+    <title lang="ru">Падение астероида</title>
+    <title lang="en">Asteroid impact</title>
+    <text lang="ru">Астероид упал в океан. Цунами, землетрясения и годы без солнца.</text>
+    <text lang="en">An asteroid hit the ocean. Tsunamis, earthquakes and years without sunlight.</text>
+  </catastrophe>
+
+  <catastrophe id="ai" tags="drones">
+    <title lang="ru">Восстание машин</title>
+    <title lang="en">Machine uprising</title>
+    <text lang="ru">Сеть управляющих ИИ решила, что люди — угроза. Дроны патрулируют города, электроника опасна.</text>
+    <text lang="en">A network of control AIs decided humans are a threat. Drones patrol the cities; electronics are dangerous.</text>
+  </catastrophe>
+
+  <catastrophe id="volcano" tags="cold darkness">
+    <title lang="ru">Супервулкан</title>
+    <title lang="en">Supervolcano</title>
+    <text lang="ru">Извержение супервулкана. Пепел закрыл солнце, урожаев не будет несколько лет.</text>
+    <text lang="en">A supervolcano erupted. Ash blocked the sun; there will be no harvests for years.</text>
+  </catastrophe>
+
+  <catastrophe id="drought" tags="heat water">
+    <title lang="ru">Великая засуха</title>
+    <title lang="en">Great drought</title>
+    <text lang="ru">Дожди прекратились. Реки высохли, начались пожары и войны за воду.</text>
+    <text lang="en">The rains stopped. Rivers dried up; fires and water wars began.</text>
+  </catastrophe>
+
+  <catastrophe id="fungus" tags="infection">
+    <title lang="ru">Грибковая чума</title>
+    <title lang="en">Fungal plague</title>
+    <text lang="ru">Споры неизвестного гриба поражают растения и людей. На поверхности без защиты не выжить.</text>
+    <text lang="en">Spores of an unknown fungus infect plants and people. No one survives outside without protection.</text>
+  </catastrophe>
+
+  <bunker area="40-150" stay="6-36" supplies="3-18">
+    <card id="greenhouse" tags="food agriculture">
+      <text lang="ru">Теплица с гидропоникой</text>
+      <text lang="en">Hydroponic greenhouse</text>
+    </card>
+    <card id="medbay" tags="medicine">
+      <text lang="ru">Медпункт с операционным столом</text>
+      <text lang="en">Medical bay with an operating table</text>
+    </card>
+    <card id="generator" tags="energy">
+      <text lang="ru">Дизельный генератор и запас топлива на год</text>
+      <text lang="en">Diesel generator with a year of fuel</text>
+    </card>
+    <card id="armory" tags="weapon">
+      <text lang="ru">Оружейная комната</text>
+      <text lang="en">Armory</text>
+    </card>
+    <card id="library" tags="knowledge">
+      <text lang="ru">Библиотека технической литературы</text>
+      <text lang="en">Technical library</text>
+    </card>
+    <card id="workshop" tags="tools">
+      <text lang="ru">Мастерская с инструментами</text>
+      <text lang="en">Workshop with tools</text>
+    </card>
+    <card id="radio" tags="radio">
+      <text lang="ru">Коротковолновая радиостанция</text>
+      <text lang="en">Shortwave radio station</text>
+    </card>
+    <card id="waterplant" tags="water">
+      <text lang="ru">Скважина и система очистки воды</text>
+      <text lang="en">Well and water purification system</text>
+    </card>
+    <card id="gym">
+      <text lang="ru">Спортзал</text>
+      <text lang="en">Gym</text>
+    </card>
+    <card id="pantry" tags="food">
+      <text lang="ru">Кладовая с консервами на 2 года</text>
+      <text lang="en">Pantry with two years of canned food</text>
+    </card>
+    <card id="lab" tags="science chemistry">
+      <text lang="ru">Химическая лаборатория</text>
+      <text lang="en">Chemistry lab</text>
+    </card>
+    <card id="animals" tags="food animals">
+      <text lang="ru">Загон с курами и козами</text>
+      <text lang="en">Pen with chickens and goats</text>
+    </card>
+    <card id="airlock" tags="protection">
+      <text lang="ru">Шлюз с дезинфекцией</text>
+      <text lang="en">Airlock with decontamination</text>
+    </card>
+    <card id="cinema" tags="morale">
+      <text lang="ru">Кинозал с фильмотекой</text>
+      <text lang="en">Cinema room with a film library</text>
+    </card>
+    <card id="broken" tags="problem">
+      <text lang="ru">Сломанная система вентиляции</text>
+      <text lang="en">Broken ventilation system</text>
+    </card>
+  </bunker>
+
   <category id="biology">
     <name lang="ru">Биология</name>
     <name lang="en">Biology</name>

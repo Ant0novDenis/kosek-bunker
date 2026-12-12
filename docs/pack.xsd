@@ -121,11 +121,47 @@
     </xs:attribute>
   </xs:complexType>
 
+  <xs:simpleType name="Range">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="\d+(\s*[-–]\s*\d+)?"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:complexType name="Catastrophe">
+    <xs:sequence>
+      <xs:element name="title" type="Text" maxOccurs="unbounded"/>
+      <xs:element name="text" type="Text" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="id" type="Id" use="required"/>
+    <xs:attribute name="tags" type="TagList"/>
+    <xs:attribute name="weight" type="xs:decimal"/>
+  </xs:complexType>
+
+  <xs:complexType name="BunkerCard" mixed="true">
+    <xs:sequence>
+      <xs:element name="text" type="Text" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="id" type="Id" use="required"/>
+    <xs:attribute name="tags" type="TagList"/>
+    <xs:attribute name="weight" type="xs:decimal"/>
+  </xs:complexType>
+
+  <xs:complexType name="Bunker">
+    <xs:sequence>
+      <xs:element name="card" type="BunkerCard" minOccurs="0" maxOccurs="1000"/>
+    </xs:sequence>
+    <xs:attribute name="area" type="Range" use="required"/>
+    <xs:attribute name="stay" type="Range" use="required"/>
+    <xs:attribute name="supplies" type="Range" use="required"/>
+  </xs:complexType>
+
   <xs:element name="pack">
     <xs:complexType>
       <xs:sequence>
         <xs:element name="name" type="Text" maxOccurs="unbounded"/>
         <xs:element name="description" type="Text" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="catastrophe" type="Catastrophe" minOccurs="0" maxOccurs="1000"/>
+        <xs:element name="bunker" type="Bunker" minOccurs="0"/>
         <xs:element name="category" type="Category" minOccurs="1" maxOccurs="50"/>
       </xs:sequence>
       <xs:attribute name="format" type="xs:positiveInteger" default="1"/>

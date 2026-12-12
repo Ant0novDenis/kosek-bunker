@@ -38,6 +38,31 @@ export const CardSchema = z.strictObject({
   image: z.string().regex(IMAGE_PATTERN, { error: 'schema.invalidImageName' }).optional(),
 })
 
+const RangeSchema = (max: number) =>
+  z.strictObject({ min: z.number().int().min(0).max(max), max: z.number().int().min(0).max(max) })
+
+export const CatastropheSchema = z.strictObject({
+  id: id(),
+  title: localized(L.maxNameLength),
+  text: localized(L.maxTextLength * 2),
+  tags: z.array(tag()).max(L.maxTagsPerCard).default([]),
+  weight: z.number().positive().max(L.maxWeight).default(1),
+})
+
+export const BunkerCardSchema = z.strictObject({
+  id: id(),
+  text: localized(L.maxTextLength),
+  tags: z.array(tag()).max(L.maxTagsPerCard).default([]),
+  weight: z.number().positive().max(L.maxWeight).default(1),
+})
+
+export const BunkerSchema = z.strictObject({
+  area: RangeSchema(100_000),
+  stay: RangeSchema(1200),
+  supplies: RangeSchema(1200),
+  cards: z.array(BunkerCardSchema).max(L.maxCardsPerCategory),
+})
+
 export const CategorySchema = z.strictObject({
   id: id(),
   name: localized(L.maxNameLength),
@@ -57,5 +82,7 @@ export const PackSchema = z.strictObject({
   name: localized(L.maxNameLength),
   description: localized(L.maxTextLength * 4).optional(),
   author: z.string().trim().min(1).max(L.maxNameLength).optional(),
+  catastrophes: z.array(CatastropheSchema).min(1).max(L.maxCardsPerCategory).optional(),
+  bunker: BunkerSchema.optional(),
   categories: z.array(CategorySchema).min(1).max(L.maxCategories),
 })

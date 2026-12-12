@@ -263,3 +263,48 @@ describe('exportPackXml', () => {
     expect(xml).toContain('a &lt; b &gt; c &amp; d')
   })
 })
+
+describe('XML — катастрофы и бункер', () => {
+  const WORLD = SAMPLE.replace(
+    '  <category id="biology">',
+    `  <catastrophe id="flood" tags="water cold" weight="2">
+    <title lang="ru">Потоп</title>
+    <title lang="en">Flood</title>
+    <text lang="ru">Вода поднялась</text>
+    <text lang="en">The water rose</text>
+  </catastrophe>
+  <bunker area="40-120" stay="12" supplies="3-9">
+    <card id="garden" tags="food">
+      <text lang="ru">Теплица</text>
+      <text lang="en">Greenhouse</text>
+    </card>
+  </bunker>
+  <category id="biology">`,
+  )
+
+  it('разбирает катастрофы и бункер с диапазонами', () => {
+    const r = importPackXml(WORLD)
+    expect(errors(r.issues)).toEqual([])
+    expect(r.pack!.catastrophes).toEqual([
+      { id: 'flood', title: { ru: 'Потоп', en: 'Flood' }, text: { ru: 'Вода поднялась', en: 'The water rose' }, tags: ['water', 'cold'], weight: 2 },
+    ])
+    expect(r.pack!.bunker).toEqual({
+      area: { min: 40, max: 120 },
+      stay: { min: 12, max: 12 },
+      supplies: { min: 3, max: 9 },
+      cards: [{ id: 'garden', text: { ru: 'Теплица', en: 'Greenhouse' }, tags: ['food'], weight: 1 }],
+    })
+  })
+
+  it('неверный диапазон → понятная ошибка на строке бункера', () => {
+    const xml = WORLD.replace('area="40-120"', 'area="много"')
+    const lineNo = xml.split('\n').findIndex((l) => l.includes('area="много"')) + 1
+    const i = importPackXml(xml).issues.find((x) => x.path.join('.').startsWith('bunker.area'))
+    expect(i?.line).toBe(lineNo)
+  })
+
+  it('круговой тест с катастрофами и бункером', () => {
+    const p = importPackXml(WORLD).pack!
+    expect(importPackXml(exportPackXml(p)).pack).toEqual(p)
+  })
+})

@@ -3,7 +3,33 @@
 Дискуссионная игра «Бункер» для игры по локальной сети: хост запускает приложение на ПК,
 игроки подключаются с телефонов и компьютеров из той же сети.
 
-**Статус:** проектирование. Исследование — [docs/research.md](docs/research.md).
-Спецификация — [docs/spec.md](docs/spec.md), план — [docs/plan.md](docs/plan.md).
+**Статус:** этап 0 из 10 — каркас (окно, меню, настройки, логи, i18n).
+Исследование — [docs/research.md](docs/research.md), спецификация — [docs/spec.md](docs/spec.md),
+план — [docs/plan.md](docs/plan.md).
 
-Лицензия: MIT.
+## Разработка
+
+Нужен Node.js 24+.
+
+```sh
+npm install
+npm run dev        # приложение с горячей перезагрузкой
+npm test           # тесты
+npm run coverage   # тесты с покрытием
+npm run check      # линтер + типы + тесты
+npm run build      # сборка в out/
+npm start          # запуск собранного приложения
+```
+
+Структура: `src/core` и `src/shared` — чистая логика без Node и DOM (это проверяют отдельный
+tsconfig и ESLint), `src/main` — главный процесс Electron, `src/preload` — мост в окно,
+`src/client` — интерфейс (работает и в окне Electron, и в браузере телефона).
+
+## Логи
+
+Windows: `%APPDATA%\kosek-bunker\logs\app.log` (JSON Lines, ротация 5 × 5 МБ).
+В приложении: «Настройки → Открыть папку логов».
+
+## Лицензия
+
+MIT

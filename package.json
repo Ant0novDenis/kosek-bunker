@@ -21,10 +21,12 @@
     "dist:portable": "electron-vite build && electron-builder --win portable"
   },
   "dependencies": {
+    "fflate": "^0.8.4",
     "i18next": "^27.2.12",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-i18next": "^18.0.3",
+    "saxes": "^6.0.0",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },

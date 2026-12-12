@@ -1,0 +1,243 @@
+import { describe, expect, it } from 'vitest'
+import { clone, minimalPack } from './fixtures'
+import { validatePack } from './validate'
+import type { PackIssue } from './issues'
+
+const codes = (issues: PackIssue[]) => issues.map((i) => i.code)
+const find = (issues: PackIssue[], code: string) => issues.find((i) => i.code === code)
+
+describe('validatePack — корректный пак', () => {
+  it('принимает минимальный пак без проблем', () => {
+    const r = validatePack(minimalPack())
+    expect(r.issues).toEqual([])
+    expect(r.pack?.id).toBe('test')
+  })
+
+  it('подставляет значения по умолчанию (tags, weight, firstRound, perPlayer)', () => {
+    const raw = clone(minimalPack()) as Record<string, unknown>
+    const cat = (raw.categories as Record<string, unknown>[])[0]!
+    delete cat.firstRound
+    delete cat.perPlayer
+    const card = (cat.cards as Record<string, unknown>[])[0]!
+    delete card.tags
+    delete card.weight
+    const r = validatePack(raw)
+    expect(r.issues).toEqual([])
+    expect(r.pack?.categories[0]).toMatchObject({ firstRound: false, perPlayer: 1 })
+    expect(r.pack?.categories[0]?.cards[0]).toMatchObject({ tags: [], weight: 1 })
+  })
+
+  it('не бросает на мусоре', () => {
+    for (const junk of [null, undefined, 42, 'строка', [], { a: 1 }]) {
+      const r = validatePack(junk)
+      expect(r.pack).toBeUndefined()
+      expect(r.issues.length).toBeGreaterThan(0)
+    }
+  })
+})
+
+describe('validatePack — ошибки схемы', () => {
+  it('отсутствующее обязательное поле → schema.required с путём', () => {
+    const raw = clone(minimalPack()) as Record<string, unknown>
+    delete raw.name
+    const i = find(validatePack(raw).issues, 'schema.required')
+    expect(i).toMatchObject({ severity: 'error', path: ['name'] })
+  })
+
+  it('неверный тип → schema.invalidType, с указанием категории и карты', () => {
+    const raw = clone(minimalPack())
+    ;(raw.categories[1]!.cards[4] as Record<string, unknown>).weight = 'много'
+    const i = find(validatePack(raw).issues, 'schema.invalidType')
+    expect(i).toMatchObject({
+      path: ['categories', 1, 'cards', 4, 'weight'],
+      params: { expected: 'number' },
+      where: { category: 'profession', card: 'prof5' },
+    })
+  })
+
+  it('неверный id → schema.invalidId', () => {
+    const raw = clone(minimalPack())
+    raw.categories[0]!.id = 'с пробелом'
+    expect(codes(validatePack(raw).issues)).toContain('schema.invalidId')
+  })
+
+  it('неверный тег → schema.invalidTag', () => {
+    const raw = clone(minimalPack())
+    raw.categories[0]!.cards[0]!.tags = ['два слова']
+    expect(codes(validatePack(raw).issues)).toContain('schema.invalidTag')
+  })
+
+  it('числа вне диапазона → schema.tooSmall / schema.tooBig', () => {
+    const raw = clone(minimalPack())
+    raw.categories[0]!.cards[0]!.weight = 0
+    raw.categories[0]!.perPlayer = 99
+    const r = validatePack(raw)
+    expect(find(r.issues, 'schema.tooSmall')).toMatchObject({ path: ['categories', 0, 'cards', 0, 'weight'] })
+    expect(find(r.issues, 'schema.tooBig')).toMatchObject({ path: ['categories', 0, 'perPlayer'], params: { max: 5 } })
+  })
+
+  it('пустой текст → schema.empty; слишком длинный → schema.tooLong', () => {
+    const raw = clone(minimalPack())
+    raw.categories[0]!.cards[0]!.text.ru = ''
+    raw.categories[0]!.cards[1]!.text.ru = 'я'.repeat(1001)
+    const r = validatePack(raw)
+    expect(find(r.issues, 'schema.empty')).toMatchObject({ path: ['categories', 0, 'cards', 0, 'text', 'ru'] })
+    expect(find(r.issues, 'schema.tooLong')).toMatchObject({ params: { max: 1000 } })
+  })
+
+  it('лишнее поле → schema.unknownKey (защита от опечаток)', () => {
+    const raw = clone(minimalPack()) as Record<string, unknown>
+    raw.catgories = []
+    expect(find(validatePack(raw).issues, 'schema.unknownKey')).toMatchObject({ params: { key: 'catgories' } })
+  })
+
+  it('неизвестный тип условия → schema.unknownConditionType', () => {
+    const raw = clone(minimalPack())
+    ;(raw.categories[1]!.cards[0] as Record<string, unknown>).requires = { type: 'hasMagic' }
+    expect(find(validatePack(raw).issues, 'schema.unknownConditionType')).toMatchObject({
+      params: { value: 'hasMagic' },
+    })
+  })
+
+  it('неподдерживаемая версия формата → schema.unsupportedFormat', () => {
+    const raw = clone(minimalPack()) as Record<string, unknown>
+    raw.formatVersion = 7
+    expect(find(validatePack(raw).issues, 'schema.unsupportedFormat')).toMatchObject({
+      params: { version: 7, supported: 1 },
+    })
+  })
+
+  it('неверный код языка → schema.invalidLanguage', () => {
+    const raw = clone(minimalPack())
+    raw.languages = ['Russian']
+    expect(codes(validatePack(raw).issues)).toContain('schema.invalidLanguage')
+  })
+})
+
+describe('validatePack — смысловые ошибки', () => {
+  it('повторяющиеся id категорий и карт → pack.duplicateId', () => {
+    const raw = clone(minimalPack())
+    raw.categories[1]!.id = 'biology'
+    raw.categories[0]!.cards[1]!.id = 'bio1'
+    const dups = validatePack(raw).issues.filter((i) => i.code === 'pack.duplicateId')
+    expect(dups.map((d) => d.params?.id).sort()).toEqual(['bio1', 'biology'])
+    expect(dups.every((d) => d.severity === 'error')).toBe(true)
+  })
+
+  it('одинаковые id карт в разных категориях допустимы', () => {
+    const raw = clone(minimalPack())
+    raw.categories[1]!.cards[0]!.id = 'bio1'
+    expect(validatePack(raw).issues).toEqual([])
+  })
+
+  it('ссылки условий на несуществующие категории и карты', () => {
+    const raw = clone(minimalPack())
+    raw.categories[1]!.cards[0]!.requires = {
+      type: 'all',
+      of: [
+        { type: 'hasTag', category: 'nope', tag: 'x' },
+        { type: 'hasCard', category: 'biology', card: 'bio999' },
+      ],
+    }
+    const r = validatePack(raw)
+    expect(find(r.issues, 'pack.unknownCategory')).toMatchObject({
+      path: ['categories', 1, 'cards', 0, 'requires', 'of', 0, 'category'],
+      params: { id: 'nope' },
+    })
+    expect(find(r.issues, 'pack.unknownCard')).toMatchObject({ params: { category: 'biology', id: 'bio999' } })
+  })
+
+  it('условие ссылается на категорию, которая раздаётся позже → предупреждение', () => {
+    const raw = clone(minimalPack())
+    raw.categories[0]!.cards[0]!.requires = { type: 'hasTag', category: 'profession', tag: 'medic' }
+    const i = find(validatePack(raw).issues, 'pack.requiresLaterCategory')
+    expect(i).toMatchObject({ severity: 'warning', params: { id: 'profession' } })
+    expect(validatePack(raw).pack).toBeDefined() // предупреждение не блокирует
+  })
+
+  it('слишком глубокая вложенность условий → pack.conditionTooDeep', () => {
+    const raw = clone(minimalPack())
+    let c: unknown = { type: 'playerCount', min: 4 }
+    for (let i = 0; i < 20; i++) c = { type: 'not', of: c }
+    ;(raw.categories[0]!.cards[0] as Record<string, unknown>).requires = c
+    expect(find(validatePack(raw).issues, 'pack.conditionTooDeep')).toMatchObject({ severity: 'error', params: { max: 16 } })
+  })
+
+  it('min больше max → pack.minGreaterThanMax', () => {
+    const raw = clone(minimalPack())
+    raw.categories[0]!.cards[0]!.requires = { type: 'playerCount', min: 10, max: 6 }
+    expect(codes(validatePack(raw).issues)).toContain('pack.minGreaterThanMax')
+  })
+
+  it('нет перевода на язык пака → предупреждение pack.missingTranslation', () => {
+    const raw = clone(minimalPack())
+    delete (raw.categories[0]!.cards[2]!.text as Record<string, string>).en
+    const i = find(validatePack(raw).issues, 'pack.missingTranslation')
+    expect(i).toMatchObject({ severity: 'warning', params: { lang: 'en' }, where: { category: 'biology', card: 'bio3' } })
+  })
+
+  it('текст на языке, которого нет в списке языков пака → pack.undeclaredLanguage', () => {
+    const raw = clone(minimalPack())
+    raw.categories[0]!.cards[0]!.text.de = 'Biologie'
+    expect(find(validatePack(raw).issues, 'pack.undeclaredLanguage')).toMatchObject({ severity: 'warning', params: { lang: 'de' } })
+  })
+
+  it('повторяющийся язык → pack.duplicateLanguage', () => {
+    const raw = clone(minimalPack())
+    raw.languages = ['ru', 'en', 'ru']
+    expect(codes(validatePack(raw).issues)).toContain('pack.duplicateLanguage')
+  })
+
+  it('пустая категория → ошибка pack.emptyCategory', () => {
+    const raw = clone(minimalPack())
+    raw.categories[0]!.cards = []
+    expect(find(validatePack(raw).issues, 'pack.emptyCategory')).toMatchObject({ severity: 'error', params: { id: 'biology' } })
+  })
+
+  it('карт меньше, чем нужно на 16 игроков → предупреждение pack.notEnoughCards', () => {
+    const raw = clone(minimalPack())
+    raw.categories[0]!.cards = raw.categories[0]!.cards.slice(0, 8)
+    raw.categories[1]!.perPlayer = 2 // нужно 32, есть 16
+    const r = validatePack(raw)
+    const warns = r.issues.filter((i) => i.code === 'pack.notEnoughCards')
+    expect(warns.map((w) => w.params)).toEqual([
+      { id: 'biology', have: 8, need: 16 },
+      { id: 'profession', have: 16, need: 32 },
+    ])
+    expect(r.pack).toBeDefined()
+  })
+
+  it('повторяющийся тег у карты → предупреждение pack.duplicateTag', () => {
+    const raw = clone(minimalPack())
+    raw.categories[0]!.cards[0]!.tags = ['male', 'male']
+    expect(find(validatePack(raw).issues, 'pack.duplicateTag')).toMatchObject({ severity: 'warning' })
+  })
+})
+
+describe('validatePack — позиции в исходном файле', () => {
+  it('берёт строку и столбец ближайшего элемента из sourceMap', () => {
+    const raw = clone(minimalPack())
+    ;(raw.categories[1]!.cards[4] as Record<string, unknown>).weight = 'много'
+    const sourceMap = new Map([
+      ['categories[1]', { line: 10, column: 3 }],
+      ['categories[1].cards[4]', { line: 42, column: 5 }],
+    ])
+    const i = find(validatePack(raw, { sourceMap }).issues, 'schema.invalidType')
+    expect(i).toMatchObject({ line: 42, column: 5 })
+  })
+})
+
+describe('validatePack — условие не объект', () => {
+  it('requires: строка вместо объекта → понятная ошибка', () => {
+    const raw = clone(minimalPack())
+    ;(raw.categories[1]!.cards[0] as Record<string, unknown>).requires = 'hasTag'
+    const r = validatePack(raw)
+    expect(r.pack).toBeUndefined()
+    expect(r.issues[0]?.path).toEqual(['categories', 1, 'cards', 0, 'requires'])
+  })
+  it('условие без type → schema.required', () => {
+    const raw = clone(minimalPack())
+    ;(raw.categories[1]!.cards[0] as Record<string, unknown>).requires = { tag: 'x' }
+    expect(validatePack(raw).issues[0]).toMatchObject({ code: 'schema.required', params: { field: 'type' } })
+  })
+})

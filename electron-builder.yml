@@ -1,0 +1,18 @@
+# Сборка дистрибутивов. Этап 10 добавит NSIS-установщик (с правилом брандмауэра),
+# Linux AppImage и публикацию в GitHub Releases для автообновления.
+appId: io.github.kosek.bunker
+productName: Kosek Бункер
+executableName: KosekBunker
+copyright: Copyright © 2026 Kosek
+directories:
+  output: release
+  buildResources: build
+files:
+  - out/**
+  - package.json
+asar: true
+win:
+  target:
+    - portable
+portable:
+  artifactName: KosekBunker-${version}-portable.exe

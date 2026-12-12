@@ -19,7 +19,11 @@ npm run coverage   # тесты с покрытием
 npm run check      # линтер + типы + тесты
 npm run build      # сборка в out/
 npm start          # запуск собранного приложения
+npm run dist:portable  # портативный exe → release/KosekBunker-<версия>-portable.exe
 ```
+
+Портативный exe не требует установки. Он не подписан, поэтому Windows SmartScreen при первом
+запуске может предупредить: «Подробнее → Выполнить в любом случае».
 
 Структура: `src/core` и `src/shared` — чистая логика без Node и DOM (это проверяют отдельный
 tsconfig и ESLint), `src/main` — главный процесс Electron, `src/preload` — мост в окно,

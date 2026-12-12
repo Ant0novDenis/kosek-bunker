@@ -29,6 +29,8 @@ export default defineConfig({
     resolve: { alias },
     plugins: [react()],
     build: {
+      // Интерфейс грузят и телефоны по Wi-Fi — минифицируем.
+      minify: true,
       rollupOptions: { input: { index: resolve(import.meta.dirname, 'src/client/index.html') } },
     },
   },

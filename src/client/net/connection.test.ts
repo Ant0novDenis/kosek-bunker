@@ -167,6 +167,20 @@ describe('GameConnection', () => {
     expect(FakeWS.all).toHaveLength(1)
   })
 
+  it('соединение, которое не открывается 5 с, бросается и повторяется', () => {
+    const c = make()
+    c.connect()
+    const hung = last()
+    vi.advanceTimersByTime(5000)
+    expect(hung.readyState).toBe(3)
+    expect(statuses.at(-1)![0]).toBe('reconnecting')
+    vi.advanceTimersByTime(1000)
+    expect(FakeWS.all).toHaveLength(2)
+    last().open()
+    vi.advanceTimersByTime(10_000)
+    expect(last().readyState).toBe(1)
+  })
+
   it('close() закрывает без переподключения', () => {
     const c = make()
     c.connect()

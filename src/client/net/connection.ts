@@ -26,6 +26,8 @@ export interface ConnectionOptions {
   deadAfterMs?: number
   /** Сколько всего пытаться переподключиться. */
   giveUpAfterMs?: number
+  /** Соединение не открылось за это время — бросаем и пробуем снова. */
+  connectTimeoutMs?: number
 }
 
 const CLOSE_REASONS: Record<number, CloseReason> = { 4000: 'protocol', 4001: 'kicked', 4002: 'replaced' }
@@ -38,6 +40,7 @@ export class GameConnection {
   private lastMessageAt = 0
   private retryTimer?: ReturnType<typeof setTimeout>
   private pingTimer?: ReturnType<typeof setInterval>
+  private openTimer?: ReturnType<typeof setTimeout>
   private stopped = false
 
   constructor(readonly opts: ConnectionOptions) {}
@@ -61,8 +64,21 @@ export class GameConnection {
       return
     }
     this.ws = ws
+    this.openTimer = setTimeout(() => {
+      if (this.ws !== ws || ws.readyState === 1) return
+      // Соединение повисло (не открылось и не закрылось) — бросаем его.
+      delete this.ws
+      ws.onclose = null
+      try {
+        ws.close(4901, 'connect timeout')
+      } catch {
+        /* уже закрыто */
+      }
+      if (!this.stopped) this.scheduleRetry()
+    }, this.opts.connectTimeoutMs ?? 5000)
     ws.onopen = () => {
       if (this.ws !== ws) return
+      clearTimeout(this.openTimer)
       this.attempt = 0
       delete this.failingSince
       this.lastMessageAt = this.now()
@@ -84,6 +100,7 @@ export class GameConnection {
     ws.onerror = () => {}
     ws.onclose = (ev) => {
       if (this.ws !== ws) return
+      clearTimeout(this.openTimer)
       this.stopPing()
       delete this.ws
       if (this.stopped) return
@@ -146,6 +163,7 @@ export class GameConnection {
   close(): void {
     this.stopped = true
     if (this.retryTimer) clearTimeout(this.retryTimer)
+    clearTimeout(this.openTimer)
     this.stopPing()
     const ws = this.ws
     delete this.ws

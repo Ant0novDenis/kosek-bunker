@@ -1,7 +1,7 @@
 {
   "name": "kosek-bunker",
   "productName": "Kosek Бункер",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Дискуссионная игра «Бункер» по локальной сети",
   "license": "MIT",
   "author": "Kosek",

@@ -1,0 +1,441 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { gamePack } from '@core/game/testkit'
+import { createLogger } from '@shared/log/logger'
+import { PROTOCOL_VERSION, type ClientMessage, type ServerMessage } from '@shared/protocol'
+import { Room, type Connection } from './room'
+
+type StateMsg = Extract<ServerMessage, { type: 'state' }>
+
+class FakeConn implements Connection {
+  msgs: ServerMessage[] = []
+  closed?: { code?: number; reason?: string }
+  constructor(
+    readonly id: string,
+    readonly label = 'test',
+  ) {}
+  send(m: ServerMessage) {
+    this.msgs.push(JSON.parse(JSON.stringify(m)))
+  }
+  close(code?: number, reason?: string) {
+    this.closed = { code, reason }
+  }
+  last<T extends ServerMessage['type']>(type: T) {
+    return [...this.msgs].reverse().find((m) => m.type === type) as
+      Extract<ServerMessage, { type: T }> | undefined
+  }
+  get state() {
+    return this.last('state') as StateMsg
+  }
+  clear() {
+    this.msgs = []
+  }
+}
+
+let logLines: string[]
+let now: number
+let room: Room
+let ids: number
+
+function makeRoom() {
+  logLines = []
+  now = 1_000_000
+  ids = 0
+  const pack = gamePack()
+  room = new Room({
+    name: 'Тестовое лобби',
+    hostKey: 'HOSTKEY',
+    packs: {
+      list: () => [{ id: 'gp' }],
+      get: (id) => (id === 'gp' ? { pack, images: new Map() } : undefined),
+    },
+    log: createLogger({ sink: { write: (l) => void logLines.push(l) }, module: 'room', minLevel: 'debug' }),
+    now: () => now,
+    setTimer: (ms, fn) => {
+      const h = setTimeout(fn, ms)
+      return () => clearTimeout(h)
+    },
+    random: () => 0.42,
+    newId: () => `m${++ids}`,
+    newToken: () => `tok${++ids}`,
+  })
+}
+
+const send = (c: FakeConn, m: ClientMessage) => room.receive(c.id, JSON.parse(JSON.stringify(m)))
+function open(id: string, hello: Partial<Extract<ClientMessage, { type: 'hello' }>> = {}) {
+  const c = new FakeConn(id)
+  room.connect(c)
+  send(c, { type: 'hello', protocol: PROTOCOL_VERSION, ...hello })
+  return c
+}
+function member(id: string, name: string, role: 'player' | 'spectator' = 'player', hello = {}) {
+  const c = open(id, hello)
+  send(c, { type: 'join', name, role })
+  return c
+}
+/** Хост + n−1 игроков; настройки — пак gp, без таймеров. */
+function lobbyWith(n: number) {
+  const host = member('c0', 'Хост', 'player', { hostKey: 'HOSTKEY' })
+  send(host, {
+    type: 'updateSettings',
+    patch: { packId: 'gp', timers: { speech: 0, discussion: 0, justification: 0, voting: 0 } },
+  })
+  const others = Array.from({ length: n - 1 }, (_, i) => member(`c${i + 1}`, `Игрок ${i + 1}`))
+  return { host, others, all: [host, ...others] }
+}
+const memberId = (c: FakeConn) => c.last('welcome')!.memberId!
+
+beforeEach(() => {
+  vi.useFakeTimers()
+  makeRoom()
+})
+afterEach(() => vi.useRealTimers())
+
+describe('вход', () => {
+  it('hello → welcome и состояние лобби; без hello другие сообщения отклоняются', () => {
+    const c = new FakeConn('x')
+    room.connect(c)
+    send(c, { type: 'join', name: 'A', role: 'player' })
+    expect(c.last('error')).toMatchObject({ code: 'helloRequired' })
+    send(c, { type: 'hello', protocol: PROTOCOL_VERSION })
+    expect(c.last('welcome')).toMatchObject({ protocol: PROTOCOL_VERSION, isHost: false })
+    expect(c.state.lobby).toMatchObject({ name: 'Тестовое лобби', phase: 'lobby', members: [] })
+  })
+
+  it('другая версия протокола → понятная ошибка и закрытие', () => {
+    const c = open('x', { protocol: 999 })
+    expect(c.last('error')).toMatchObject({
+      code: 'protocolMismatch',
+      params: { server: PROTOCOL_VERSION, client: 999 },
+    })
+    expect(c.closed).toBeDefined()
+  })
+
+  it('мусор вместо сообщения → badMessage и предупреждение в логе', () => {
+    const c = open('x')
+    room.receive('x', { type: 'fly', to: 'moon' })
+    room.receive('x', 'строка')
+    expect(
+      c.msgs.filter((m) => m.type === 'error').every((m) => (m as { code: string }).code === 'badMessage'),
+    ).toBe(true)
+    expect(logLines.some((l) => l.includes('"warn"') && l.includes('badMessage'))).toBe(true)
+  })
+
+  it('join: ник нормализуется, выдаются id и токен', () => {
+    const c = member('a', '  Аня  ')
+    expect(c.last('welcome')).toMatchObject({ memberId: expect.any(String), token: expect.any(String) })
+    expect(c.state.lobby.members).toEqual([
+      { id: memberId(c), name: 'Аня', role: 'player', isHost: false, connected: true },
+    ])
+    expect(c.state.you).toMatchObject({ memberId: memberId(c), role: 'player', isHost: false })
+  })
+
+  it('занятый ник → nickTaken с вариантом', () => {
+    member('a', 'Аня')
+    const b = member('b', 'аня')
+    expect(b.last('error')).toMatchObject({ code: 'nickTaken', params: { suggestion: 'аня 2' } })
+    expect(b.last('welcome')!.memberId).toBeUndefined()
+  })
+
+  it('пустой ник → nick.empty', () => {
+    expect(member('a', '   ').last('error')).toMatchObject({ code: 'nick.empty' })
+  })
+
+  it('hostKey делает участника хостом; чужой ключ — нет', () => {
+    const h = member('h', 'Хост', 'player', { hostKey: 'HOSTKEY' })
+    const f = member('f', 'Фейк', 'player', { hostKey: 'WRONG' })
+    expect(h.state.you!.isHost).toBe(true)
+    expect(f.state.you!.isHost).toBe(false)
+  })
+
+  it('не больше 16 игроков и 16 зрителей', () => {
+    for (let i = 0; i < 16; i++) member(`p${i}`, `P${i}`)
+    expect(member('p16', 'Лишний').last('error')).toMatchObject({ code: 'lobbyFull' })
+    for (let i = 0; i < 16; i++) member(`s${i}`, `S${i}`, 'spectator')
+    expect(member('s16', 'Лишний зритель', 'spectator').last('error')).toMatchObject({ code: 'lobbyFull' })
+  })
+
+  it('отключение помечает участника, возврат по токену — на то же место', () => {
+    const a = member('a', 'Аня')
+    const token = a.last('welcome')!.token!
+    const id = memberId(a)
+    const b = member('b', 'Боря')
+    room.disconnect('a')
+    expect(b.state.lobby.members.find((m) => m.id === id)!.connected).toBe(false)
+    const a2 = open('a2', { token })
+    expect(a2.last('welcome')).toMatchObject({ memberId: id })
+    expect(b.state.lobby.members.find((m) => m.id === id)!.connected).toBe(true)
+  })
+
+  it('повторный вход с тем же токеном вытесняет старое подключение', () => {
+    const a = member('a', 'Аня')
+    const token = a.last('welcome')!.token!
+    open('a2', { token })
+    expect(a.closed).toBeDefined()
+  })
+})
+
+describe('лобби: роли и права', () => {
+  it('хост назначает ведущего; ведущий не игрок', () => {
+    const { host, others } = lobbyWith(5)
+    send(host, { type: 'setLeader', member: memberId(others[0]!) })
+    const m = host.state.lobby.members.find((x) => x.id === memberId(others[0]!))!
+    expect(m.role).toBe('leader')
+    expect(host.state.lobby.settings.leaderMode).toBe(true)
+    send(host, { type: 'setLeader', member: null })
+    expect(host.state.lobby.members.find((x) => x.id === memberId(others[0]!))!.role).toBe('player')
+    expect(host.state.lobby.settings.leaderMode).toBe(false)
+  })
+
+  it('не хост не может назначать ведущего, кикать и передавать хоста', () => {
+    const { others } = lobbyWith(4)
+    const p = others[0]!
+    send(p, { type: 'setLeader', member: memberId(p) })
+    send(p, { type: 'kickMember', member: memberId(others[1]!) })
+    send(p, { type: 'transferHost', member: memberId(p) })
+    expect(p.msgs.filter((m) => m.type === 'error').map((m) => (m as { code: string }).code)).toEqual([
+      'forbidden',
+      'forbidden',
+      'forbidden',
+    ])
+  })
+
+  it('участник сам выбирает «играть/смотреть»; хост меняет роль любому', () => {
+    const { host, others } = lobbyWith(4)
+    send(others[0]!, { type: 'setRole', member: memberId(others[0]!), role: 'spectator' })
+    expect(host.state.lobby.members.find((m) => m.id === memberId(others[0]!))!.role).toBe('spectator')
+    send(others[0]!, { type: 'setRole', member: memberId(others[1]!), role: 'spectator' })
+    expect(others[0]!.last('error')).toMatchObject({ code: 'forbidden' })
+    send(host, { type: 'setRole', member: memberId(others[1]!), role: 'spectator' })
+    expect(host.state.lobby.members.find((m) => m.id === memberId(others[1]!))!.role).toBe('spectator')
+  })
+
+  it('кик из лобби закрывает подключение', () => {
+    const { host, others } = lobbyWith(4)
+    send(host, { type: 'kickMember', member: memberId(others[2]!) })
+    expect(others[2]!.last('kicked')).toBeDefined()
+    expect(others[2]!.closed).toBeDefined()
+    expect(host.state.lobby.members).toHaveLength(3)
+  })
+
+  it('передача хоста', () => {
+    const { host, others } = lobbyWith(4)
+    send(host, { type: 'transferHost', member: memberId(others[0]!) })
+    expect(others[0]!.state.you!.isHost).toBe(true)
+    expect(host.state.you!.isHost).toBe(false)
+  })
+
+  it('настройки меняют хост и ведущий; неверные — badSettings; неизвестный пак — packNotFound', () => {
+    const { host, others } = lobbyWith(4)
+    send(others[0]!, { type: 'updateSettings', patch: { votingMode: 'anonymous' } })
+    expect(others[0]!.last('error')).toMatchObject({ code: 'forbidden' })
+    send(host, { type: 'updateSettings', patch: { votingMode: 'anonymous', timers: { speech: 90 } } })
+    expect(host.state.lobby.settings).toMatchObject({
+      votingMode: 'anonymous',
+      timers: { speech: 90, discussion: 0 },
+    })
+    send(host, { type: 'updateSettings', patch: { votingMode: 'secret' } })
+    expect(host.last('error')).toMatchObject({ code: 'badSettings' })
+    send(host, { type: 'updateSettings', patch: { packId: 'nope' } })
+    expect(host.last('error')).toMatchObject({ code: 'packNotFound' })
+    send(host, { type: 'setLeader', member: memberId(others[0]!) })
+    send(others[0]!, { type: 'updateSettings', patch: { tieRule: 'leader' } })
+    expect(host.state.lobby.settings.tieRule).toBe('leader')
+  })
+
+  it('canStart сообщает, почему нельзя начать', () => {
+    const { host } = lobbyWith(3)
+    expect(host.state.lobby.canStart).toEqual({
+      ok: false,
+      code: 'notEnoughPlayers',
+      params: { min: 4, have: 3 },
+    })
+    member('c9', 'Четвёртый')
+    expect(host.state.lobby.canStart).toEqual({ ok: true })
+  })
+})
+
+describe('партия', () => {
+  function started(n = 5) {
+    const l = lobbyWith(n)
+    send(l.host, { type: 'start' })
+    return l
+  }
+  const view = (c: FakeConn) => c.state.game!
+
+  it('старт: у каждого своя проекция, скрытые карты не уходят другим', () => {
+    const { all } = started(5)
+    for (const c of all) {
+      const g = view(c)
+      expect(g.phase).toBe('intro')
+      const mine = g.players.find((p) => p.id === memberId(c))!
+      expect(mine.cards.every((k) => k.card)).toBe(true)
+      for (const other of g.players.filter((p) => p.id !== memberId(c)))
+        expect(other.cards.every((k) => !k.card)).toBe(true)
+    }
+  })
+
+  it('не игрок и не хост не может начать; после старта лобби в фазе game', () => {
+    const l = lobbyWith(5)
+    send(l.others[0]!, { type: 'start' })
+    expect(l.others[0]!.last('error')).toMatchObject({ code: 'forbidden' })
+    send(l.host, { type: 'start' })
+    expect(l.host.state.lobby.phase).toBe('game')
+  })
+
+  it('действия игрока: хост ведёт фазы, игрок раскрывает карту в свой ход', () => {
+    const { host, all } = started(4)
+    send(host, { type: 'action', action: { type: 'next' } })
+    const speakerId = view(host).turn!.speaker
+    const speaker = all.find((c) => memberId(c) === speakerId)!
+    const other = all.find((c) => memberId(c) !== speakerId)!
+    send(other, { type: 'action', action: { type: 'reveal', slot: 1 } })
+    expect(other.last('error')).toMatchObject({ code: 'notYourTurn', request: 'action' })
+    send(speaker, { type: 'action', action: { type: 'reveal', slot: 1 } })
+    const seen = view(other).players.find((p) => p.id === speakerId)!.cards[1]!
+    expect(seen).toMatchObject({ revealed: true, card: { id: expect.any(String) } })
+  })
+
+  it('во время партии новые участники входят только зрителями и не видят скрытого', () => {
+    started(4)
+    const late = member('late', 'Опоздавший', 'player')
+    expect(late.state.you!.role).toBe('spectator')
+    expect(late.state.game!.players.every((p) => p.cards.every((k) => !k.card))).toBe(true)
+  })
+
+  it('общий экран: без участника, только открытое', () => {
+    started(4)
+    const screen = open('scr', { screen: true })
+    expect(screen.state.you).toBeUndefined()
+    expect(screen.state.game!.viewer).toEqual({ kind: 'screen' })
+    expect(screen.state.game!.players.every((p) => p.cards.every((k) => !k.card))).toBe(true)
+  })
+
+  it('таймер фазы срабатывает и двигает партию (system next)', () => {
+    const l = lobbyWith(4)
+    send(l.host, {
+      type: 'updateSettings',
+      patch: { timers: { speech: 10, discussion: 0, justification: 0, voting: 0 } },
+    })
+    send(l.host, { type: 'start' })
+    send(l.host, { type: 'action', action: { type: 'next' } })
+    const first = view(l.host).turn!.speaker
+    now += 10_000
+    vi.advanceTimersByTime(10_000)
+    expect(view(l.host).turn!.speaker).not.toBe(first)
+  })
+
+  it('голос отключённого: когда все подключённые проголосовали, через disconnectedVoteWait голосование закрывается', () => {
+    const l = lobbyWith(4)
+    send(l.host, { type: 'updateSettings', patch: { disconnectedVoteWait: 5 } })
+    send(l.host, { type: 'start' })
+    const h = l.host
+    send(h, { type: 'action', action: { type: 'next' } })
+    while (view(h).phase === 'turns') send(h, { type: 'action', action: { type: 'next' } })
+    send(h, { type: 'action', action: { type: 'next' } }) // обсуждение → голосование
+    expect(view(h).phase).toBe('voting')
+    const [a, b, c] = l.others
+    room.disconnect(c!.id)
+    const target = memberId(a!)
+    for (const x of [h, b!]) send(x, { type: 'action', action: { type: 'vote', target } })
+    send(a!, { type: 'action', action: { type: 'vote', target: memberId(b!) } })
+    expect(view(h).phase).toBe('voting')
+    now += 5_000
+    vi.advanceTimersByTime(5_000)
+    expect(view(h).phase).toBe('roundResult')
+    expect(view(h).lastResult!.exiled).toEqual([target])
+  })
+
+  it('кик игрока во время партии исключает его из партии', () => {
+    const { host, others } = started(5)
+    send(host, { type: 'kickMember', member: memberId(others[0]!) })
+    expect(view(host).players.find((p) => p.id === memberId(others[0]!))!.status).toBe('kicked')
+    expect(others[0]!.closed).toBeDefined()
+  })
+
+  it('отключённого игрока можно привязать к новому устройству', () => {
+    const { host, others } = started(4)
+    const lost = others[0]!
+    const lostId = memberId(lost)
+    room.disconnect(lost.id)
+    const fresh = member('fresh', 'Аня с планшета', 'player')
+    send(host, { type: 'bindMember', member: memberId(fresh), target: lostId })
+    expect(fresh.last('welcome')).toMatchObject({ memberId: lostId, token: expect.any(String) })
+    expect(fresh.state.you!.memberId).toBe(lostId)
+    expect(
+      view(fresh)
+        .players.find((p) => p.id === lostId)!
+        .cards.every((k) => k.card),
+    ).toBe(true)
+    expect(host.state.lobby.members.some((m) => m.name === 'Аня с планшета')).toBe(false)
+  })
+
+  it('«В лобби» возвращает всех в лобби с прежними ролями', () => {
+    const { host, others } = started(4)
+    send(others[0]!, { type: 'backToLobby' })
+    expect(others[0]!.last('error')).toMatchObject({ code: 'forbidden' })
+    send(host, { type: 'backToLobby' })
+    expect(host.state.lobby.phase).toBe('lobby')
+    expect(host.state.game).toBeUndefined()
+    expect(host.state.lobby.members.filter((m) => m.role === 'player')).toHaveLength(4)
+  })
+
+  it('ведущий управляет фазами, хост в режиме с ведущим — нет', () => {
+    const l = lobbyWith(5)
+    const leader = l.others[3]!
+    send(l.host, { type: 'setLeader', member: memberId(leader) })
+    send(l.host, { type: 'start' })
+    expect(view(leader).viewer).toEqual({ kind: 'leader' })
+    expect(view(leader).players).toHaveLength(4)
+    expect(view(leader).players.every((p) => p.cards.every((k) => k.card))).toBe(true)
+    send(l.host, { type: 'action', action: { type: 'next' } })
+    expect(l.host.last('error')).toMatchObject({ code: 'forbidden' })
+    send(leader, { type: 'action', action: { type: 'next' } })
+    expect(view(leader).phase).toBe('turns')
+  })
+
+  it('ошибки клиента пишутся в лог хоста с ником', () => {
+    const { others } = lobbyWith(4)
+    send(others[0]!, { type: 'clientError', report: { kind: 'error', message: 'x is undefined' } })
+    expect(
+      logLines.some((l) => l.includes('"error"') && l.includes('x is undefined') && l.includes('Игрок 1')),
+    ).toBe(true)
+  })
+
+  it('ping → pong со временем сервера', () => {
+    const c = open('x')
+    send(c, { type: 'ping' })
+    expect(c.last('pong')).toEqual({ type: 'pong', serverNow: now })
+  })
+
+  it('частые сообщения ограничиваются', () => {
+    const c = open('x')
+    for (let i = 0; i < 100; i++) send(c, { type: 'ping' })
+    expect(c.msgs.some((m) => m.type === 'error' && m.code === 'rateLimited')).toBe(true)
+  })
+
+  it('пак не читается → packNotFound и запись об ошибке', () => {
+    const { host } = lobbyWith(4)
+    const spy = vi.spyOn(room.deps.packs, 'get').mockImplementation(() => {
+      throw new Error('диск отвалился')
+    })
+    send(host, { type: 'start' })
+    expect(host.last('error')).toMatchObject({ code: 'packNotFound' })
+    expect(logLines.some((l) => l.includes('"error"') && l.includes('диск отвалился'))).toBe(true)
+    spy.mockRestore()
+  })
+
+  it('исключение внутри обработчика → internal и запись об ошибке, комната живёт дальше', () => {
+    const { host } = lobbyWith(4)
+    const spy = vi.spyOn(room.deps, 'random').mockImplementation(() => {
+      throw new Error('ГСЧ сломался')
+    })
+    send(host, { type: 'start' })
+    expect(host.last('error')).toMatchObject({ code: 'internal', request: 'start' })
+    expect(
+      logLines.some((l) => l.includes('"error"') && l.includes('ГСЧ сломался') && l.includes('Хост')),
+    ).toBe(true)
+    spy.mockRestore()
+    send(host, { type: 'start' })
+    expect(host.state.lobby.phase).toBe('game')
+  })
+})

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { FinalPanel } from '../game/FinalPanel'
 import { nameOf } from '../game/gameText'
 import { TablePanel } from '../game/TablePanel'
 import { Timer } from '../game/Timer'
@@ -46,6 +47,9 @@ export function ScreenMode() {
     case 'roundResult':
       headline = view.lastResult?.exiled.length ? t('game.resultExiled', { names: view.lastResult.exiled.map(name).join(', ') }) : t('game.resultNobody')
       break
+    case 'final':
+      headline = t('final.headline')
+      break
     case 'ended':
       headline = t('game.survivors', { names: (view.survivors ?? []).map(name).join(', ') })
       break
@@ -63,6 +67,7 @@ export function ScreenMode() {
         <Timer {...(view.deadline !== undefined ? { deadline: view.deadline } : {})} />
       </header>
       <h1 className="tv-headline">{headline}</h1>
+      <FinalPanel view={view} />
       <div className="tv-grid">
         <WorldPanel view={view} />
         <TablePanel view={view} lobby={lobby} />

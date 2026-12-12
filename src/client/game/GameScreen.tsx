@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { getBridge } from '../bridge'
 import { MembersPanel } from '../lobby/MembersPanel'
 import { getSession, useSession } from '../net/sessionStore'
+import { ActionsPanel } from './ActionsPanel'
+import { FinalPanel } from './FinalPanel'
 import { LogPanel } from './LogPanel'
 import { MyCards } from './MyCards'
 import { PhasePanel } from './PhasePanel'
@@ -43,7 +45,9 @@ export function GameScreen() {
       <div className="game-grid">
         <div className="game-main">
           <PhasePanel view={view} you={you} />
+          <FinalPanel view={view} />
           {myId ? <MyCards view={view} myId={myId} /> : <p className="muted small">{t('game.spectating')}</p>}
+          {myId && <ActionsPanel view={view} myId={myId} />}
           <WorldPanel view={view} />
         </div>
         <div className="game-side">

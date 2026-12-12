@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { act as rtlAct, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { act, gamePack, HOST, LEADER, newGame, P, playTurns, speaker, voteAll, alive } from '@core/game/testkit'
+import { act, actionPack, gamePack, HOST, LEADER, newGame, P, playTurns, speaker, voteAll, alive, useTestPack } from '@core/game/testkit'
 import type { GameState } from '@core/game/types'
 import { viewFor, type Viewer } from '@core/game/view'
 import { GameSettingsSchema } from '@core/game/settings'
@@ -28,7 +28,7 @@ class WS implements WebSocketLike {
   }
   close() {}
 }
-const pack = gamePack()
+let pack = gamePack()
 const lastAction = () => [...WS.last.sent].reverse().find((m) => m.type === 'action')?.action
 
 function show(state: GameState, viewer: Viewer, you: { memberId: string; role?: MemberRole; isHost?: boolean }) {
@@ -156,5 +156,49 @@ describe('GameScreen', () => {
     expect(screen.getByText(/^В бункер попали:/)).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Вернуться в лобби' }))
     expect(WS.last.sent.at(-1)).toEqual({ type: 'backToLobby' })
+  })
+})
+
+describe('GameScreen: карты действий и финал', () => {
+  it('карта с выбором цели применяется только после выбора цели', () => {
+    pack = actionPack()
+    let s = newGame(4, { actionCards: { enabled: true, perPlayer: 2 } }, 1, pack)
+    s.players[0]!.actions = [{ id: 'swap', used: false }, { id: 'shield', used: false }]
+    useTestPack(pack)
+    s = act(s, HOST, { type: 'next' })
+    render(<GameScreen />)
+    show(s, { kind: 'player', id: 'p1' }, { memberId: 'p1' })
+    const panel = document.querySelector('.actions') as HTMLElement
+    const [useSwap, useShield] = within(panel).getAllByRole('button', { name: 'Применить' }) as HTMLButtonElement[]
+    expect(useSwap!.disabled).toBe(true) // цель не выбрана
+    expect(useShield!.disabled).toBe(true) // щит — только в голосовании
+    fireEvent.change(within(panel).getByLabelText('На кого'), { target: { value: 'p3' } })
+    expect(useSwap!.disabled).toBe(false)
+    fireEvent.click(useSwap!)
+    expect(lastAction()).toEqual({ type: 'useAction', index: 0, target: 'p3' })
+    useTestPack(gamePack())
+    pack = gamePack()
+  })
+
+  it('финал: угрозы и истории выживания', () => {
+    pack = actionPack()
+    useTestPack(pack)
+    let s = newGame(4, { actionCards: { enabled: false, perPlayer: 0 } }, 3, pack)
+    for (let guard = 0; guard < 50 && s.phase !== 'final'; guard++) {
+      if (s.phase === 'turns') s = playTurns(s)
+      else if (s.phase === 'voting') {
+        const target = alive(s)[0]!
+        s = voteAll(s, (v, c) => (v === target ? c.find((x) => x !== target)! : target))
+      } else s = act(s, HOST, { type: 'next' })
+    }
+    render(<GameScreen />)
+    show(s, { kind: 'player', id: 'p1' }, { memberId: 'p1', isHost: true })
+    expect(screen.getByText('Финал: справятся ли выжившие?')).toBeTruthy()
+    expect(screen.getAllByText(/справились|не справились/).length).toBeGreaterThan(0)
+    expect(screen.getByText(/Бункер (выжил|погиб)/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'К итогам' }))
+    expect(lastAction()).toEqual({ type: 'next' })
+    useTestPack(gamePack())
+    pack = gamePack()
   })
 })

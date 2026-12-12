@@ -24,6 +24,7 @@ export function TablePanel({ view, lobby, myId }: { view: GameView; lobby: Lobby
               {p.status === 'exiled' && <span className="badge">{t('game.exiled')}</span>}
               {p.status === 'kicked' && <span className="badge">{t('game.kicked')}</span>}
               {p.hasVoted && <span className="badge">{t('game.voted')}</span>}
+              {p.actionsLeft !== undefined && p.actionsLeft > 0 && <span className="badge" title={t('actions.left')}>🂠 {p.actionsLeft}</span>}
             </header>
             <ul className="card-list compact">
               {p.cards.map((c) => (

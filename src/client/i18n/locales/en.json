@@ -328,7 +328,8 @@
       "revote": "Revote",
       "leaderDecision": "Game master's decision",
       "roundResult": "Round results",
-      "ended": "Game over"
+      "ended": "Game over",
+      "final": "Final"
     },
     "catastrophe": "Catastrophe",
     "bunker": "Bunker",
@@ -376,7 +377,8 @@
       "discussion": "Go to voting",
       "voting": "Close voting",
       "revote": "Close voting",
-      "roundResult": "Next"
+      "roundResult": "Next",
+      "final": "To results"
     },
     "toLobby": "Back to lobby",
     "confirmToLobby": "Abort the game and go back to the lobby?",
@@ -519,5 +521,26 @@
     "checkErrors": "Errors: {{count}} — cannot save",
     "checkOk": "No errors",
     "goTo": "Go to"
+  },
+  "actions": {
+    "title": "Action cards",
+    "used": "used",
+    "when": "When: {{phases}}",
+    "anyPhase": "any time during the game",
+    "target": "Target",
+    "use": "Use",
+    "left": "Unused action cards"
+  },
+  "final": {
+    "title": "Threats",
+    "headline": "Final: will the survivors make it?",
+    "ok": "coped",
+    "fail": "failed",
+    "inside": "In the bunker",
+    "outside": "Outside",
+    "bunkerSurvived": "The bunker survived.",
+    "bunkerDied": "The bunker did not survive.",
+    "outsideSurvived": "The exiled survived.",
+    "outsideDied": "The exiled did not survive."
   }
 }

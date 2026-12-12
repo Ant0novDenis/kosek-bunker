@@ -145,6 +145,9 @@ export function PhasePanel({ view, you }: { view: GameView; you: You }) {
       )
       break
     }
+    case 'final':
+      body = <p className="strong">{t('final.headline')}</p>
+      break
     case 'ended':
       body = <p className="strong">{t('game.survivors', { names: (view.survivors ?? []).map(name).join(', ') })}</p>
       break
@@ -171,4 +174,5 @@ const CONTROL_PHASES = {
   voting: true,
   revote: true,
   roundResult: true,
+  final: true,
 } as const

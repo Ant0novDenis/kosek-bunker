@@ -30,12 +30,18 @@ describe('App', () => {
     expect(localStorage.getItem('kb.language')).toBe('"en"')
   })
 
-  it('незавершённые разделы показывают заглушку с номером этапа и кнопкой «Назад»', () => {
+  it('«Подключиться» открывает экран подключения с вводом адреса, «Назад» возвращает в меню', () => {
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: 'Подключиться' }))
-    expect(screen.getByText('Этот раздел появится на этапе 3.')).toBeTruthy()
+    expect(screen.getByText('Адрес вручную')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Назад' }))
     expect(screen.getByRole('button', { name: 'Создать лобби' })).toBeTruthy()
+  })
+
+  it('«Создать лобби» в браузере объясняет, что это только в приложении', () => {
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Создать лобби' }))
+    expect(screen.getByText('Создать лобби можно только в приложении на компьютере.')).toBeTruthy()
   })
 
   it('«Паки» открывают экран паков', () => {

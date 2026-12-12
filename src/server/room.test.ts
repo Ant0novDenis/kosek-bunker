@@ -242,6 +242,15 @@ describe('лобби: роли и права', () => {
     expect(host.state.lobby.settings.tieRule).toBe('leader')
   })
 
+  it('null в патче сбрасывает настройку к авто', () => {
+    const { host } = lobbyWith(4)
+    send(host, { type: 'updateSettings', patch: { seats: 3, categories: ['profession'] } })
+    expect(host.state.lobby.settings).toMatchObject({ seats: 3, categories: ['profession'] })
+    send(host, { type: 'updateSettings', patch: { seats: null, categories: null } })
+    expect(host.state.lobby.settings.seats).toBeUndefined()
+    expect(host.state.lobby.settings.categories).toBeUndefined()
+  })
+
   it('canStart сообщает, почему нельзя начать', () => {
     const { host } = lobbyWith(3)
     expect(host.state.lobby.canStart).toEqual({

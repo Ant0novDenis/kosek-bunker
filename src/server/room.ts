@@ -312,6 +312,8 @@ export class Room {
     if (!me.isHost && me.role !== 'leader') deny('forbidden')
     const patch = msg.patch as Record<string, unknown>
     const merged: Record<string, unknown> = { ...this.settings, ...patch }
+    // null — «сбросить к авто» (undefined теряется при передаче JSON).
+    for (const [key, value] of Object.entries(patch)) if (value === null) delete merged[key]
     for (const key of ['timers', 'actionCards'] as const) {
       if (patch[key] && typeof patch[key] === 'object') merged[key] = { ...this.settings[key], ...(patch[key] as object) }
     }

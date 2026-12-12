@@ -37,3 +37,18 @@ describe('словари ru/en', () => {
     expect(mismatched).toEqual([])
   })
 })
+
+describe('переводы кодов ошибок', () => {
+  it('для каждого кода сервера и движка есть текст на обоих языках', async () => {
+    const { SERVER_ERROR_CODES } = await import('@shared/protocol')
+    const { GAME_ERROR_CODES } = await import('@core/game/errors')
+    for (const tree of [ru, en] as Tree[]) {
+      const flat = flatten(tree)
+      const missing = [
+        ...SERVER_ERROR_CODES.map((c) => `serverErrors.${c}`),
+        ...GAME_ERROR_CODES.map((c) => `gameErrors.${c}`),
+      ].filter((k) => !flat.has(k))
+      expect(missing).toEqual([])
+    }
+  })
+})

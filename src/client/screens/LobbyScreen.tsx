@@ -1,0 +1,71 @@
+import { useTranslation } from 'react-i18next'
+import { GameScreen } from '../game/GameScreen'
+import { ConnectionBanner } from '../lobby/ConnectionBanner'
+import { InvitePanel } from '../lobby/InvitePanel'
+import { JoinForm } from '../lobby/JoinForm'
+import { MembersPanel } from '../lobby/MembersPanel'
+import { SettingsPanel } from '../lobby/SettingsPanel'
+import { getSession, useSession } from '../net/sessionStore'
+import { translateError } from '../ui/translateError'
+import { ErrorBanner } from '../ui/ErrorBanner'
+
+/** Лобби и партия. `onExit` — выход в меню (в десктопе); в браузере телефона выхода нет. */
+export function LobbyScreen({ onExit, onOtherAddress }: { onExit?: () => void; onOtherAddress?: () => void }) {
+  const { t } = useTranslation()
+  const lobby = useSession((s) => s.lobby)
+  const you = useSession((s) => s.you)
+  const isHostWindow = useSession((s) => s.isHostWindow)
+  const leave = onExit
+    ? () => {
+        getSession().getState().disconnect()
+        onExit()
+      }
+    : undefined
+
+  return (
+    <main className="screen wide">
+      <ConnectionBanner {...(onOtherAddress ? { onOtherAddress } : {})} {...(leave ? { onLeave: leave } : {})} />
+      <ErrorBanner ignore={you ? [] : ['nickTaken']} />
+      {!lobby ? null : !you ? (
+        <JoinForm />
+      ) : lobby.phase === 'game' ? (
+        <GameScreen />
+      ) : (
+        <>
+          <header className="lobby-header">
+            <h2>{lobby.name}</h2>
+            {leave && <button onClick={leave}>{t('conn.leave')}</button>}
+          </header>
+          <div className="lobby-grid">
+            <div>
+              <MembersPanel />
+              {isHostWindow && <InvitePanel />}
+            </div>
+            <div>
+              <SettingsPanel />
+              {(you.isHost || you.role === 'leader') && (
+                <section className="panel start">
+                  <button
+                    className="primary big"
+                    disabled={!lobby.canStart.ok}
+                    onClick={() => getSession().getState().send({ type: 'start' })}
+                  >
+                    {t('lobby.start')}
+                  </button>
+                  {!lobby.canStart.ok && (
+                    <p className="muted small">
+                      {t(`lobby.cannotStart.${lobby.canStart.code}`, {
+                        ...lobby.canStart.params,
+                        defaultValue: translateError(t, lobby.canStart.code, lobby.canStart.params),
+                      })}
+                    </p>
+                  )}
+                </section>
+              )}
+            </div>
+          </div>
+        </>
+      )}
+    </main>
+  )
+}

@@ -1,0 +1,82 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { LobbyMemberView } from '@shared/protocol'
+import { getSession, useSession } from '../net/sessionStore'
+
+/** Участники по ролям; хост управляет ролями, ведущим, исключением и правами. */
+export function MembersPanel() {
+  const { t } = useTranslation()
+  const lobby = useSession((s) => s.lobby)!
+  const you = useSession((s) => s.you)!
+  const send = getSession().getState().send
+  const [confirm, setConfirm] = useState<string | null>(null)
+  const inLobby = lobby.phase === 'lobby'
+  const leader = lobby.members.find((m) => m.role === 'leader')
+  const players = lobby.members.filter((m) => m.role === 'player')
+  const spectators = lobby.members.filter((m) => m.role === 'spectator')
+  const amHost = you.isHost
+
+  const row = (m: LobbyMemberView) => {
+    const me = m.id === you.memberId
+    return (
+      <li key={m.id} className={`member ${m.connected ? '' : 'offline'}`}>
+        <span className={`dot ${m.connected ? 'on' : 'off'}`} aria-hidden="true" />
+        <span className="member-name">{m.name}</span>
+        {me && <span className="badge">{t('lobby.you')}</span>}
+        {m.isHost && <span className="badge">{t('lobby.host')}</span>}
+        {!m.connected && <span className="badge warning">{t('lobby.offline')}</span>}
+        {amHost && !me && (
+          <span className="member-actions">
+            {confirm === m.id ? (
+              <>
+                <span>{t('lobby.confirmKick', { name: m.name })}</span>
+                <button className="danger" onClick={() => { send({ type: 'kickMember', member: m.id }); setConfirm(null) }}>{t('lobby.yes')}</button>
+                <button onClick={() => setConfirm(null)}>{t('lobby.no')}</button>
+              </>
+            ) : (
+              <>
+                {inLobby && m.role !== 'leader' && (
+                  <button onClick={() => send({ type: 'setRole', member: m.id, role: m.role === 'player' ? 'spectator' : 'player' })}>
+                    {t(m.role === 'player' ? 'lobby.toSpectators' : 'lobby.toPlayers')}
+                  </button>
+                )}
+                {m.role !== 'leader' && (inLobby || (lobby.settings.leaderMode && m.role === 'spectator')) && (
+                  <button onClick={() => send({ type: 'setLeader', member: m.id })}>{t('lobby.makeLeader')}</button>
+                )}
+                <button onClick={() => send({ type: 'transferHost', member: m.id })}>{t('lobby.makeHost')}</button>
+                {m.role !== 'leader' || inLobby ? <button className="danger" onClick={() => setConfirm(m.id)}>{t('lobby.kick')}</button> : null}
+              </>
+            )}
+          </span>
+        )}
+      </li>
+    )
+  }
+
+  return (
+    <section className="panel members">
+      <h3>{t('lobby.leaderTitle')}</h3>
+      {leader ? (
+        <ul className="member-list">
+          {row(leader)}
+          {amHost && inLobby && (
+            <li>
+              <button onClick={() => send({ type: 'setLeader', member: null })}>{t('lobby.removeLeader')}</button>
+            </li>
+          )}
+        </ul>
+      ) : (
+        <p className="muted small">{t('lobby.noLeader')}</p>
+      )}
+      <h3>{t('lobby.players', { count: players.length })}</h3>
+      <ul className="member-list">{players.map(row)}</ul>
+      <h3>{t('lobby.spectators', { count: spectators.length })}</h3>
+      <ul className="member-list">{spectators.map(row)}</ul>
+      {inLobby && you.role !== 'leader' && (
+        <button onClick={() => send({ type: 'setRole', member: you.memberId, role: you.role === 'player' ? 'spectator' : 'player' })}>
+          {t(you.role === 'player' ? 'lobby.iWatch' : 'lobby.iPlay')}
+        </button>
+      )}
+    </section>
+  )
+}

@@ -37,7 +37,13 @@ export function initialLanguage(): Language {
   return detectLanguage(langs.filter(Boolean))
 }
 
+/** Язык документа — для переносов слов и скринридеров. */
+function setDocumentLang(lng: string) {
+  if (typeof document !== 'undefined') document.documentElement.lang = lng
+}
+
 export async function initI18n(lng: Language = initialLanguage()): Promise<void> {
+  setDocumentLang(lng)
   if (i18next.isInitialized) {
     await i18next.changeLanguage(lng)
     return
@@ -53,5 +59,6 @@ export async function initI18n(lng: Language = initialLanguage()): Promise<void>
 
 export async function setLanguage(lng: Language): Promise<void> {
   languageSetting.set(lng)
+  setDocumentLang(lng)
   await i18next.changeLanguage(lng)
 }

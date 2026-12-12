@@ -230,3 +230,6 @@ label.bind select { padding: 2px 6px; font-size: 0.85rem; }
 .tv-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 16px; align-items: start; }
 .tv .players-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
 @media (max-width: 1000px) { .tv-grid { grid-template-columns: 1fr; } }
+.card-cat { min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+.card-list.compact .card-row { grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr) auto; }
+.card-list.compact .card-cat { font-size: 0.7rem; }

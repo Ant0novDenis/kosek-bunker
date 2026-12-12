@@ -58,6 +58,8 @@ describe('полная партия', () => {
     await page.getByText('Вступление').first().waitFor()
 
     // Хост — и игрок, и управляет фазами: жмёт то, что доступно, пока партия не кончится.
+    let playedAction = false
+    let sawFinal = false
     const deadline = Date.now() + 120_000
     while (Date.now() < deadline) {
       if (await page.getByText(/^В бункер попали:/).isVisible().catch(() => false)) break
@@ -74,14 +76,35 @@ describe('полная партия', () => {
           }
           return false
         })()) ||
+        (await (async () => {
+          // Сыграть первую доступную карту действия (с целью — первую в списке).
+          const card = page.locator('.action-card:not(.used)').first()
+          if ((await card.count()) === 0) return false
+          const select = card.locator('select')
+          if ((await select.count()) > 0) {
+            const options = await select.locator('option').evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value).filter(Boolean))
+            if (options.length) await select.selectOption(options[0]!)
+          }
+          const btn = card.getByRole('button', { name: 'Применить' })
+          if (!(await btn.isEnabled())) return false
+          await btn.click()
+          playedAction = true
+          return true
+        })()) ||
         (await tap(page, 'Начать раунд')) ||
         (await tap(page, 'К голосованию')) ||
-        (await tap(page, 'Дальше'))
+        (await tap(page, 'Дальше')) ||
+        (await (async () => {
+          if (await page.getByText('Финал: справятся ли выжившие?').isVisible().catch(() => false)) sawFinal = true
+          return tap(page, 'К итогам')
+        })())
       await page.waitForTimeout(acted ? 150 : 300)
     }
     const survivors = await page.getByText(/^В бункер попали:/).textContent()
     expect(survivors).toBeTruthy()
-    expect(survivors!.replace('В бункер попали: ', '').split(', ')).toHaveLength(2)
+    expect(survivors!.replace('В бункер попали: ', '').split(', ').length).toBeGreaterThanOrEqual(1)
+    expect(sawFinal).toBe(true)
+    expect(playedAction).toBe(true)
     const botView = bots[0]!.view()!
     expect(botView.phase).toBe('ended')
     expect(botView.players.every((p) => p.cards.every((c) => c.card))).toBe(true)

@@ -13,8 +13,8 @@ export default defineConfig({
     environment: 'node',
     coverage: {
       provider: 'v8',
-      include: ['src/core/**', 'src/shared/**', 'src/server/**', 'src/main/log/**'],
-      exclude: ['**/*.test.*', '**/index.ts'],
+      include: ['src/core/**', 'src/shared/**', 'src/server/**', 'src/main/**'],
+      exclude: ['**/*.test.*', '**/index.ts', '**/*.d.ts', 'src/core/pack/fixtures.ts'],
       thresholds: { lines: 80 },
     },
   },

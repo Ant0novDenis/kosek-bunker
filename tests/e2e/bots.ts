@@ -26,7 +26,7 @@ export async function startBot(url: string, name: string): Promise<Bot> {
     const stepKey = g.step * 1000 + g.log.length
     if (stepKey === lastStep) return
     lastStep = stepKey
-    if (g.phase === 'turns' && g.turn?.speaker === memberId) {
+    if (g.phase === 'turns' && g.turn && g.turn.speaker === memberId) {
       const unrevealed = me.cards.filter((c) => !c.revealed)
       const must = g.turn.must[0]
       const pick = must ? unrevealed.find((c) => c.category === must) : g.turn.free > 0 ? unrevealed[0] : undefined

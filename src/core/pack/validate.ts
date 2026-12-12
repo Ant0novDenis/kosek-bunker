@@ -77,7 +77,11 @@ function mapZodIssue(zi: z.core.$ZodIssue, raw: unknown, add: Add) {
   switch (zi.code) {
     case 'invalid_type':
       if (value === undefined) return add('error', 'schema.required', path, { field: String(path.at(-1) ?? '') })
-      return add('error', 'schema.invalidType', path, { expected: String(zi.expected), received: describe(value) })
+      return add('error', 'schema.invalidType', path, {
+        expected: String(zi.expected),
+        received: describe(value),
+        value: describeValue(value),
+      })
     case 'too_small': {
       const min = Number(zi.minimum)
       if (zi.origin === 'string') return add('error', min <= 1 ? 'schema.empty' : 'schema.tooShort', path, { min })

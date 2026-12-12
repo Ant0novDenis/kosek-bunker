@@ -14,11 +14,11 @@ describe('validatePack — корректный пак', () => {
   })
 
   it('подставляет значения по умолчанию (tags, weight, firstRound, perPlayer)', () => {
-    const raw = clone(minimalPack()) as Record<string, unknown>
-    const cat = (raw.categories as Record<string, unknown>[])[0]!
+    const raw = clone(minimalPack()) as unknown as Record<string, unknown>
+    const cat = (raw.categories as unknown as Record<string, unknown>[])[0]!
     delete cat.firstRound
     delete cat.perPlayer
-    const card = (cat.cards as Record<string, unknown>[])[0]!
+    const card = (cat.cards as unknown as Record<string, unknown>[])[0]!
     delete card.tags
     delete card.weight
     const r = validatePack(raw)
@@ -38,7 +38,7 @@ describe('validatePack — корректный пак', () => {
 
 describe('validatePack — ошибки схемы', () => {
   it('отсутствующее обязательное поле → schema.required с путём', () => {
-    const raw = clone(minimalPack()) as Record<string, unknown>
+    const raw = clone(minimalPack()) as unknown as Record<string, unknown>
     delete raw.name
     const i = find(validatePack(raw).issues, 'schema.required')
     expect(i).toMatchObject({ severity: 'error', path: ['name'] })
@@ -46,7 +46,7 @@ describe('validatePack — ошибки схемы', () => {
 
   it('неверный тип → schema.invalidType, с указанием категории и карты', () => {
     const raw = clone(minimalPack())
-    ;(raw.categories[1]!.cards[4] as Record<string, unknown>).weight = 'много'
+    ;(raw.categories[1]!.cards[4] as unknown as Record<string, unknown>).weight = 'много'
     const i = find(validatePack(raw).issues, 'schema.invalidType')
     expect(i).toMatchObject({
       path: ['categories', 1, 'cards', 4, 'weight'],
@@ -86,21 +86,21 @@ describe('validatePack — ошибки схемы', () => {
   })
 
   it('лишнее поле → schema.unknownKey (защита от опечаток)', () => {
-    const raw = clone(minimalPack()) as Record<string, unknown>
+    const raw = clone(minimalPack()) as unknown as Record<string, unknown>
     raw.catgories = []
     expect(find(validatePack(raw).issues, 'schema.unknownKey')).toMatchObject({ params: { key: 'catgories' } })
   })
 
   it('неизвестный тип условия → schema.unknownConditionType', () => {
     const raw = clone(minimalPack())
-    ;(raw.categories[1]!.cards[0] as Record<string, unknown>).requires = { type: 'hasMagic' }
+    ;(raw.categories[1]!.cards[0] as unknown as Record<string, unknown>).requires = { type: 'hasMagic' }
     expect(find(validatePack(raw).issues, 'schema.unknownConditionType')).toMatchObject({
       params: { value: 'hasMagic' },
     })
   })
 
   it('неподдерживаемая версия формата → schema.unsupportedFormat', () => {
-    const raw = clone(minimalPack()) as Record<string, unknown>
+    const raw = clone(minimalPack()) as unknown as Record<string, unknown>
     raw.formatVersion = 7
     expect(find(validatePack(raw).issues, 'schema.unsupportedFormat')).toMatchObject({
       params: { version: 7, supported: 1 },
@@ -159,7 +159,7 @@ describe('validatePack — смысловые ошибки', () => {
     const raw = clone(minimalPack())
     let c: unknown = { type: 'playerCount', min: 4 }
     for (let i = 0; i < 20; i++) c = { type: 'not', of: c }
-    ;(raw.categories[0]!.cards[0] as Record<string, unknown>).requires = c
+    ;(raw.categories[0]!.cards[0] as unknown as Record<string, unknown>).requires = c
     expect(find(validatePack(raw).issues, 'pack.conditionTooDeep')).toMatchObject({ severity: 'error', params: { max: 16 } })
   })
 
@@ -217,7 +217,7 @@ describe('validatePack — смысловые ошибки', () => {
 describe('validatePack — позиции в исходном файле', () => {
   it('берёт строку и столбец ближайшего элемента из sourceMap', () => {
     const raw = clone(minimalPack())
-    ;(raw.categories[1]!.cards[4] as Record<string, unknown>).weight = 'много'
+    ;(raw.categories[1]!.cards[4] as unknown as Record<string, unknown>).weight = 'много'
     const sourceMap = new Map([
       ['categories[1]', { line: 10, column: 3 }],
       ['categories[1].cards[4]', { line: 42, column: 5 }],
@@ -230,14 +230,14 @@ describe('validatePack — позиции в исходном файле', () =>
 describe('validatePack — условие не объект', () => {
   it('requires: строка вместо объекта → понятная ошибка', () => {
     const raw = clone(minimalPack())
-    ;(raw.categories[1]!.cards[0] as Record<string, unknown>).requires = 'hasTag'
+    ;(raw.categories[1]!.cards[0] as unknown as Record<string, unknown>).requires = 'hasTag'
     const r = validatePack(raw)
     expect(r.pack).toBeUndefined()
     expect(r.issues[0]?.path).toEqual(['categories', 1, 'cards', 0, 'requires'])
   })
   it('условие без type → schema.required', () => {
     const raw = clone(minimalPack())
-    ;(raw.categories[1]!.cards[0] as Record<string, unknown>).requires = { tag: 'x' }
+    ;(raw.categories[1]!.cards[0] as unknown as Record<string, unknown>).requires = { tag: 'x' }
     expect(validatePack(raw).issues[0]).toMatchObject({ code: 'schema.required', params: { field: 'type' } })
   })
 })

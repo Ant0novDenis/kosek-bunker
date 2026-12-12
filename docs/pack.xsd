@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Схема XML-пака Kosek Бункер, формат 1. Описание: pack-xml.md.
+  Схема помогает редакторам (VS Code, IntelliJ) подсказывать элементы. Смысловые проверки
+  (ссылки условий, повторы id, переводы) делает само приложение при импорте.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+
+  <xs:simpleType name="Id">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Za-z0-9][A-Za-z0-9_\-]{0,63}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="TagList">
+    <xs:list itemType="xs:string"/>
+  </xs:simpleType>
+
+  <xs:simpleType name="LangList">
+    <xs:list itemType="xs:language"/>
+  </xs:simpleType>
+
+  <xs:complexType name="Text">
+    <xs:simpleContent>
+      <xs:extension base="xs:string">
+        <xs:attribute name="lang" type="xs:language"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+
+  <xs:complexType name="Empty"/>
+
+  <xs:complexType name="TagCondition">
+    <xs:attribute name="tag" type="xs:string" use="required"/>
+    <xs:attribute name="category" type="Id"/>
+  </xs:complexType>
+
+  <xs:complexType name="CardCondition">
+    <xs:attribute name="category" type="Id" use="required"/>
+    <xs:attribute name="card" type="Id" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="BunkerTagCondition">
+    <xs:attribute name="tag" type="xs:string" use="required"/>
+  </xs:complexType>
+
+  <xs:complexType name="RangeCondition">
+    <xs:attribute name="min" type="xs:nonNegativeInteger"/>
+    <xs:attribute name="max" type="xs:nonNegativeInteger"/>
+  </xs:complexType>
+
+  <xs:complexType name="ChanceCondition">
+    <xs:attribute name="p" use="required">
+      <xs:simpleType>
+        <xs:restriction base="xs:decimal">
+          <xs:minInclusive value="0"/>
+          <xs:maxInclusive value="1"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+
+  <xs:group name="Condition">
+    <xs:choice>
+      <xs:element name="all" type="ConditionList"/>
+      <xs:element name="any" type="ConditionList"/>
+      <xs:element name="not" type="SingleCondition"/>
+      <xs:element name="hasTag" type="TagCondition"/>
+      <xs:element name="hasCard" type="CardCondition"/>
+      <xs:element name="bunkerHasTag" type="BunkerTagCondition"/>
+      <xs:element name="playerCount" type="RangeCondition"/>
+      <xs:element name="aliveCount" type="RangeCondition"/>
+      <xs:element name="chance" type="ChanceCondition"/>
+    </xs:choice>
+  </xs:group>
+
+  <xs:complexType name="ConditionList">
+    <xs:sequence>
+      <xs:group ref="Condition" minOccurs="1" maxOccurs="50"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:complexType name="SingleCondition">
+    <xs:sequence>
+      <xs:group ref="Condition"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <!-- Карта: <text> на каждом языке и необязательное <requires>, либо короткая запись текстом. -->
+  <xs:complexType name="Card" mixed="true">
+    <xs:sequence>
+      <xs:element name="text" type="Text" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="requires" type="SingleCondition" minOccurs="0"/>
+    </xs:sequence>
+    <xs:attribute name="id" type="Id" use="required"/>
+    <xs:attribute name="tags" type="TagList"/>
+    <xs:attribute name="weight">
+      <xs:simpleType>
+        <xs:restriction base="xs:decimal">
+          <xs:minExclusive value="0"/>
+          <xs:maxInclusive value="100"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="image" type="xs:string"/>
+  </xs:complexType>
+
+  <xs:complexType name="Category">
+    <xs:sequence>
+      <xs:element name="name" type="Text" maxOccurs="unbounded"/>
+      <xs:element name="card" type="Card" minOccurs="1" maxOccurs="1000"/>
+    </xs:sequence>
+    <xs:attribute name="id" type="Id" use="required"/>
+    <xs:attribute name="firstRound" type="xs:boolean" default="false"/>
+    <xs:attribute name="perPlayer" default="1">
+      <xs:simpleType>
+        <xs:restriction base="xs:positiveInteger">
+          <xs:maxInclusive value="5"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:attribute>
+  </xs:complexType>
+
+  <xs:element name="pack">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="name" type="Text" maxOccurs="unbounded"/>
+        <xs:element name="description" type="Text" minOccurs="0" maxOccurs="unbounded"/>
+        <xs:element name="category" type="Category" minOccurs="1" maxOccurs="50"/>
+      </xs:sequence>
+      <xs:attribute name="format" type="xs:positiveInteger" default="1"/>
+      <xs:attribute name="id" type="Id" use="required"/>
+      <xs:attribute name="version" type="xs:string" use="required"/>
+      <xs:attribute name="languages" type="LangList" use="required"/>
+      <xs:attribute name="author" type="xs:string"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

@@ -1,7 +1,8 @@
-import type { Pack } from '../pack/types'
+import { evaluateCondition, type HeldCard } from '../pack/conditions'
+import type { Effect, Pack } from '../pack/types'
 import { dealHands } from './deal'
 import { GameError } from './errors'
-import { createRng, seedRng, weightedIndex, type Rng } from './rng'
+import { createRng, seedRng, shuffle, weightedIndex, type Rng } from './rng'
 import { computeSchedule, MAX_PLAYERS, MIN_PLAYERS } from './schedule'
 import type { GameSettings } from './settings'
 import { GAME_STATE_FORMAT, type Actor, type GameAction, type GameEvent, type GameState, type Phase, type PlayerState } from './types'
@@ -45,6 +46,14 @@ export function createGame(p: CreateGameParams): GameState {
     ...(p.settings.rounds !== undefined ? { rounds: p.settings.rounds } : {}),
   })
   const world = pickWorld(p.pack, schedule.exiles.length, rng)
+  const actionIds = p.settings.actionCards.enabled ? (p.pack.actionCards ?? []).map((a) => a.id) : []
+  const perPlayer = actionIds.length ? p.settings.actionCards.perPlayer : 0
+  let actionDeck: string[] = []
+  const drawAction = () => {
+    if (actionDeck.length === 0) actionDeck = shuffle(actionIds, rng)
+    return actionDeck.pop()!
+  }
+  const dealtActions = Object.fromEntries(ids.map((id) => [id, Array.from({ length: perPlayer }, () => ({ id: drawAction(), used: false }))]))
   const state: GameState = {
     format: GAME_STATE_FORMAT,
     id: p.id,
@@ -58,7 +67,8 @@ export function createGame(p: CreateGameParams): GameState {
     round: 0,
     schedule,
     ...world,
-    players: p.players.map((x) => ({ id: x.id, name: x.name, status: 'alive', hand: hands[x.id]! })),
+    players: p.players.map((x) => ({ id: x.id, name: x.name, status: 'alive', hand: hands[x.id]!, actions: dealtActions[x.id]! })),
+    ...(actionIds.length ? { actionDeck } : {}),
     exiledThisRound: [],
     log: [],
   }
@@ -159,6 +169,8 @@ function reduce(ctx: Ctx, actor: Actor, action: GameAction) {
       return editCard(ctx, actor, action.player, action.slot, action.card)
     case 'setRevealed':
       return setRevealed(ctx, actor, action.player, action.slot, action.revealed)
+    case 'useAction':
+      return useAction(ctx, actor, action.index, action.target)
   }
 }
 
@@ -176,6 +188,8 @@ function next(ctx: Ctx) {
       return closeVoting(ctx)
     case 'roundResult':
       return finishRound(ctx)
+    case 'final':
+      return endGame(ctx)
     default:
       return fail('wrongPhase', { phase: ctx.s.phase })
   }
@@ -301,7 +315,9 @@ function startVoting(ctx: Ctx) {
     s.lastResult = { round: s.round, exiled: [], counts: {} }
     return finishVote(ctx)
   }
-  s.vote = { candidates: aliveIds(s), votes: {}, slots, revote: false }
+  const immune = new Set(s.immune ?? [])
+  const open = aliveIds(s).filter((id) => !immune.has(id))
+  s.vote = { candidates: open.length > 0 ? open : aliveIds(s), votes: {}, slots, revote: false }
   setPhase(ctx, 'voting', s.settings.timers.voting)
   emit(ctx, { type: 'votingStarted', revote: false, candidates: s.vote.candidates, slots })
 }
@@ -336,7 +352,8 @@ function closeVoting(ctx: Ctx) {
   const s = ctx.s
   const v = s.vote!
   const counts: Record<string, number> = Object.fromEntries(v.candidates.map((c) => [c, 0]))
-  for (const target of Object.values(v.votes)) if (target in counts) counts[target]!++
+  const doubled = new Set(s.doubleVoters ?? [])
+  for (const [voter, target] of Object.entries(v.votes)) if (target in counts) counts[target]! += doubled.has(voter) ? 2 : 1
   const open = s.settings.votingMode === 'open'
   emit(ctx, { type: 'votingClosed', counts, ...(open ? { votes: { ...v.votes } } : {}) })
   const prevTie = v.revote ? s.lastResult?.tie : undefined
@@ -409,6 +426,8 @@ function exile(ctx: Ctx, ids: string[]) {
 function finishVote(ctx: Ctx) {
   const s = ctx.s
   delete s.vote
+  delete s.immune
+  delete s.doubleVoters
   delete s.turn
   if (s.lastResult) s.lastResult.exiled = [...s.exiledThisRound]
   reschedule(ctx, s.round + 1)
@@ -417,8 +436,45 @@ function finishVote(ctx: Ctx) {
 
 function finishRound(ctx: Ctx) {
   const s = ctx.s
-  if (aliveIds(s).length <= s.schedule.seats || s.round >= s.schedule.exiles.length) return endGame(ctx)
+  if (aliveIds(s).length <= s.schedule.seats || s.round >= s.schedule.exiles.length) return finishGame(ctx)
   startRound(ctx, s.round + 1)
+}
+
+/** Конец раундов: финал с угрозами (если включён и в паке есть угрозы), иначе итоги. */
+function finishGame(ctx: Ctx) {
+  const s = ctx.s
+  const threats = ctx.env.pack.threats ?? []
+  if (!s.settings.threats || threats.length === 0) return endGame(ctx)
+  delete s.turn
+  delete s.vote
+  const pool = [...threats]
+  const picked: typeof threats = []
+  while (picked.length < Math.min(3, threats.length)) picked.push(pool.splice(weightedIndex(pool.map((t) => t.weight), ctx.rng), 1)[0]!)
+  const group = (ids: string[], withBunker: boolean) => ({
+    playerCards: s.players.filter((p) => ids.includes(p.id)).flatMap((p) => p.hand.map((c) => held(ctx, c.category, c.card))),
+    bunkerTags: new Set(withBunker ? (s.bunker?.cards ?? []).flatMap((c) => ctx.env.pack.bunker?.cards.find((b) => b.id === c.id)?.tags ?? []) : []),
+    playerCount: s.players.length,
+    aliveCount: ids.length,
+    random: () => ctx.rng.next(),
+  })
+  const inside = aliveIds(s)
+  const outside = s.players.filter((p) => p.status === 'exiled').map((p) => p.id)
+  const results = picked.map((t) => ({
+    id: t.id,
+    bunker: inside.length > 0 && evaluateCondition(t.counter, group(inside, true)),
+    outside: outside.length > 0 && evaluateCondition(t.counter, group(outside, false)),
+  }))
+  const survived = (key: 'bunker' | 'outside') => results.filter((r) => r[key]).length * 2 >= results.length
+  s.final = { threats: results, bunkerSurvived: inside.length > 0 && survived('bunker'), outsideSurvived: outside.length > 0 && survived('outside') }
+  for (const p of s.players) for (const c of p.hand) c.revealed = true
+  for (const c of s.bunker?.cards ?? []) c.revealed = true
+  setPhase(ctx, 'final')
+  emit(ctx, { type: 'finalStarted', bunkerSurvived: s.final.bunkerSurvived, outsideSurvived: s.final.outsideSurvived })
+}
+
+function held(ctx: Ctx, category: string, card: string): HeldCard {
+  const tags = ctx.env.pack.categories.find((c) => c.id === category)?.cards.find((k) => k.id === card)?.tags ?? []
+  return { category, id: card, tags }
 }
 
 function endGame(ctx: Ctx) {
@@ -426,6 +482,7 @@ function endGame(ctx: Ctx) {
   delete s.turn
   delete s.vote
   s.survivors = aliveIds(s)
+  for (const p of s.players) for (const c of p.hand) c.revealed = true
   setPhase(ctx, 'ended')
   emit(ctx, { type: 'gameEnded', survivors: s.survivors })
 }
@@ -469,8 +526,13 @@ function kick(ctx: Ctx, id: string) {
   p.status = 'kicked'
   for (const c of p.hand) c.revealed = true
   emit(ctx, { type: 'kicked', player: id })
+  afterRemoval(ctx, id)
+}
 
-  if (aliveIds(s).length <= s.schedule.seats) return endGame(ctx)
+/** Игрок выбыл посреди раунда (кик или изгнание картой): ход, голосование, расписание. */
+function afterRemoval(ctx: Ctx, id: string) {
+  const s = ctx.s
+  if (aliveIds(s).length <= s.schedule.seats) return finishGame(ctx)
 
   const inRound = s.phase !== 'intro' && s.phase !== 'roundResult'
   reschedule(ctx, inRound ? s.round : s.round + 1)
@@ -495,11 +557,190 @@ function kick(ctx: Ctx, id: string) {
     if (s.phase === 'voting') {
       v.slots = Math.min(v.slots, Math.max(0, (s.schedule.exiles[s.round - 1] ?? 0) - s.exiledThisRound.length))
       if (v.slots === 0) {
-        s.lastResult = { round: s.round, exiled: [], counts: {} }
+        s.lastResult = { round: s.round, exiled: [...s.exiledThisRound], counts: {} }
         return finishVote(ctx)
       }
     }
     if ((s.phase === 'voting' || s.phase === 'revote') && aliveIds(s).every((a) => a in v.votes)) closeVoting(ctx)
+  }
+}
+
+// ── карты действий ──
+
+const ACTION_PHASES = new Set(['turns', 'discussion', 'voting', 'revote', 'justification'])
+
+function useAction(ctx: Ctx, actor: Actor, index: number, targetId?: string) {
+  const s = ctx.s
+  if (actor.kind !== 'player') return fail('forbidden')
+  const me = findPlayer(s, actor.id)
+  if (me.status !== 'alive') fail('notAlive')
+  const slot = me.actions?.[index] ?? fail('badSlot', { slot: index })
+  if (slot.used) fail('alreadyUsed')
+  const card = ctx.env.pack.actionCards?.find((a) => a.id === slot.id) ?? fail('unknownCard', { card: slot.id })
+  const phaseOk = card.phases.includes('any') ? ACTION_PHASES.has(s.phase) : card.phases.includes(s.phase as never)
+  if (!phaseOk) fail('wrongPhase', { phase: s.phase })
+
+  const others = aliveIds(s).filter((id) => id !== me.id)
+  let targets: string[]
+  switch (card.target) {
+    case 'chosen':
+      if (targetId === undefined) return fail('targetRequired')
+      if (targetId === me.id || !others.includes(targetId)) fail('badTarget', { target: targetId })
+      targets = [targetId]
+      break
+    case 'random':
+      targets = others.length ? [others[ctx.rng.int(others.length)]!] : []
+      break
+    case 'self':
+      targets = [me.id]
+      break
+    case 'all':
+      targets = aliveIds(s)
+      break
+    case 'none':
+      targets = []
+      break
+  }
+  slot.used = true
+  emit(ctx, { type: 'actionUsed', player: me.id, card: card.id, targets })
+  for (const e of card.effects) {
+    if (s.phase === 'ended' || s.phase === 'final') break
+    applyEffect(ctx, e, me.id, targets)
+  }
+}
+
+/** Неиспользованные карты категории (не на руках и не в сбросе). */
+function deckOf(ctx: Ctx, category: string, tag?: string) {
+  const s = ctx.s
+  const used = new Set([...s.players.flatMap((p) => p.hand.map((c) => `${c.category}/${c.card}`)), ...(s.discarded ?? [])])
+  const all = (ctx.env.pack.categories.find((c) => c.id === category)?.cards ?? []).filter((k) => !used.has(`${category}/${k.id}`))
+  const tagged = tag ? all.filter((k) => k.tags.includes(tag)) : all
+  return tagged.length ? tagged : all
+}
+
+function drawCard(ctx: Ctx, category: string, tag?: string): string | undefined {
+  const deck = deckOf(ctx, category, tag)
+  if (deck.length === 0) return undefined
+  return deck[weightedIndex(deck.map((k) => k.weight), ctx.rng)]!.id
+}
+
+function discard(ctx: Ctx, category: string, card: string) {
+  ;(ctx.s.discarded ??= []).push(`${category}/${card}`)
+}
+
+function applyEffect(ctx: Ctx, e: Effect, actorId: string, targets: string[]) {
+  const s = ctx.s
+  const slotOf = (id: string, category: string) => findPlayer(s, id).hand.find((c) => c.category === category)
+  switch (e.type) {
+    case 'swapCategory':
+      for (const t of targets) {
+        const a = slotOf(actorId, e.category)
+        const b = slotOf(t, e.category)
+        if (!a || !b) continue
+        ;[a.card, b.card] = [b.card, a.card]
+        ;[a.revealed, b.revealed] = [b.revealed, a.revealed]
+        emit(ctx, { type: 'cardsSwapped', players: [actorId, t], category: e.category })
+      }
+      return
+    case 'revealCategory':
+      for (const t of targets) {
+        const hand = findPlayer(s, t).hand
+        const slot = hand.findIndex((c) => c.category === e.category && !c.revealed)
+        if (slot < 0) continue
+        hand[slot]!.revealed = true
+        emit(ctx, { type: 'cardRevealed', player: t, slot, category: e.category, card: hand[slot]!.card, by: 'action' })
+      }
+      return
+    case 'rerollCategory':
+      for (const t of targets) {
+        const c = slotOf(t, e.category)
+        const next = c && drawCard(ctx, e.category, e.tag)
+        if (!c || !next) continue
+        discard(ctx, e.category, c.card)
+        c.card = next
+        emit(ctx, { type: 'cardReplaced', player: t, category: e.category })
+      }
+      return
+    case 'stealCard':
+      for (const t of targets) {
+        const mine = slotOf(actorId, e.category)
+        const theirs = slotOf(t, e.category)
+        if (!mine || !theirs) continue
+        discard(ctx, e.category, mine.card)
+        mine.card = theirs.card
+        mine.revealed = theirs.revealed
+        const fresh = drawCard(ctx, e.category)
+        if (fresh) {
+          theirs.card = fresh
+          theirs.revealed = false
+        }
+        emit(ctx, { type: 'cardsSwapped', players: [actorId, t], category: e.category })
+      }
+      return
+    case 'shuffleCategory': {
+      const slots = aliveIds(s).map((id) => slotOf(id, e.category)).filter((x): x is NonNullable<typeof x> => !!x)
+      const mixed = shuffle(slots.map((x) => ({ card: x.card, revealed: x.revealed })), ctx.rng)
+      slots.forEach((x, i) => Object.assign(x, mixed[i]))
+      emit(ctx, { type: 'categoryShuffled', category: e.category })
+      return
+    }
+    case 'immunity':
+      for (const t of targets) {
+        ;(s.immune ??= []).push(t)
+        if (s.vote && (s.phase === 'voting' || s.phase === 'revote') && s.vote.candidates.length > 1) {
+          s.vote.candidates = s.vote.candidates.filter((c) => c !== t)
+          for (const [voter, target] of Object.entries(s.vote.votes)) if (target === t) delete s.vote.votes[voter]
+        }
+        emit(ctx, { type: 'immunityGranted', player: t })
+      }
+      return
+    case 'doubleVote':
+      ;(s.doubleVoters ??= []).push(actorId)
+      emit(ctx, { type: 'doubleVoteGranted', player: actorId })
+      return
+    case 'cancelVote':
+      if (!s.vote || (s.phase !== 'voting' && s.phase !== 'revote')) return
+      s.vote.votes = {}
+      setPhase(ctx, s.phase, s.settings.timers.voting)
+      emit(ctx, { type: 'voteCancelled' })
+      return
+    case 'changeSeats': {
+      const seats = Math.min(s.players.length - 1, Math.max(1, s.schedule.seats + e.delta))
+      if (seats === s.schedule.seats) return
+      s.schedule = { ...s.schedule, seats }
+      emit(ctx, { type: 'seatsChanged', seats })
+      if (aliveIds(s).length <= seats) return finishGame(ctx)
+      const inRound = s.phase !== 'intro' && s.phase !== 'roundResult'
+      reschedule(ctx, inRound ? s.round : s.round + 1)
+      if (s.vote && s.phase === 'voting') s.vote.slots = Math.max(1, Math.min(s.vote.slots, (s.schedule.exiles[s.round - 1] ?? 0) - s.exiledThisRound.length))
+      return
+    }
+    case 'exile':
+      for (const t of targets) {
+        if (findPlayer(s, t).status !== 'alive') continue
+        exile(ctx, [t])
+        afterRemoval(ctx, t)
+        if (s.phase === 'final' || s.phase === 'ended') return
+      }
+      return
+    case 'giveActionCard': {
+      const ids = (ctx.env.pack.actionCards ?? []).map((a) => a.id)
+      if (ids.length === 0) return
+      for (const t of targets) {
+        if (!s.actionDeck?.length) s.actionDeck = shuffle(ids, ctx.rng)
+        ;(findPlayer(s, t).actions ??= []).push({ id: s.actionDeck.pop()!, used: false })
+        emit(ctx, { type: 'actionCardGiven', player: t })
+      }
+      return
+    }
+    case 'revealBunkerCard': {
+      const next = s.bunker?.cards.find((c) => !c.revealed)
+      if (next) {
+        next.revealed = true
+        emit(ctx, { type: 'bunkerCardRevealed', card: next.id, round: s.round })
+      }
+      return
+    }
   }
 }
 

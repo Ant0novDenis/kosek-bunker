@@ -630,6 +630,7 @@ export function actorFor(m: Pick<MemberRec, 'id' | 'role' | 'isHost'>, action: G
       return leader ? { kind: 'leader' } : { kind: 'player', id: m.id }
     case 'endTurn':
     case 'vote':
+    case 'useAction':
       return { kind: 'player', id: m.id }
   }
 }

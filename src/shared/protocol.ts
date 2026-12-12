@@ -20,6 +20,7 @@ const GameActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('kick'), player: Id }),
   z.object({ type: z.literal('editCard'), player: Id, slot: z.number().int().min(0).max(100), card: Id }),
   z.object({ type: z.literal('setRevealed'), player: Id, slot: z.number().int().min(0).max(100), revealed: z.boolean() }),
+  z.object({ type: z.literal('useAction'), index: z.number().int().min(0).max(100), target: Id.optional() }),
 ])
 
 /** Изменение настроек партии: любое подмножество полей. Проверяется полной схемой на сервере. */

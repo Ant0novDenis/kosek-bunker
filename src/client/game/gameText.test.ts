@@ -63,6 +63,17 @@ describe('gameText', () => {
       { seq: 1, at: 0, type: 'kicked', player: 'p3' },
       { seq: 1, at: 0, type: 'cardEdited', player: 'p1', slot: 0, category: 'biology' },
       { seq: 1, at: 0, type: 'gameEnded', survivors: ['p3', 'p4'] },
+      { seq: 1, at: 0, type: 'actionUsed', player: 'p1', card: 'x', targets: ['p2'] },
+      { seq: 1, at: 0, type: 'actionUsed', player: 'p1', card: 'x', targets: [] },
+      { seq: 1, at: 0, type: 'cardsSwapped', players: ['p1', 'p2'], category: 'biology' },
+      { seq: 1, at: 0, type: 'cardReplaced', player: 'p1', category: 'biology' },
+      { seq: 1, at: 0, type: 'categoryShuffled', category: 'biology' },
+      { seq: 1, at: 0, type: 'immunityGranted', player: 'p1' },
+      { seq: 1, at: 0, type: 'doubleVoteGranted', player: 'p1' },
+      { seq: 1, at: 0, type: 'voteCancelled' },
+      { seq: 1, at: 0, type: 'seatsChanged', seats: 3 },
+      { seq: 1, at: 0, type: 'actionCardGiven', player: 'p2' },
+      { seq: 1, at: 0, type: 'finalStarted', bunkerSurvived: true, outsideSurvived: false },
     ]
     for (const ev of samples) {
       const out = describeEvent(ev, v, t(), 'ru')

@@ -30,5 +30,7 @@ export const GAME_ERROR_CODES = [
   'badPick',
   'unknownCard',
   'gameOver',
+  'targetRequired',
+  'alreadyUsed',
 ] as const
 export type GameErrorCode = (typeof GAME_ERROR_CODES)[number]

@@ -1,4 +1,4 @@
-import type { LocalizedText, Pack } from '../pack/types'
+import type { ActionPhase, ActionTarget, LocalizedText, Pack } from '../pack/types'
 import type { GameEvent, GameState, Phase, RoundResult, TurnState } from './types'
 
 /** Кто смотрит. Изгнанный игрок видит как зритель (его карты и так открыты). */
@@ -19,6 +19,18 @@ export interface ViewPlayer {
   exiledInRound?: number
   cards: ViewCard[]
   hasVoted?: boolean
+  /** Сколько неиспользованных карт действий (у чужих — только число). */
+  actionsLeft?: number
+}
+
+export interface ViewAction {
+  index: number
+  id: string
+  title: LocalizedText
+  text: LocalizedText
+  used: boolean
+  target: ActionTarget
+  phases: ActionPhase[]
 }
 
 export interface GameView {
@@ -43,6 +55,14 @@ export interface GameView {
   bunker?: { area: number; stay: number; supplies: number; total: number; cards: { id: string; text: LocalizedText }[] }
   /** Только ведущему: карты пака по категориям — для правки карт игроков. */
   leaderOptions?: Record<string, { id: string; text: LocalizedText }[]>
+  /** Свои карты действий (только игроку). */
+  myActions?: ViewAction[]
+  final?: {
+    threats: { id: string; title: LocalizedText; text: LocalizedText; bunker: boolean; outside: boolean }[]
+    bunkerSurvived: boolean
+    outsideSurvived: boolean
+    story: { bunker: LocalizedText; outside: LocalizedText }
+  }
   log: GameEvent[]
 }
 
@@ -50,7 +70,7 @@ export interface GameView {
 export function viewFor(state: GameState, viewer: Viewer, pack: Pack): GameView {
   const isLeader = viewer.kind === 'leader' && state.settings.leaderMode
   const ownId = viewer.kind === 'player' ? viewer.id : undefined
-  const allOpen = state.phase === 'ended'
+  const allOpen = state.phase === 'ended' || state.phase === 'final'
   const text = (category: string, card: string): LocalizedText =>
     pack.categories.find((c) => c.id === category)?.cards.find((k) => k.id === card)?.text ?? { en: card }
 
@@ -71,6 +91,7 @@ export function viewFor(state: GameState, viewer: Viewer, pack: Pack): GameView 
     }
     if (p.exiledInRound !== undefined) vp.exiledInRound = p.exiledInRound
     if (voting) vp.hasVoted = p.id in votes
+    if (p.actions?.length) vp.actionsLeft = p.actions.filter((a) => !a.used).length
     return vp
   })
 
@@ -130,6 +151,29 @@ export function viewFor(state: GameState, viewer: Viewer, pack: Pack): GameView 
     view.leaderOptions = Object.fromEntries(
       state.categories.map((id) => [id, (pack.categories.find((c) => c.id === id)?.cards ?? []).map((k) => ({ id: k.id, text: k.text }))]),
     )
+  }
+  const me = ownId !== undefined ? state.players.find((p) => p.id === ownId) : undefined
+  if (me?.actions?.length) {
+    view.myActions = me.actions.map((a, index) => {
+      const c = pack.actionCards?.find((x) => x.id === a.id)
+      return { index, id: a.id, title: c?.title ?? { en: a.id }, text: c?.text ?? {}, used: a.used, target: c?.target ?? 'none', phases: c?.phases ?? ['any'] }
+    })
+  }
+  if (state.final) {
+    const f = state.final
+    const fin = pack.finale
+    view.final = {
+      threats: f.threats.map((t) => {
+        const th = pack.threats?.find((x) => x.id === t.id)
+        return { ...t, title: th?.title ?? { en: t.id }, text: th?.text ?? {} }
+      }),
+      bunkerSurvived: f.bunkerSurvived,
+      outsideSurvived: f.outsideSurvived,
+      story: {
+        bunker: (f.bunkerSurvived ? fin?.bunkerSurvived : fin?.bunkerDied) ?? {},
+        outside: (f.outsideSurvived ? fin?.outsideSurvived : fin?.outsideDied) ?? {},
+      },
+    }
   }
   if (state.lastResult) view.lastResult = state.lastResult
   if (state.survivors) view.survivors = [...state.survivors]

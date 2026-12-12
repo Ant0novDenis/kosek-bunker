@@ -57,6 +57,28 @@ export function describeEvent(ev: GameEvent, view: GameView, t: TFunction, lang:
       return L('cardEdited', { name: name(ev.player), category: category(ev.category) })
     case 'gameEnded':
       return L('gameEnded', { names: names(ev.survivors) })
+    case 'actionUsed':
+      return ev.targets.length && !(ev.targets.length === 1 && ev.targets[0] === ev.player)
+        ? L('actionUsedOn', { name: name(ev.player), targets: names(ev.targets) })
+        : L('actionUsed', { name: name(ev.player) })
+    case 'cardsSwapped':
+      return L('cardsSwapped', { a: name(ev.players[0]), b: name(ev.players[1]), category: category(ev.category) })
+    case 'cardReplaced':
+      return L('cardReplaced', { name: name(ev.player), category: category(ev.category) })
+    case 'categoryShuffled':
+      return L('categoryShuffled', { category: category(ev.category) })
+    case 'immunityGranted':
+      return L('immunityGranted', { name: name(ev.player) })
+    case 'doubleVoteGranted':
+      return L('doubleVoteGranted', { name: name(ev.player) })
+    case 'voteCancelled':
+      return L('voteCancelled')
+    case 'seatsChanged':
+      return L('seatsChanged', { seats: ev.seats })
+    case 'actionCardGiven':
+      return L('actionCardGiven', { name: name(ev.player) })
+    case 'finalStarted':
+      return L('finalStarted')
   }
 }
 

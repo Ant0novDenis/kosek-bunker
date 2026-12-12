@@ -13,6 +13,7 @@ export type Phase =
   | 'revote'
   | 'leaderDecision'
   | 'roundResult'
+  | 'final'
   | 'ended'
 
 export interface DealtCard {
@@ -27,6 +28,8 @@ export interface PlayerState {
   status: 'alive' | 'exiled' | 'kicked'
   hand: DealtCard[]
   exiledInRound?: number
+  /** Карты действий (id из пака). */
+  actions?: { id: string; used: boolean }[]
 }
 
 export interface TurnState {
@@ -84,7 +87,22 @@ export interface GameState {
   /** Срок текущей фазы/хода (мс от эпохи), если включён таймер. */
   deadline?: number
   survivors?: string[]
+  /** Колода карт действий для «дать карту действия». */
+  actionDeck?: string[]
+  /** Защищённые от ближайшего голосования. */
+  immune?: string[]
+  /** Чей голос в ближайшем голосовании считается за два. */
+  doubleVoters?: string[]
+  /** Сброшенные карты характеристик ('категория/карта'). */
+  discarded?: string[]
+  final?: FinalResult
   log: GameEvent[]
+}
+
+export interface FinalResult {
+  threats: { id: string; bunker: boolean; outside: boolean }[]
+  bunkerSurvived: boolean
+  outsideSurvived: boolean
 }
 
 type Ev<T extends string, P = object> = { seq: number; at: number; type: T } & P
@@ -94,7 +112,7 @@ export type GameEvent =
   | Ev<'roundStarted', { round: number; exiles: number }>
   | Ev<'bunkerCardRevealed', { card: string; round: number }>
   | Ev<'turnStarted', { player: string; purpose: TurnState['purpose'] }>
-  | Ev<'cardRevealed', { player: string; slot: number; category: string; card: string; by: 'player' | 'leader' }>
+  | Ev<'cardRevealed', { player: string; slot: number; category: string; card: string; by: 'player' | 'leader' | 'action' }>
   | Ev<'cardHidden', { player: string; slot: number; category: string }>
   | Ev<'turnEnded', { player: string; skipped: boolean }>
   | Ev<'discussionStarted'>
@@ -106,6 +124,16 @@ export type GameEvent =
   | Ev<'kicked', { player: string }>
   | Ev<'cardEdited', { player: string; slot: number; category: string }>
   | Ev<'gameEnded', { survivors: string[] }>
+  | Ev<'actionUsed', { player: string; card: string; targets: string[] }>
+  | Ev<'cardsSwapped', { players: [string, string]; category: string }>
+  | Ev<'cardReplaced', { player: string; category: string }>
+  | Ev<'categoryShuffled', { category: string }>
+  | Ev<'immunityGranted', { player: string }>
+  | Ev<'doubleVoteGranted', { player: string }>
+  | Ev<'voteCancelled'>
+  | Ev<'seatsChanged', { seats: number }>
+  | Ev<'actionCardGiven', { player: string }>
+  | Ev<'finalStarted', { bunkerSurvived: boolean; outsideSurvived: boolean }>
 
 export type GameEventType = GameEvent['type']
 
@@ -121,3 +149,4 @@ export type GameAction =
   | { type: 'kick'; player: string }
   | { type: 'editCard'; player: string; slot: number; card: string }
   | { type: 'setRevealed'; player: string; slot: number; revealed: boolean }
+  | { type: 'useAction'; index: number; target?: string }

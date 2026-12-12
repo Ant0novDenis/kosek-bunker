@@ -310,7 +310,9 @@
     "selfVote": "You can't vote for yourself.",
     "badPick": "Pick exactly {{slots}}.",
     "unknownCard": "No such card in the pack.",
-    "gameOver": "The game is over."
+    "gameOver": "The game is over.",
+    "targetRequired": "Choose who to use the card on.",
+    "alreadyUsed": "This card has already been used."
   },
   "game": {
     "round": "Round {{round}} of {{total}}",
@@ -404,7 +406,18 @@
       "exiled": "Exiled: {{names}}",
       "kicked": "{{name}} was removed from the game",
       "cardEdited": "The game master replaced a card of {{name}} ({{category}})",
-      "gameEnded": "Game over. In the bunker: {{names}}"
+      "gameEnded": "Game over. In the bunker: {{names}}",
+      "actionUsed": "{{name}} plays an action card",
+      "actionUsedOn": "{{name}} plays an action card on: {{targets}}",
+      "cardsSwapped": "{{a}} and {{b}} swapped: {{category}}",
+      "cardReplaced": "{{name}} got a new card: {{category}}",
+      "categoryShuffled": "“{{category}}” cards were shuffled among everyone",
+      "immunityGranted": "{{name}} is protected from the next vote",
+      "doubleVoteGranted": "{{name}}’s vote counts double this time",
+      "voteCancelled": "The vote was cancelled — vote again",
+      "seatsChanged": "Bunker seats now: {{seats}}",
+      "actionCardGiven": "{{name}} gets a new action card",
+      "finalStarted": "Final: threats"
     }
   },
   "saves": {

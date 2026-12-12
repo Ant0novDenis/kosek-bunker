@@ -310,7 +310,9 @@
     "selfVote": "Нельзя голосовать за себя.",
     "badPick": "Выберите ровно {{slots}}.",
     "unknownCard": "Такой карты нет в паке.",
-    "gameOver": "Партия закончилась."
+    "gameOver": "Партия закончилась.",
+    "targetRequired": "Выберите, на кого применить карту.",
+    "alreadyUsed": "Эта карта уже использована."
   },
   "game": {
     "round": "Раунд {{round}} из {{total}}",
@@ -404,7 +406,18 @@
       "exiled": "Изгнаны: {{names}}",
       "kicked": "{{name}} исключён(а) из партии",
       "cardEdited": "Ведущий заменил карту {{name}} ({{category}})",
-      "gameEnded": "Партия окончена. В бункере: {{names}}"
+      "gameEnded": "Партия окончена. В бункере: {{names}}",
+      "actionUsed": "{{name}} применяет карту действия",
+      "actionUsedOn": "{{name}} применяет карту действия на: {{targets}}",
+      "cardsSwapped": "{{a}} и {{b}} обменялись: {{category}}",
+      "cardReplaced": "У {{name}} заменена карта: {{category}}",
+      "categoryShuffled": "Карты «{{category}}» перемешаны между всеми",
+      "immunityGranted": "{{name}} защищён(а) от ближайшего голосования",
+      "doubleVoteGranted": "Голос {{name}} в этом голосовании — за два",
+      "voteCancelled": "Голосование отменено — голосуем заново",
+      "seatsChanged": "Мест в бункере теперь: {{seats}}",
+      "actionCardGiven": "{{name}} получает новую карту действия",
+      "finalStarted": "Финал: угрозы"
     }
   },
   "saves": {

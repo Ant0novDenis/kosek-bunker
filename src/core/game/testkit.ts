@@ -1,5 +1,5 @@
 /** Помощники для тестов движка (в приложении не используются). */
-import type { Card, Pack } from '../pack/types'
+import type { ActionCard, Card, Pack } from '../pack/types'
 import { applyAction, createGame, type Env } from './engine'
 import { GameSettingsSchema, type GameSettings } from './settings'
 import type { Actor, GameAction, GameState } from './types'
@@ -44,10 +44,41 @@ export function settings(over: Partial<GameSettings> = {}): GameSettings {
   return { ...GameSettingsSchema.parse({}), ...over }
 }
 
-export function newGame(n: number, over: Partial<GameSettings> = {}, seed = 1): GameState {
+/** Пак с картой действия под каждый эффект, угрозами и финалом. */
+export function actionPack(): Pack {
+  const p = gamePack()
+  const lt = (s: string) => ({ ru: s, en: s })
+  const card = (id: string, target: ActionCard['target'], effects: ActionCard['effects'], phases: ActionCard['phases'] = ['any']): ActionCard => ({
+    id, title: lt(id), text: lt(`Текст ${id}`), phases, target, effects, weight: 1,
+  })
+  p.actionCards = [
+    card('swap', 'chosen', [{ type: 'swapCategory', category: 'profession' }]),
+    card('reveal', 'chosen', [{ type: 'revealCategory', category: 'biology' }]),
+    card('reroll', 'self', [{ type: 'rerollCategory', category: 'profession' }]),
+    card('steal', 'chosen', [{ type: 'stealCard', category: 'profession' }]),
+    card('shuffle', 'none', [{ type: 'shuffleCategory', category: 'biology' }]),
+    card('shield', 'self', [{ type: 'immunity' }], ['voting']),
+    card('double', 'none', [{ type: 'doubleVote' }], ['voting']),
+    card('cancel', 'none', [{ type: 'cancelVote' }], ['voting', 'revote']),
+    card('moreSeats', 'none', [{ type: 'changeSeats', delta: 1 }]),
+    card('exile', 'chosen', [{ type: 'exile' }], ['discussion']),
+    card('gift', 'chosen', [{ type: 'giveActionCard' }]),
+    card('peek', 'none', [{ type: 'revealBunkerCard' }]),
+  ]
+  p.threats = [
+    { id: 'needFemale', title: lt('Нужна женщина'), text: lt('…'), counter: { type: 'hasTag', category: 'biology', tag: 'female' }, weight: 1 },
+    { id: 'needBunker1', title: lt('Нужен бункер bk1'), text: lt('…'), counter: { type: 'bunkerHasTag', tag: 'tag-bk1' }, weight: 1 },
+    { id: 'impossible', title: lt('Невозможно'), text: lt('…'), counter: { type: 'hasTag', tag: 'nobody-has-this' }, weight: 1 },
+  ]
+  p.bunker!.cards.forEach((c, i) => (c.tags = [`tag-bk${i + 1}`]))
+  p.finale = { bunkerSurvived: lt('Бункер выжил'), bunkerDied: lt('Бункер погиб'), outsideSurvived: lt('Снаружи выжили'), outsideDied: lt('Снаружи погибли') }
+  return p
+}
+
+export function newGame(n: number, over: Partial<GameSettings> = {}, seed = 1, pack: Pack = gamePack()): GameState {
   return createGame({
     id: 'g1',
-    pack: gamePack(),
+    pack,
     players: Array.from({ length: n }, (_, i) => ({ id: `p${i + 1}`, name: `Игрок ${i + 1}` })),
     settings: settings(over),
     seed,
@@ -55,7 +86,12 @@ export function newGame(n: number, over: Partial<GameSettings> = {}, seed = 1): 
   })
 }
 
-export const env = (now = T0): Env => ({ pack: gamePack(), now })
+let envPack: Pack = gamePack()
+/** Пак, который получают действия act/env (по умолчанию gamePack). */
+export function useTestPack(p: Pack) {
+  envPack = p
+}
+export const env = (now = T0): Env => ({ pack: envPack, now })
 export const HOST: Actor = { kind: 'host' }
 export const LEADER: Actor = { kind: 'leader' }
 export const P = (id: string): Actor => ({ kind: 'player', id })

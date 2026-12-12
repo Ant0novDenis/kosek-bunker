@@ -308,3 +308,64 @@ describe('XML — катастрофы и бункер', () => {
     expect(importPackXml(exportPackXml(p)).pack).toEqual(p)
   })
 })
+
+describe('XML — карты действий, угрозы, финал', () => {
+  const XML = SAMPLE.replace(
+    '  <category id="biology">',
+    `  <actionCard id="swap" target="chosen" phases="turns discussion">
+    <title lang="ru">Обмен</title>
+    <text lang="ru">Поменяйтесь профессией</text>
+    <effects>
+      <swapCategory category="biology" />
+      <changeSeats delta="-1" />
+      <rerollCategory category="biology" tag="female" />
+      <immunity />
+    </effects>
+  </actionCard>
+  <threat id="cold" weight="2">
+    <title lang="ru">Холод</title>
+    <text lang="ru">Зима</text>
+    <counter><bunkerHasTag tag="warm" /></counter>
+  </threat>
+  <finale>
+    <bunkerSurvived lang="ru">Выжили</bunkerSurvived>
+    <bunkerDied lang="ru">Погибли</bunkerDied>
+    <outsideSurvived lang="ru">Снаружи выжили</outsideSurvived>
+    <outsideDied lang="ru">Снаружи погибли</outsideDied>
+  </finale>
+  <category id="biology">`,
+  )
+
+  it('разбирает карты действий с эффектами, угрозы и финал', () => {
+    const r = importPackXml(XML)
+    expect(errors(r.issues)).toEqual([])
+    expect(r.pack!.actionCards![0]).toEqual({
+      id: 'swap',
+      title: { ru: 'Обмен' },
+      text: { ru: 'Поменяйтесь профессией' },
+      phases: ['turns', 'discussion'],
+      target: 'chosen',
+      weight: 1,
+      effects: [
+        { type: 'swapCategory', category: 'biology' },
+        { type: 'changeSeats', delta: -1 },
+        { type: 'rerollCategory', category: 'biology', tag: 'female' },
+        { type: 'immunity' },
+      ],
+    })
+    expect(r.pack!.threats![0]).toMatchObject({ id: 'cold', weight: 2, counter: { type: 'bunkerHasTag', tag: 'warm' } })
+    expect(r.pack!.finale!.outsideDied).toEqual({ ru: 'Снаружи погибли' })
+  })
+
+  it('круговой тест', () => {
+    const p = importPackXml(XML).pack!
+    expect(importPackXml(exportPackXml(p)).pack).toEqual(p)
+  })
+
+  it('опечатка в эффекте → ошибка со строкой', () => {
+    const xml = XML.replace('<immunity />', '<imunity />')
+    const line = xml.split('\n').findIndex((l) => l.includes('<imunity')) + 1
+    const i = importPackXml(xml).issues.find((x) => x.code === 'schema.unknownEffectType' || x.code === 'xml.unknownElement')
+    expect(i?.line).toBe(line)
+  })
+})

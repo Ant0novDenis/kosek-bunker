@@ -32,6 +32,45 @@ export function exportPackXml(pack: Pack): string {
     }
     out.push(`${ind(1)}</bunker>`)
   }
+  for (const a of pack.actionCards ?? []) {
+    out.push('')
+    out.push(
+      `${ind(1)}<actionCard${attrs([
+        ['id', a.id],
+        ['target', a.target !== 'none' ? a.target : undefined],
+        ['phases', a.phases.length === 1 && a.phases[0] === 'any' ? undefined : a.phases.join(' ')],
+        ['weight', a.weight !== 1 ? String(a.weight) : undefined],
+      ])}>`,
+    )
+    texts(out, 2, 'title', a.title, pack.languages)
+    texts(out, 2, 'text', a.text, pack.languages)
+    out.push(`${ind(2)}<effects>`)
+    for (const e of a.effects) {
+      const list: [string, string | undefined][] = []
+      if ('category' in e) list.push(['category', e.category])
+      if ('tag' in e) list.push(['tag', e.tag])
+      if ('delta' in e) list.push(['delta', String(e.delta)])
+      out.push(`${ind(3)}<${e.type}${attrs(list)} />`)
+    }
+    out.push(`${ind(2)}</effects>`)
+    out.push(`${ind(1)}</actionCard>`)
+  }
+  for (const th of pack.threats ?? []) {
+    out.push('')
+    out.push(`${ind(1)}<threat${attrs([['id', th.id], ['weight', th.weight !== 1 ? String(th.weight) : undefined]])}>`)
+    texts(out, 2, 'title', th.title, pack.languages)
+    texts(out, 2, 'text', th.text, pack.languages)
+    out.push(`${ind(2)}<counter>`)
+    condition(out, 3, th.counter)
+    out.push(`${ind(2)}</counter>`)
+    out.push(`${ind(1)}</threat>`)
+  }
+  if (pack.finale) {
+    out.push('')
+    out.push(`${ind(1)}<finale>`)
+    for (const k of ['bunkerSurvived', 'bunkerDied', 'outsideSurvived', 'outsideDied'] as const) texts(out, 2, k, pack.finale[k], pack.languages)
+    out.push(`${ind(1)}</finale>`)
+  }
   for (const cat of pack.categories) category(out, cat, pack.languages)
   out.push('</pack>')
   return out.join('\n') + '\n'

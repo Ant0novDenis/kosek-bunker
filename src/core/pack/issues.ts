@@ -50,6 +50,7 @@ export const PACK_ISSUE_CODES = [
   'schema.invalidValue',
   'schema.unknownKey',
   'schema.unknownConditionType',
+  'schema.unknownEffectType',
   'schema.unsupportedFormat',
   'schema.invalid',
   // смысл
@@ -67,6 +68,8 @@ export const PACK_ISSUE_CODES = [
   'pack.missingImage',
   'pack.duplicateTag',
   'pack.notEnoughBunkerCards',
+  'pack.effectNeedsTarget',
+  'pack.effectBadTarget',
 ] as const
 
 export type PackIssueCode = (typeof PACK_ISSUE_CODES)[number]

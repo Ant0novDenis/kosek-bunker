@@ -63,6 +63,47 @@ export const BunkerSchema = z.strictObject({
   cards: z.array(BunkerCardSchema).max(L.maxCardsPerCategory),
 })
 
+const catRef = () => id()
+export const EffectSchema = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('swapCategory'), category: catRef() }),
+  z.strictObject({ type: z.literal('revealCategory'), category: catRef() }),
+  z.strictObject({ type: z.literal('rerollCategory'), category: catRef(), tag: tag().optional() }),
+  z.strictObject({ type: z.literal('stealCard'), category: catRef() }),
+  z.strictObject({ type: z.literal('shuffleCategory'), category: catRef() }),
+  z.strictObject({ type: z.literal('immunity') }),
+  z.strictObject({ type: z.literal('doubleVote') }),
+  z.strictObject({ type: z.literal('cancelVote') }),
+  z.strictObject({ type: z.literal('changeSeats'), delta: z.number().int().min(-5).max(5) }),
+  z.strictObject({ type: z.literal('exile') }),
+  z.strictObject({ type: z.literal('giveActionCard') }),
+  z.strictObject({ type: z.literal('revealBunkerCard') }),
+])
+
+export const ActionCardSchema = z.strictObject({
+  id: id(),
+  title: localized(L.maxNameLength),
+  text: localized(L.maxTextLength),
+  phases: z.array(z.enum(['turns', 'discussion', 'voting', 'revote', 'any'])).min(1).max(5).default(['any']),
+  target: z.enum(['self', 'chosen', 'random', 'all', 'none']).default('none'),
+  effects: z.array(EffectSchema).min(1).max(10),
+  weight: z.number().positive().max(L.maxWeight).default(1),
+})
+
+export const ThreatSchema = z.strictObject({
+  id: id(),
+  title: localized(L.maxNameLength),
+  text: localized(L.maxTextLength * 2),
+  counter: ConditionSchema,
+  weight: z.number().positive().max(L.maxWeight).default(1),
+})
+
+export const FinaleSchema = z.strictObject({
+  bunkerSurvived: localized(L.maxTextLength * 2),
+  bunkerDied: localized(L.maxTextLength * 2),
+  outsideSurvived: localized(L.maxTextLength * 2),
+  outsideDied: localized(L.maxTextLength * 2),
+})
+
 export const CategorySchema = z.strictObject({
   id: id(),
   name: localized(L.maxNameLength),
@@ -84,5 +125,8 @@ export const PackSchema = z.strictObject({
   author: z.string().trim().min(1).max(L.maxNameLength).optional(),
   catastrophes: z.array(CatastropheSchema).min(1).max(L.maxCardsPerCategory).optional(),
   bunker: BunkerSchema.optional(),
+  actionCards: z.array(ActionCardSchema).max(L.maxCardsPerCategory).optional(),
+  threats: z.array(ThreatSchema).max(L.maxCardsPerCategory).optional(),
+  finale: FinaleSchema.optional(),
   categories: z.array(CategorySchema).min(1).max(L.maxCategories),
 })

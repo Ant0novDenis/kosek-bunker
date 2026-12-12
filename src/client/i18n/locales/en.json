@@ -89,7 +89,8 @@
       "unknownKey": "Unknown field “{{key}}”",
       "unknownConditionType": "Unknown condition type “{{value}}”",
       "unsupportedFormat": "The pack is made for format {{version}}, this app understands format {{supported}}. Please update the app",
-      "invalid": "Invalid data: {{message}}"
+      "invalid": "Invalid data: {{message}}",
+      "unknownEffectType": "Unknown effect “{{value}}”"
     },
     "pack": {
       "duplicateId": "The id “{{id}}” is repeated",
@@ -105,7 +106,9 @@
       "minGreaterThanMax": "Minimum {{min}} is greater than maximum {{max}}",
       "missingImage": "Image “{{file}}” is missing; the card will have no picture",
       "duplicateTag": "The tag is repeated",
-      "notEnoughBunkerCards": "The bunker has {{have}} cards, 5 rounds need {{need}}"
+      "notEnoughBunkerCards": "The bunker has {{have}} cards, 5 rounds need {{need}}",
+      "effectNeedsTarget": "Effect “{{effect}}” needs a target — set target on the card",
+      "effectBadTarget": "Effect “{{effect}}” only works with a chosen or random player, not “{{target}}”"
     },
     "whereCatastrophe": "catastrophe “{{catastrophe}}”"
   },

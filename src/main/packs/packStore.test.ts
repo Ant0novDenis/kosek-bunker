@@ -1,4 +1,5 @@
-import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { ourFiles } from '../testFiles'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -11,7 +12,8 @@ import { createPackStore, type PackStore } from './packStore'
 
 let dir: string
 let logLines: string[]
-const log = () => createLogger({ sink: { write: (l) => void logLines.push(l) }, module: 'test', minLevel: 'debug' })
+const log = () =>
+  createLogger({ sink: { write: (l) => void logLines.push(l) }, module: 'test', minLevel: 'debug' })
 
 const standard = (): PackBundle => {
   const p = clone(minimalPack())
@@ -25,7 +27,8 @@ const userPack = (id = 'mine', nameRu = 'Мой') => {
   p.name = { ru: nameRu, en: 'Mine' }
   return p
 }
-const xmlBytes = (id = 'mine', nameRu = 'Мой') => new TextEncoder().encode(exportPackXml(userPack(id, nameRu)))
+const xmlBytes = (id = 'mine', nameRu = 'Мой') =>
+  new TextEncoder().encode(exportPackXml(userPack(id, nameRu)))
 
 function open(): PackStore {
   return createPackStore({ dir, builtIns: [standard()], log: log() })
@@ -49,7 +52,7 @@ describe('PackStore', () => {
     const s = open()
     const r = s.importFile('mine.xml', xmlBytes())
     expect(r).toMatchObject({ ok: true, replaced: false, summary: { id: 'mine', builtIn: false } })
-    expect(readdirSync(dir)).toEqual(['mine.bunkerpack'])
+    expect(ourFiles(dir)).toEqual(['mine.bunkerpack'])
     expect(s.list().packs.map((p) => p.id)).toEqual(['standard', 'mine'])
     // переживает перезапуск
     expect(open().get('mine')?.pack.name.ru).toBe('Мой')
@@ -60,15 +63,22 @@ describe('PackStore', () => {
     const r = s.importFile('bad.xml', new TextEncoder().encode('<pack id="x"><oops/></pack>'))
     expect(r.ok).toBe(false)
     if (!r.ok && r.reason === 'invalid') expect(r.issues.length).toBeGreaterThan(0)
-    expect(readdirSync(dir)).toEqual([])
+    expect(ourFiles(dir)).toEqual([])
   })
 
   it('пак с тем же id: без replace — отказ «exists», с replace — замена', () => {
     const s = open()
     s.importFile('a.xml', xmlBytes('mine', 'Первый'))
-    expect(s.importFile('b.xml', xmlBytes('mine', 'Второй'))).toMatchObject({ ok: false, reason: 'exists', id: 'mine' })
+    expect(s.importFile('b.xml', xmlBytes('mine', 'Второй'))).toMatchObject({
+      ok: false,
+      reason: 'exists',
+      id: 'mine',
+    })
     expect(s.get('mine')?.pack.name.ru).toBe('Первый')
-    expect(s.importFile('b.xml', xmlBytes('mine', 'Второй'), { replace: true })).toMatchObject({ ok: true, replaced: true })
+    expect(s.importFile('b.xml', xmlBytes('mine', 'Второй'), { replace: true })).toMatchObject({
+      ok: true,
+      replaced: true,
+    })
     expect(s.get('mine')?.pack.name.ru).toBe('Второй')
   })
 
@@ -93,7 +103,7 @@ describe('PackStore', () => {
     const s = open()
     s.importFile('a.xml', xmlBytes())
     s.remove('mine')
-    expect(readdirSync(dir)).toEqual([])
+    expect(ourFiles(dir)).toEqual([])
     expect(s.get('mine')).toBeUndefined()
     expect(() => s.remove('standard')).toThrow(/built-in/)
     expect(() => s.remove('nope')).toThrow(/not found/)
@@ -108,12 +118,15 @@ describe('PackStore', () => {
     expect(l.broken).toEqual([expect.objectContaining({ file: 'broken.bunkerpack' })])
     expect(logLines.some((line) => line.includes('broken.bunkerpack') && line.includes('"warn"'))).toBe(true)
     s.removeBroken('broken.bunkerpack')
-    expect(readdirSync(dir)).toEqual(['notes.txt'])
+    expect(ourFiles(dir)).toEqual(['notes.txt'])
     expect(() => s.removeBroken('../../etc/passwd')).toThrow()
   })
 
   it('пак в файле, чьё имя не совпадает с id, всё равно читается по id из pack.json', () => {
-    writeFileSync(join(dir, 'renamed.bunkerpack'), writePackArchive({ pack: userPack('mine'), images: new Map() }))
+    writeFileSync(
+      join(dir, 'renamed.bunkerpack'),
+      writePackArchive({ pack: userPack('mine'), images: new Map() }),
+    )
     expect(open().get('mine')).toBeDefined()
   })
 
@@ -129,7 +142,7 @@ describe('PackStore', () => {
     const s = open()
     s.importFile('a.xml', xmlBytes())
     s.importFile('a.xml', xmlBytes(), { replace: true })
-    expect(readdirSync(dir)).toEqual(['mine.bunkerpack'])
+    expect(ourFiles(dir)).toEqual(['mine.bunkerpack'])
   })
 })
 
@@ -137,11 +150,11 @@ describe('PackStore.savePack (редактор)', () => {
   it('сохраняет новый пак и перезаписывает существующий; переименование id удаляет старый файл', () => {
     const s = open()
     expect(s.savePack(userPack('ed', 'Черновик'))).toMatchObject({ ok: true })
-    expect(readdirSync(dir)).toEqual(['ed.bunkerpack'])
+    expect(ourFiles(dir)).toEqual(['ed.bunkerpack'])
     expect(s.savePack({ ...userPack('ed', 'Новое имя') })).toMatchObject({ ok: true })
     expect(open().get('ed')?.pack.name.ru).toBe('Новое имя')
     expect(s.savePack(userPack('ed2', 'Другой id'), 'ed')).toMatchObject({ ok: true })
-    expect(readdirSync(dir)).toEqual(['ed2.bunkerpack'])
+    expect(ourFiles(dir)).toEqual(['ed2.bunkerpack'])
     expect(s.get('ed')).toBeUndefined()
   })
 

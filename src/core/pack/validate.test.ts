@@ -302,3 +302,59 @@ describe('validatePack — катастрофы и бункер', () => {
     expect(codes(validatePack(p).issues)).toContain('schema.tooFewItems')
   })
 })
+
+describe('validatePack — карты действий, угрозы, финал', () => {
+  const lt = (s: string) => ({ ru: s, en: s })
+  const withActions = () => {
+    const p = clone(minimalPack())
+    p.actionCards = [
+      { id: 'swap', title: lt('Обмен'), text: lt('Поменяйтесь профессией'), phases: ['turns'], target: 'chosen', effects: [{ type: 'swapCategory', category: 'profession' }], weight: 1 },
+      { id: 'shield', title: lt('Щит'), text: lt('Иммунитет'), phases: ['voting'], target: 'self', effects: [{ type: 'immunity' }], weight: 1 },
+    ]
+    p.threats = [{ id: 'cold', title: lt('Холод'), text: lt('Зима'), counter: { type: 'hasTag', tag: 'warm' }, weight: 1 }]
+    p.finale = { bunkerSurvived: lt('Выжили'), bunkerDied: lt('Погибли'), outsideSurvived: lt('Снаружи выжили'), outsideDied: lt('Снаружи погибли') }
+    return p
+  }
+
+  it('корректный пак; значения по умолчанию', () => {
+    const raw = withActions() as unknown as { actionCards: Record<string, unknown>[] }
+    delete raw.actionCards[0]!.phases
+    delete raw.actionCards[0]!.weight
+    const r = validatePack(raw)
+    expect(r.issues).toEqual([])
+    expect(r.pack!.actionCards![0]).toMatchObject({ phases: ['any'], weight: 1 })
+  })
+
+  it('неизвестный эффект → schema.unknownEffectType', () => {
+    const p = withActions() as unknown as { actionCards: { effects: unknown[] }[] }
+    p.actionCards[0]!.effects = [{ type: 'teleport' }]
+    expect(find(validatePack(p).issues, 'schema.unknownEffectType')).toMatchObject({ params: { value: 'teleport' } })
+  })
+
+  it('эффекту нужна цель / обмен только с выбранным или случайным', () => {
+    const p = withActions()
+    p.actionCards![0]!.target = 'none'
+    p.actionCards![1]!.effects = [{ type: 'stealCard', category: 'profession' }]
+    p.actionCards![1]!.target = 'self'
+    const r = validatePack(p)
+    expect(find(r.issues, 'pack.effectNeedsTarget')).toMatchObject({ params: { effect: 'swapCategory' } })
+    expect(find(r.issues, 'pack.effectBadTarget')).toMatchObject({ params: { effect: 'stealCard', target: 'self' } })
+  })
+
+  it('ссылки эффектов и условий угроз на категории проверяются', () => {
+    const p = withActions()
+    p.actionCards![0]!.effects = [{ type: 'revealCategory', category: 'nope' }]
+    p.threats![0]!.counter = { type: 'hasCard', category: 'biology', card: 'missing' }
+    const r = validatePack(p)
+    expect(find(r.issues, 'pack.unknownCategory')).toMatchObject({ params: { id: 'nope' } })
+    expect(find(r.issues, 'pack.unknownCard')).toMatchObject({ params: { id: 'missing' } })
+  })
+
+  it('повторы id карт действий и угроз', () => {
+    const p = withActions()
+    p.actionCards![1]!.id = 'swap'
+    p.threats!.push({ ...p.threats![0]! })
+    const kinds = validatePack(p).issues.filter((i) => i.code === 'pack.duplicateId').map((i) => i.params?.kind)
+    expect(kinds.sort()).toEqual(['actionCard', 'threat'])
+  })
+})

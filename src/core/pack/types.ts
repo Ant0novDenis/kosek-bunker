@@ -21,7 +21,72 @@ export interface Pack {
   /** Катастрофа партии выбирается случайно (по весам). */
   catastrophes?: Catastrophe[]
   bunker?: BunkerSpec
+  actionCards?: ActionCard[]
+  /** Угрозы финала: группа справляется, если выполнено условие counter. */
+  threats?: Threat[]
+  finale?: Finale
   categories: Category[]
+}
+
+export type ActionPhase = 'turns' | 'discussion' | 'voting' | 'revote' | 'any'
+export type ActionTarget = 'self' | 'chosen' | 'random' | 'all' | 'none'
+
+export type Effect =
+  | { type: 'swapCategory'; category: string }
+  | { type: 'revealCategory'; category: string }
+  | { type: 'rerollCategory'; category: string; tag?: string }
+  | { type: 'stealCard'; category: string }
+  | { type: 'shuffleCategory'; category: string }
+  | { type: 'immunity' }
+  | { type: 'doubleVote' }
+  | { type: 'cancelVote' }
+  | { type: 'changeSeats'; delta: number }
+  | { type: 'exile' }
+  | { type: 'giveActionCard' }
+  | { type: 'revealBunkerCard' }
+
+export type EffectType = Effect['type']
+export const EFFECT_TYPES: readonly EffectType[] = [
+  'swapCategory',
+  'revealCategory',
+  'rerollCategory',
+  'stealCard',
+  'shuffleCategory',
+  'immunity',
+  'doubleVote',
+  'cancelVote',
+  'changeSeats',
+  'exile',
+  'giveActionCard',
+  'revealBunkerCard',
+]
+/** Эффекты, которым нужна цель (не «нет цели»). */
+export const TARGETED_EFFECTS: readonly EffectType[] = ['swapCategory', 'revealCategory', 'rerollCategory', 'stealCard', 'immunity', 'exile', 'giveActionCard']
+
+export interface ActionCard {
+  id: string
+  title: LocalizedText
+  text: LocalizedText
+  /** Когда можно применить. */
+  phases: ActionPhase[]
+  target: ActionTarget
+  effects: Effect[]
+  weight: number
+}
+
+export interface Threat {
+  id: string
+  title: LocalizedText
+  text: LocalizedText
+  counter: Condition
+  weight: number
+}
+
+export interface Finale {
+  bunkerSurvived: LocalizedText
+  bunkerDied: LocalizedText
+  outsideSurvived: LocalizedText
+  outsideDied: LocalizedText
 }
 
 export interface Catastrophe {

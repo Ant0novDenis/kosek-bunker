@@ -1,7 +1,7 @@
 import type { z } from 'zod'
 import { formatPath, PACK_ISSUE_CODES, type PackIssue, type PackIssueCode } from './issues'
 import { PackSchema } from './schema'
-import { PACK_FORMAT_VERSION, PACK_LIMITS, type Condition, type LocalizedText, type Pack } from './types'
+import { PACK_FORMAT_VERSION, PACK_LIMITS, TARGETED_EFFECTS, type Condition, type LocalizedText, type Pack } from './types'
 
 /** Позиции элементов исходного файла (XML): ключ — formatPath(path). */
 export type SourceMap = ReadonlyMap<string, { line: number; column: number }>
@@ -111,7 +111,8 @@ function mapZodIssue(zi: z.core.$ZodIssue, raw: unknown, add: Add) {
       // Zod 4: путь уже указывает на поле-дискриминатор (…, 'type').
       if ((zi as { note?: string }).note === 'No matching discriminator') {
         if (value === undefined) return add('error', 'schema.required', path, { field: 'type' })
-        return add('error', 'schema.unknownConditionType', path, { value: describeValue(value) })
+        const code = path.includes('effects') ? 'schema.unknownEffectType' : 'schema.unknownConditionType'
+        return add('error', code, path, { value: describeValue(value) })
       }
       return add('error', 'schema.invalidType', path, { expected: 'object', received: describe(value) })
     case 'invalid_key': {
@@ -168,8 +169,40 @@ function checkSemantics(pack: Pack, opts: ValidateOptions, add: Add) {
 
   const categoryIndex = new Map<string, number>()
   pack.categories.forEach((c, i) => {
-    if (categoryIndex.has(c.id)) add('error', 'pack.duplicateId', ['categories', i, 'id'], { id: c.id, kind: 'category' })
-    else categoryIndex.set(c.id, i)
+    if (!categoryIndex.has(c.id)) categoryIndex.set(c.id, i)
+  })
+  const categoryIds = new Set(pack.categories.map((c) => c.id))
+
+  const seenAction = new Set<string>()
+  pack.actionCards?.forEach((a, i) => {
+    const apath: Path = ['actionCards', i]
+    if (seenAction.has(a.id)) add('error', 'pack.duplicateId', [...apath, 'id'], { id: a.id, kind: 'actionCard' })
+    seenAction.add(a.id)
+    checkText(a.title, [...apath, 'title'])
+    checkText(a.text, [...apath, 'text'])
+    a.effects.forEach((e, k) => {
+      const epath: Path = [...apath, 'effects', k]
+      if ('category' in e && !categoryIds.has(e.category)) add('error', 'pack.unknownCategory', [...epath, 'category'], { id: e.category })
+      if (TARGETED_EFFECTS.includes(e.type) && a.target === 'none') add('error', 'pack.effectNeedsTarget', epath, { effect: e.type })
+      if ((e.type === 'swapCategory' || e.type === 'stealCard') && a.target !== 'chosen' && a.target !== 'random')
+        if (a.target !== 'none') add('error', 'pack.effectBadTarget', epath, { effect: e.type, target: a.target })
+    })
+  })
+  const seenThreat = new Set<string>()
+  pack.threats?.forEach((th, i) => {
+    if (seenThreat.has(th.id)) add('error', 'pack.duplicateId', ['threats', i, 'id'], { id: th.id, kind: 'threat' })
+    seenThreat.add(th.id)
+    checkText(th.title, ['threats', i, 'title'])
+    checkText(th.text, ['threats', i, 'text'])
+    // Угроза проверяется в конце партии: «позже» здесь не бывает — ownIndex за пределами категорий.
+    checkCondition(th.counter, ['threats', i, 'counter'], 1, { pack, categoryIndex, ownIndex: Number.POSITIVE_INFINITY }, add)
+  })
+  if (pack.finale) for (const k of ['bunkerSurvived', 'bunkerDied', 'outsideSurvived', 'outsideDied'] as const) checkText(pack.finale[k], ['finale', k])
+
+  const seenCategory = new Set<string>()
+  pack.categories.forEach((c, i) => {
+    if (seenCategory.has(c.id)) add('error', 'pack.duplicateId', ['categories', i, 'id'], { id: c.id, kind: 'category' })
+    seenCategory.add(c.id)
   })
 
   pack.categories.forEach((cat, ci) => {

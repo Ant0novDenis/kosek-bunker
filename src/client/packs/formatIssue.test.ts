@@ -58,7 +58,7 @@ describe('formatIssue', () => {
     const params = {
       size: 1, max: 1, min: 1, file: 'f', reason: 'r', name: 'n', parent: 'p', element: 'e', lang: 'ru', count: 2,
       field: 'id', expected: 'number', received: 'string', value: 'v', key: 'k', version: 2, supported: 1,
-      message: 'm', id: 'x', category: 'c', have: 1, need: 2, kind: 'card', allowed: 'a',
+      message: 'm', id: 'x', category: 'c', have: 1, need: 2, kind: 'card', allowed: 'a', effect: 'e', target: 't',
     }
     for (const lng of ['ru', 'en'] as const) {
       await i18n.changeLanguage(lng)

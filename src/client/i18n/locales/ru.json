@@ -89,7 +89,8 @@
       "unknownKey": "Неизвестное поле «{{key}}»",
       "unknownConditionType": "Неизвестный тип условия «{{value}}»",
       "unsupportedFormat": "Пак сделан для формата {{version}}, а приложение понимает формат {{supported}}. Обновите приложение",
-      "invalid": "Ошибка в данных: {{message}}"
+      "invalid": "Ошибка в данных: {{message}}",
+      "unknownEffectType": "Неизвестный эффект «{{value}}»"
     },
     "pack": {
       "duplicateId": "Повторяется id «{{id}}»",
@@ -105,7 +106,9 @@
       "minGreaterThanMax": "Минимум {{min}} больше максимума {{max}}",
       "missingImage": "Нет картинки «{{file}}» — карта будет без изображения",
       "duplicateTag": "Тег повторяется",
-      "notEnoughBunkerCards": "В бункере карт: {{have}}, а на 5 раундов нужно {{need}}"
+      "notEnoughBunkerCards": "В бункере карт: {{have}}, а на 5 раундов нужно {{need}}",
+      "effectNeedsTarget": "Эффекту «{{effect}}» нужна цель — укажите target у карты",
+      "effectBadTarget": "Эффект «{{effect}}» работает только с выбранным или случайным игроком, а не «{{target}}»"
     },
     "whereCatastrophe": "катастрофа «{{catastrophe}}»"
   },

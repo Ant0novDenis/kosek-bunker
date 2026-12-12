@@ -1,4 +1,5 @@
-import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { ourFiles } from '../testFiles'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -18,7 +19,13 @@ const snap = (savedAt: number, round = 0): RoomSnapshot => {
     savedAt,
     name: 'Лобби',
     settings: game.settings,
-    members: game.players.map((p) => ({ id: p.id, name: p.name, role: 'player', isHost: p.id === 'p1', token: `t-${p.id}` })),
+    members: game.players.map((p) => ({
+      id: p.id,
+      name: p.name,
+      role: 'player',
+      isHost: p.id === 'p1',
+      token: `t-${p.id}`,
+    })),
     game,
   }
 }
@@ -33,7 +40,7 @@ describe('SaveStore', () => {
   it('пишет и читает последний снимок, хранит не больше трёх', () => {
     const s = createSaveStore(dir, log())
     for (let i = 1; i <= 5; i++) s.write(snap(i * 1000))
-    expect(readdirSync(dir).sort()).toEqual(['current.1.json', 'current.2.json', 'current.json'])
+    expect(ourFiles(dir).sort()).toEqual(['current.1.json', 'current.2.json', 'current.json'])
     expect(createSaveStore(dir, log()).load()!.savedAt).toBe(5000)
   })
 
@@ -65,7 +72,7 @@ describe('SaveStore', () => {
     s.write(snap(1))
     s.write(snap(2))
     s.clear()
-    expect(readdirSync(dir)).toEqual([])
+    expect(ourFiles(dir)).toEqual([])
     expect(s.load()).toBeUndefined()
   })
 
@@ -82,7 +89,7 @@ describe('SaveStore', () => {
   it('временных файлов не остаётся', () => {
     const s = createSaveStore(dir, log())
     s.write(snap(1))
-    expect(readdirSync(dir).some((f) => f.endsWith('.tmp'))).toBe(false)
+    expect(ourFiles(dir).some((f) => f.endsWith('.tmp'))).toBe(false)
     expect(existsSync(join(dir, 'current.json'))).toBe(true)
   })
 })

@@ -114,6 +114,21 @@ const CONDITION_ELEMENTS: Record<string, readonly string[]> = {
   aliveCount: ['min', 'max'],
   chance: ['p'],
 }
+/** Атрибуты эффектов карт действий. Неизвестный эффект → ошибка схемы с номером строки. */
+const EFFECT_ATTRS: Record<string, string[]> = {
+  swapCategory: ['category'],
+  revealCategory: ['category'],
+  rerollCategory: ['category', 'tag'],
+  stealCard: ['category'],
+  shuffleCategory: ['category'],
+  immunity: [],
+  doubleVote: [],
+  cancelVote: [],
+  changeSeats: ['delta'],
+  exile: [],
+  giveActionCard: [],
+  revealBunkerCard: [],
+}
 const NUMERIC_ATTRS = new Set(['min', 'max', 'p', 'weight', 'perPlayer', 'format'])
 
 class Converter {
@@ -136,6 +151,8 @@ class Converter {
 
     const categories: unknown[] = []
     const catastrophes: unknown[] = []
+    const actionCards: unknown[] = []
+    const threats: unknown[] = []
     const names: XNode[] = []
     const descriptions: XNode[] = []
     for (const child of root.children) {
@@ -144,9 +161,14 @@ class Converter {
       else if (child.name === 'category') categories.push(this.category(child, ['categories', categories.length]))
       else if (child.name === 'catastrophe') catastrophes.push(this.catastrophe(child, ['catastrophes', catastrophes.length]))
       else if (child.name === 'bunker') raw['bunker'] = this.bunker(child, ['bunker'])
+      else if (child.name === 'actionCard') actionCards.push(this.actionCard(child, ['actionCards', actionCards.length]))
+      else if (child.name === 'threat') threats.push(this.threat(child, ['threats', threats.length]))
+      else if (child.name === 'finale') raw['finale'] = this.finale(child, ['finale'])
       else this.unknownElement(child, root)
     }
     if (catastrophes.length) raw['catastrophes'] = catastrophes
+    if (actionCards.length) raw['actionCards'] = actionCards
+    if (threats.length) raw['threats'] = threats
     if (names.length) raw['name'] = this.localized(names, ['name'])
     if (descriptions.length) raw['description'] = this.localized(descriptions, ['description'])
     raw['categories'] = categories
@@ -188,6 +210,80 @@ class Converter {
     if (titles.length) raw['title'] = this.localized(titles, [...path, 'title'])
     if (texts.length) raw['text'] = this.localized(texts, [...path, 'text'])
     return raw
+  }
+
+  private titled(node: XNode, path: Path, raw: Record<string, unknown>, extra: (child: XNode) => boolean) {
+    const titles: XNode[] = []
+    const texts: XNode[] = []
+    for (const child of node.children) {
+      if (child.name === 'title') titles.push(child)
+      else if (child.name === 'text') texts.push(child)
+      else if (!extra(child)) this.unknownElement(child, node)
+    }
+    if (titles.length) raw['title'] = this.localized(titles, [...path, 'title'])
+    if (texts.length) raw['text'] = this.localized(texts, [...path, 'text'])
+  }
+
+  private actionCard(node: XNode, path: Path): Record<string, unknown> {
+    this.mark(path, node)
+    this.attrs(node, ['id', 'weight', 'target', 'phases'])
+    this.noText(node)
+    const raw = this.tagged(node)
+    if (node.attrs['target'] !== undefined) raw['target'] = node.attrs['target']
+    if (node.attrs['phases'] !== undefined) raw['phases'] = node.attrs['phases'].split(/\s+/).filter(Boolean)
+    this.titled(node, path, raw, (child) => {
+      if (child.name !== 'effects') return false
+      this.mark([...path, 'effects'], child)
+      this.attrs(child, [])
+      this.noText(child)
+      raw['effects'] = child.children.map((e, k) => {
+        const epath: Path = [...path, 'effects', k]
+        this.mark(epath, e)
+        this.attrs(e, EFFECT_ATTRS[e.name] ?? [])
+        this.noText(e)
+        for (const c of e.children) this.unknownElement(c, e)
+        const out: Record<string, unknown> = { type: e.name }
+        for (const a of EFFECT_ATTRS[e.name] ?? []) {
+          const v = e.attrs[a]
+          if (v !== undefined) out[a] = a === 'delta' ? num(v) : v
+        }
+        return out
+      })
+      return true
+    })
+    return raw
+  }
+
+  private threat(node: XNode, path: Path): Record<string, unknown> {
+    this.mark(path, node)
+    this.attrs(node, ['id', 'weight'])
+    this.noText(node)
+    const raw: Record<string, unknown> = {}
+    copy(raw, 'id', node.attrs['id'])
+    if (node.attrs['weight'] !== undefined) raw['weight'] = num(node.attrs['weight'])
+    this.titled(node, path, raw, (child) => {
+      if (child.name !== 'counter') return false
+      this.mark([...path, 'counter'], child)
+      this.attrs(child, [])
+      this.noText(child)
+      const c = this.single(child, [...path, 'counter'])
+      if (c !== undefined) raw['counter'] = c
+      return true
+    })
+    return raw
+  }
+
+  private finale(node: XNode, path: Path): Record<string, unknown> {
+    this.mark(path, node)
+    this.attrs(node, [])
+    this.noText(node)
+    const keys = ['bunkerSurvived', 'bunkerDied', 'outsideSurvived', 'outsideDied']
+    const groups = new Map<string, XNode[]>()
+    for (const child of node.children) {
+      if (keys.includes(child.name)) groups.set(child.name, [...(groups.get(child.name) ?? []), child])
+      else this.unknownElement(child, node)
+    }
+    return Object.fromEntries([...groups].map(([k, nodes]) => [k, this.localized(nodes, [...path, k])]))
   }
 
   private bunker(node: XNode, path: Path): Record<string, unknown> {

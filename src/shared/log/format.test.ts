@@ -48,6 +48,13 @@ describe('serializeError', () => {
     expect(serializeError(undefined)).toMatchObject({ name: 'NonError', message: 'undefined' })
   })
 
+  it('понимает уже сериализованную ошибку (пришедшую через IPC или сеть)', () => {
+    const wire = { name: 'TypeError', message: 'x is undefined', stack: 'TypeError: x\n at a.js:1', extra: 1 }
+    expect(serializeError(wire)).toEqual({ name: 'TypeError', message: 'x is undefined', stack: 'TypeError: x\n at a.js:1' })
+    const withCause = { name: 'Error', message: 'верх', cause: { name: 'Error', message: 'низ' } }
+    expect(serializeError(withCause).cause).toEqual({ name: 'Error', message: 'низ' })
+  })
+
   it('раскрывает AggregateError', () => {
     const s = serializeError(new AggregateError([new Error('x'), new Error('y')], 'много ошибок'))
     expect(s.errors?.map((e) => e.message)).toEqual(['x', 'y'])

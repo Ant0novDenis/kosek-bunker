@@ -29,6 +29,7 @@ const MAX_CAUSE_DEPTH = 5
 
 function serializeErrorInner(err: unknown, seen: Set<unknown>, depth: number): SerializedError {
   if (!(err instanceof Error)) {
+    if (isErrorLike(err)) return fromErrorLike(err, seen, depth)
     return { name: 'NonError', message: describeNonError(err) }
   }
   seen.add(err)
@@ -42,6 +43,32 @@ function serializeErrorInner(err: unknown, seen: Set<unknown>, depth: number): S
   }
   if (err instanceof AggregateError && Array.isArray(err.errors)) {
     out.errors = err.errors.slice(0, 20).map((e) => serializeErrorInner(e, new Set(seen), depth + 1))
+  }
+  return out
+}
+
+interface ErrorLike {
+  name: string
+  message: string
+  stack?: unknown
+  code?: unknown
+  cause?: unknown
+}
+
+/** Ошибка, уже прошедшая через JSON (IPC, WebSocket): объект с текстовыми name и message. */
+function isErrorLike(value: unknown): value is ErrorLike {
+  if (typeof value !== 'object' || value === null) return false
+  const v = value as Record<string, unknown>
+  return typeof v['name'] === 'string' && typeof v['message'] === 'string'
+}
+
+function fromErrorLike(err: ErrorLike, seen: Set<unknown>, depth: number): SerializedError {
+  seen.add(err)
+  const out: SerializedError = { name: err.name, message: err.message }
+  if (typeof err.stack === 'string') out.stack = err.stack
+  if (typeof err.code === 'string' || typeof err.code === 'number') out.code = String(err.code)
+  if (err.cause !== undefined && depth < MAX_CAUSE_DEPTH && !seen.has(err.cause)) {
+    out.cause = serializeErrorInner(err.cause, seen, depth + 1)
   }
   return out
 }

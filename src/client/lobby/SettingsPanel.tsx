@@ -135,13 +135,16 @@ export function SettingsPanel() {
           </select>
         </label>
 
+        <NumberField label={t('gs.quietRounds')} value={s.quietRounds} min={0} max={5} disabled={!editable} onCommit={(v) => patch({ quietRounds: v })} />
+        <p className="muted small">{t('gs.quietRoundsHint')}</p>
+
         <label className="field">
           <span>{t('gs.tieRule')}</span>
           <select value={s.tieRule} onChange={(e) => patch({ tieRule: e.target.value })}>
             <option value="all">{t('gs.tieAll')}</option>
             <option value="none">{t('gs.tieNone')}</option>
-            <option value="leader" disabled={!hasLeader}>
-              {t('gs.tieLeader')}
+            <option value="leader">
+              {t(hasLeader ? 'gs.tieLeader' : 'gs.tieHost')}
             </option>
           </select>
         </label>

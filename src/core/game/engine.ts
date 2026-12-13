@@ -44,6 +44,7 @@ export function createGame(p: CreateGameParams): GameState {
   const schedule = computeSchedule(n, {
     ...(p.settings.seats !== undefined ? { seats: p.settings.seats } : {}),
     ...(p.settings.rounds !== undefined ? { rounds: p.settings.rounds } : {}),
+    quiet: p.settings.quietRounds,
   })
   const world = pickWorld(p.pack, schedule.exiles.length, rng)
   const actionIds = p.settings.actionCards.enabled ? (p.pack.actionCards ?? []).map((a) => a.id) : []
@@ -510,7 +511,7 @@ function closeVoting(ctx: Ctx) {
     s.turn = { order: tied, index: 0, purpose: 'justify', must: [], free: 0 }
     return beginTurn(ctx)
   }
-  const rule = s.settings.tieRule === 'leader' && !s.settings.leaderMode ? 'all' : s.settings.tieRule
+  const rule = s.settings.tieRule
   if (rule === 'all') exile(ctx, tied)
   if (rule === 'leader') {
     s.vote = { candidates: tied, votes: {}, slots: remaining, revote: true }
@@ -522,7 +523,8 @@ function closeVoting(ctx: Ctx) {
 function leaderPick(ctx: Ctx, actor: Actor, players: string[]) {
   const s = ctx.s
   if (s.phase !== 'leaderDecision') fail('wrongPhase', { phase: s.phase })
-  if (actor.kind !== 'leader' || !s.settings.leaderMode) fail('forbidden')
+  // Решает ведущий; в партии без ведущего — хост.
+  if (s.settings.leaderMode ? actor.kind !== 'leader' : actor.kind !== 'host') fail('forbidden')
   const v = s.vote!
   const unique = [...new Set(players)]
   if (unique.length !== v.slots || unique.some((id) => !v.candidates.includes(id))) fail('badPick', { slots: v.slots })
@@ -623,7 +625,10 @@ function reschedule(ctx: Ctx, fromRound: number) {
   const tail = s.schedule.exiles.slice(start - 1)
   tail[0] = Math.max(0, tail[0]! - done)
   let diff = Math.max(0, aliveIds(s).length - s.schedule.seats) - tail.reduce((a, b) => a + b, 0)
-  for (let i = tail.length - 1; diff !== 0; i = i === 0 ? tail.length - 1 : i - 1) {
+  // Тихие (ещё не сыгранные) раунды не трогаем, пока есть раунды с голосованием.
+  const quietLeft = Math.max(0, (s.schedule.quiet ?? 0) - (start - 1))
+  const first = quietLeft < tail.length ? quietLeft : 0
+  for (let i = tail.length - 1; diff !== 0; i = i === first ? tail.length - 1 : i - 1) {
     if (diff > 0) {
       tail[i]!++
       diff--
@@ -635,7 +640,7 @@ function reschedule(ctx: Ctx, fromRound: number) {
     } else break
   }
   tail[0]! += done
-  s.schedule = { seats: s.schedule.seats, exiles: [...s.schedule.exiles.slice(0, start - 1), ...tail] }
+  s.schedule = { ...s.schedule, exiles: [...s.schedule.exiles.slice(0, start - 1), ...tail] }
 }
 
 // ── модерация ──

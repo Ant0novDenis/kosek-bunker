@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { defaultSettings } from './settings'
 import { applyAction, createGame } from './engine'
 import { GameError } from './errors'
 import {
@@ -285,9 +286,41 @@ describe('голосование', () => {
     expect(r.log.some((e) => e.type === 'leaderDecided')).toBe(true)
   })
 
-  it('правило «решает ведущий» без ведущего работает как «всех»', () => {
+  it('правило «решает ведущий» без ведущего — решает хост', () => {
     const { s } = toRevoteTie({ tieRule: 'leader' })
-    expect(s.lastResult!.exiled.sort()).toEqual(['p3', 'p4'])
+    expect(s.phase).toBe('leaderDecision')
+    expect(err(s, P('p1'), { type: 'leaderPick', players: ['p3'] })).toBe('forbidden')
+    const r = act(s, HOST, { type: 'leaderPick', players: ['p3'] })
+    expect(r.lastResult!.exiled).toEqual(['p3'])
+  })
+
+  it('по умолчанию повторную ничью решает ведущий (или хост)', () => {
+    expect(newGame(4).settings.tieRule).toBe('leader')
+  })
+})
+
+describe('раунды без голосования', () => {
+  it('по умолчанию первые 2 раунда без изгнания: после обсуждения — сразу итог раунда', () => {
+    expect(defaultSettings().quietRounds).toBe(2)
+    let s = newGame(5, { quietRounds: 2 })
+    expect(s.schedule.exiles).toEqual([0, 0, 1, 1, 1])
+    for (let r = 1; r <= 2; r++) {
+      s = playTurns(act(s, HOST, { type: r === 1 ? 'next' : 'next' }))
+      expect(s.phase).toBe('discussion')
+      s = act(s, HOST, { type: 'next' })
+      expect(s.phase).toBe('roundResult')
+      expect(s.lastResult!.exiled).toEqual([])
+      expect(alive(s)).toHaveLength(5)
+    }
+    s = playTurns(act(s, HOST, { type: 'next' }))
+    s = act(s, HOST, { type: 'next' })
+    expect(s.phase).toBe('voting')
+    expect(s.round).toBe(3)
+  })
+  it('кик в тихом раунде не делает его раундом с голосованием', () => {
+    let s = act(newGame(6, { quietRounds: 2 }), HOST, { type: 'next' })
+    s = act(s, HOST, { type: 'kick', player: 'p6' })
+    expect(s.schedule.exiles.slice(0, 2)).toEqual([0, 0])
   })
 })
 

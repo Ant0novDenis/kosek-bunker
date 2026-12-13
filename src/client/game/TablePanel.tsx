@@ -80,7 +80,9 @@ export function TablePanel({ view, lobby, myId }: { view: GameView; lobby: Lobby
             <tbody>
               {view.players.map((p) => (
                 <tr key={p.id} className={rowClass(p)}>
-                  <td className="who">{who(p)}</td>
+                  <td className="who">
+                    <div className="who-inner">{who(p)}</div>
+                  </td>
                   {view.categories.map((cat) => (
                     <td key={cat.id}>
                       {p.cards

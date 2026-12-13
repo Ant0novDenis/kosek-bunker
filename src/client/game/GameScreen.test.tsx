@@ -204,6 +204,17 @@ describe('GameScreen: карты действий и финал', () => {
   })
 })
 
+describe('раунд без голосования', () => {
+  it('в обсуждении — «Завершить раунд» и пояснение, что голосования нет', () => {
+    const s = playTurns(act(newGame(4, { quietRounds: 1 }), HOST, { type: 'next' }))
+    render(<GameScreen />)
+    show(s, { kind: 'player', id: 'p1' }, { memberId: 'p1', isHost: true })
+    expect(screen.getByText('Обсуждаем открытое. В этом раунде голосования нет.')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Завершить раунд' }))
+    expect(lastAction()).toEqual({ type: 'next' })
+  })
+})
+
 describe('вид «Классика»', () => {
   afterEach(() => useLook.getState().setLook('shelter'))
   it('порядок: ход и управление над столом, стол, карты действий, редкое (журнал, участники, завершить) — внизу', () => {

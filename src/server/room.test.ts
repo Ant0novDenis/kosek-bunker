@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { gamePack } from '@core/game/testkit'
 import { createLogger } from '@shared/log/logger'
 import { PROTOCOL_VERSION, type ClientMessage, type ServerMessage } from '@shared/protocol'
-import { Room, type Connection, type RoomSnapshot } from './room'
+import { actorFor, Room, type Connection, type RoomSnapshot } from './room'
 
 type StateMsg = Extract<ServerMessage, { type: 'state' }>
 
@@ -296,6 +296,12 @@ describe('лобби: роли и права', () => {
     expect(checked).toBe(3)
   })
 
+  it('leaderPick от хоста без ведущего — действие хоста', () => {
+    expect(actorFor({ id: 'h', role: 'player', isHost: true }, { type: 'leaderPick', players: [] })).toEqual({ kind: 'host' })
+    expect(actorFor({ id: 'a', role: 'player', isHost: false }, { type: 'leaderPick', players: [] })).toEqual({ kind: 'player', id: 'a' })
+    expect(actorFor({ id: 'l', role: 'leader', isHost: false }, { type: 'leaderPick', players: [] })).toEqual({ kind: 'leader' })
+  })
+
   it('аватар: при входе и при смене профиля виден всем; неверный — отклоняется', () => {
     const a = new FakeConn('av')
     room.connect(a)
@@ -395,7 +401,7 @@ describe('партия', () => {
 
   it('голос отключённого: когда все подключённые проголосовали, через disconnectedVoteWait голосование закрывается', () => {
     const l = lobbyWith(4)
-    send(l.host, { type: 'updateSettings', patch: { disconnectedVoteWait: 5 } })
+    send(l.host, { type: 'updateSettings', patch: { disconnectedVoteWait: 5, quietRounds: 0 } })
     send(l.host, { type: 'start' })
     const h = l.host
     send(h, { type: 'action', action: { type: 'next' } })

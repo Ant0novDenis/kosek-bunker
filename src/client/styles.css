@@ -341,12 +341,12 @@ details.requires summary { cursor: pointer; color: var(--muted); font-size: 0.9r
 [data-look='classic'] button.primary, [data-look='classic'] .menu-button:first-child { text-transform: uppercase; letter-spacing: 0.06em; }
 [data-look='classic'] .menu-button { border-radius: 4px; font-weight: 700; }
 [data-look='classic'] .badge { border-radius: 3px; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.05em; }
-[data-look='classic'] .screen.wide { max-width: 1400px; }
+[data-look='classic'] .screen.wide { max-width: none; padding: 16px 24px; }
 .classic-table .table-scroll { overflow-x: auto; }
 .classic-table table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
-.classic-table th { text-align: left; padding: 8px 10px; background: var(--accent); color: var(--accent-text, #fff); font-weight: 700; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; white-space: nowrap; }
+.classic-table th { text-align: left; padding: 8px 10px; background: var(--accent); color: var(--accent-text, #fff); font-weight: 700; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; vertical-align: bottom; }
 .classic-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
-.classic-table td.who { white-space: nowrap; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.classic-table .who-inner { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .classic-table tr.speaking td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 .classic-table tr.me td.who strong { color: var(--accent); }
 .classic-table tr.exiled td, .classic-table tr.kicked td { opacity: 0.5; }
@@ -354,7 +354,7 @@ details.requires summary { cursor: pointer; color: var(--muted); font-size: 0.9r
 .classic-table .cell-card.revealed span { font-weight: 600; }
 .classic-table .leader-tools { display: flex; gap: 4px; margin-top: 4px; }
 .game > .classic-table { margin-bottom: 12px; }
-.classic-table td.who { min-width: 150px; }
-.classic-table td { min-width: 110px; }
+.classic-table td.who { min-width: 140px; }
+.classic-table td { min-width: 70px; overflow-wrap: anywhere; }
 .game > * { min-width: 0; }
 .game-service { display: grid; gap: 12px; margin-top: 4px; padding-top: 12px; border-top: 1px dashed var(--border); }

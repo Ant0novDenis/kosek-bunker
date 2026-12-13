@@ -40,8 +40,9 @@ export function gamePack(): Pack {
 
 export const T0 = 1_000_000
 
+/** Настройки для тестов движка: без «тихих» раундов, чтобы голосование было уже в 1-м раунде. */
 export function settings(over: Partial<GameSettings> = {}): GameSettings {
-  return { ...GameSettingsSchema.parse({}), ...over }
+  return { ...GameSettingsSchema.parse({}), quietRounds: 0, ...over }
 }
 
 /** Пак с картой действия под каждый эффект, угрозами и финалом. */

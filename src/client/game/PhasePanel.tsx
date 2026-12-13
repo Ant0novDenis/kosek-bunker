@@ -13,6 +13,8 @@ export function PhasePanel({ view, you }: { view: GameView; you: You }) {
   const send = getSession().getState().send
   const act = (action: GameAction) => send({ type: 'action', action })
   const ctl = isController(view, you)
+  /** Раунд без голосования: только открываем черты и обсуждаем. */
+  const quiet = view.round > 0 && view.exilesThisRound === 0
   const myId = you?.memberId
   const me = view.players.find((p) => p.id === myId)
   const alive = me?.status === 'alive'
@@ -101,7 +103,7 @@ export function PhasePanel({ view, you }: { view: GameView; you: You }) {
       break
     }
     case 'discussion':
-      body = <p>{t('game.discussionText')}</p>
+      body = <p>{t(quiet ? 'game.discussionQuiet' : 'game.discussionText')}</p>
       break
     case 'voting':
     case 'revote': {
@@ -133,8 +135,9 @@ export function PhasePanel({ view, you }: { view: GameView; you: You }) {
     }
     case 'leaderDecision': {
       const v = view.vote!
+      const decider = view.leaderMode ? view.viewer.kind === 'leader' : !!you?.isHost
       body =
-        view.viewer.kind === 'leader' ? (
+        decider ? (
           <>
             <p className="strong">{t('game.leaderPickText', { slots: v.slots })}</p>
             <div className="vote-grid">
@@ -157,7 +160,7 @@ export function PhasePanel({ view, you }: { view: GameView; you: You }) {
             </button>
           </>
         ) : (
-          <p>{t('game.waitLeader')}</p>
+          <p>{t(view.leaderMode ? 'game.waitLeader' : 'game.waitHost')}</p>
         )
       break
     }
@@ -196,12 +199,13 @@ export function PhasePanel({ view, you }: { view: GameView; you: You }) {
   }
 
   const controlKey = view.phase as keyof typeof CONTROL_PHASES
+  const controlLabel = view.phase === 'discussion' && quiet ? t('game.control.discussionQuiet') : t(`game.control.${view.phase}`)
   return (
     <section className={`panel phase phase-${view.phase}`}>
       {body}
       {ctl && CONTROL_PHASES[controlKey] && (
         <div className="row control">
-          <button onClick={() => act({ type: 'next' })}>{t(`game.control.${view.phase}`)}</button>
+          <button onClick={() => act({ type: 'next' })}>{controlLabel}</button>
         </div>
       )}
     </section>

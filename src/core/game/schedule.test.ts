@@ -59,3 +59,22 @@ describe('rescheduleRemaining', () => {
     expect(rescheduleRemaining({ seats: 5, exiles: [1, 1, 1, 1, 1] }, 5, 3).exiles).toEqual([1, 1, 0, 0, 0])
   })
 })
+
+describe('раунды без голосования в начале', () => {
+  it('добавляются перед раундами с изгнанием; сумма изгнаний та же', () => {
+    expect(computeSchedule(5, { quiet: 2 })).toEqual({ seats: 2, exiles: [0, 0, 1, 1, 1], quiet: 2 })
+    expect(computeSchedule(10, { quiet: 1, rounds: 3 })).toEqual({ seats: 5, exiles: [0, 1, 2, 2], quiet: 1 })
+  })
+  it('всего раундов не больше 10', () => {
+    const s = computeSchedule(16, { quiet: 5, rounds: 8 })
+    expect(s.exiles).toHaveLength(10)
+    expect(s.quiet).toBe(2)
+    expect(sum(s.exiles)).toBe(8)
+  })
+  it('пересчёт не переносит изгнания в ещё не сыгранные тихие раунды', () => {
+    // 6 игроков, 3 места, [0,0,1,1,1]; в 1-м раунде кикнули одного → живых 5, изгнать 2
+    expect(rescheduleRemaining({ seats: 3, exiles: [0, 0, 1, 1, 1], quiet: 2 }, 5, 1)).toEqual({ seats: 3, exiles: [0, 0, 0, 1, 1], quiet: 2 })
+    // изгнать больше, чем раундов с голосованием — тихие всё равно пустые
+    expect(rescheduleRemaining({ seats: 1, exiles: [0, 0, 1, 1], quiet: 2 }, 6, 1)).toEqual({ seats: 1, exiles: [0, 0, 2, 3], quiet: 2 })
+  })
+})

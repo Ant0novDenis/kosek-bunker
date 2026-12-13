@@ -12,8 +12,10 @@ export const GameSettingsSchema = z.object({
   categories: z.array(z.string().regex(ID_PATTERN)).max(50).optional(),
   /** Не задано — авто (⌊N/2⌋). */
   seats: z.number().int().min(1).max(15).optional(),
-  /** Не задано — авто (min(5, изгнаний)). */
+  /** Раундов с голосованием. Не задано — авто (min(5, изгнаний)). */
   rounds: z.number().int().min(1).max(10).optional(),
+  /** Первые раунды без голосования: игроки успевают открыть 3–4 черты до первого изгнания. */
+  quietRounds: z.number().int().min(0).max(5).default(2),
   timers: z
     .object({
       speech: seconds(60),
@@ -23,8 +25,8 @@ export const GameSettingsSchema = z.object({
     })
     .default({ speech: 60, discussion: 180, justification: 30, voting: 60 }),
   votingMode: z.enum(['open', 'anonymous']).default('open'),
-  /** Повторная ничья: изгнать всех, никого, или решает ведущий (только в режиме с ведущим). */
-  tieRule: z.enum(['all', 'none', 'leader']).default('all'),
+  /** Повторная ничья: изгнать всех, никого, или решает ведущий (без ведущего — хост). */
+  tieRule: z.enum(['all', 'none', 'leader']).default('leader'),
   actionCards: z
     .object({ enabled: z.boolean().default(true), perPlayer: z.number().int().min(0).max(5).default(2) })
     .default({ enabled: true, perPlayer: 2 }),

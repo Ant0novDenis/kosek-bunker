@@ -248,7 +248,7 @@
     "pack": "Pack",
     "categories": "Character categories",
     "seats": "Bunker seats",
-    "rounds": "Rounds",
+    "rounds": "Rounds with voting",
     "auto": "auto",
     "timers": "Seconds (0 — no timer for that phase)",
     "speech": "Player's speech",
@@ -276,7 +276,10 @@
     "perPlayerSuffix": "each",
     "presetsHint": "Save the current settings under a name to switch them on later with one “Load” click.",
     "events": "Events and trials",
-    "disconnectedWaitHint": "If everyone online has voted but an alive player is disconnected, wait this many seconds for them to return. Then voting closes and their vote counts as an abstention. 0 — don’t wait. Dummy test players also count as offline."
+    "disconnectedWaitHint": "If everyone online has voted but an alive player is disconnected, wait this many seconds for them to return. Then voting closes and their vote counts as an abstention. 0 — don’t wait. Dummy test players also count as offline.",
+    "tieHost": "The host decides (no game master)",
+    "quietRounds": "Rounds without voting at the start",
+    "quietRoundsHint": "In the first rounds players only reveal traits and discuss — nobody is exiled. With 2, four traits are open before the first vote (two are revealed in round 1)."
   },
   "serverErrors": {
     "badMessage": "The server did not understand the request.",
@@ -391,7 +394,8 @@
       "revote": "Close voting",
       "roundResult": "Next",
       "final": "To results",
-      "event": "Next"
+      "event": "Next",
+      "discussionQuiet": "End round"
     },
     "toLobby": "Back to lobby",
     "confirmToLobby": "Abort the game and go back to the lobby?",
@@ -437,7 +441,9 @@
       "eventSuccess": "{{name}} passed the trial",
       "eventFail": "{{name}} failed the trial"
     },
-    "playerCol": "Player"
+    "playerCol": "Player",
+    "waitHost": "The host decides…",
+    "discussionQuiet": "Discuss what was revealed. There is no vote this round."
   },
   "saves": {
     "pending": "Unfinished game “{{name}}”",

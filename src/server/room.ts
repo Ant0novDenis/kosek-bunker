@@ -675,9 +675,10 @@ export function actorFor(m: Pick<MemberRec, 'id' | 'role' | 'isHost'>, action: G
     case 'next':
     case 'kick':
       return leader ? { kind: 'leader' } : m.isHost ? { kind: 'host' } : { kind: 'player', id: m.id }
+    case 'leaderPick':
+      return leader ? { kind: 'leader' } : m.isHost ? { kind: 'host' } : { kind: 'player', id: m.id }
     case 'reveal':
     case 'eventPick':
-    case 'leaderPick':
     case 'editCard':
     case 'setRevealed':
       return leader ? { kind: 'leader' } : { kind: 'player', id: m.id }

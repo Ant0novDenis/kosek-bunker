@@ -591,165 +591,29 @@
   <category id="biology">
     <name lang="ru">Пол</name>
     <name lang="en">Sex &amp; age</name>
-    <card id="f18" tags="female young">
-      <text lang="ru">Женщина, 18 лет</text>
-      <text lang="en">Woman, 18</text>
+    <card id="f-young" tags="female young" weight="3">
+      <text lang="ru">Женщина, {18-29|год|года|лет}</text>
+      <text lang="en">Woman, {18-29}</text>
     </card>
-    <card id="f19" tags="female young">
-      <text lang="ru">Женщина, 19 лет</text>
-      <text lang="en">Woman, 19</text>
+    <card id="f-adult" tags="female adult" weight="4">
+      <text lang="ru">Женщина, {30-59|год|года|лет}</text>
+      <text lang="en">Woman, {30-59}</text>
     </card>
-    <card id="f21" tags="female young">
-      <text lang="ru">Женщина, 21 год</text>
-      <text lang="en">Woman, 21</text>
+    <card id="f-elderly" tags="female elderly" weight="2">
+      <text lang="ru">Женщина, {60-90|год|года|лет}</text>
+      <text lang="en">Woman, {60-90}</text>
     </card>
-    <card id="f23" tags="female young">
-      <text lang="ru">Женщина, 23 года</text>
-      <text lang="en">Woman, 23</text>
+    <card id="m-young" tags="male young" weight="3">
+      <text lang="ru">Мужчина, {18-29|год|года|лет}</text>
+      <text lang="en">Man, {18-29}</text>
     </card>
-    <card id="f25" tags="female young">
-      <text lang="ru">Женщина, 25 лет</text>
-      <text lang="en">Woman, 25</text>
+    <card id="m-adult" tags="male adult" weight="4">
+      <text lang="ru">Мужчина, {30-59|год|года|лет}</text>
+      <text lang="en">Man, {30-59}</text>
     </card>
-    <card id="f27" tags="female young">
-      <text lang="ru">Женщина, 27 лет</text>
-      <text lang="en">Woman, 27</text>
-    </card>
-    <card id="f28" tags="female young">
-      <text lang="ru">Женщина, 28 лет</text>
-      <text lang="en">Woman, 28</text>
-    </card>
-    <card id="f30" tags="female adult">
-      <text lang="ru">Женщина, 30 лет</text>
-      <text lang="en">Woman, 30</text>
-    </card>
-    <card id="f32" tags="female adult">
-      <text lang="ru">Женщина, 32 года</text>
-      <text lang="en">Woman, 32</text>
-    </card>
-    <card id="f34" tags="female adult">
-      <text lang="ru">Женщина, 34 года</text>
-      <text lang="en">Woman, 34</text>
-    </card>
-    <card id="f36" tags="female adult">
-      <text lang="ru">Женщина, 36 лет</text>
-      <text lang="en">Woman, 36</text>
-    </card>
-    <card id="f38" tags="female adult">
-      <text lang="ru">Женщина, 38 лет</text>
-      <text lang="en">Woman, 38</text>
-    </card>
-    <card id="f41" tags="female adult">
-      <text lang="ru">Женщина, 41 год</text>
-      <text lang="en">Woman, 41</text>
-    </card>
-    <card id="f44" tags="female adult">
-      <text lang="ru">Женщина, 44 года</text>
-      <text lang="en">Woman, 44</text>
-    </card>
-    <card id="f47" tags="female adult">
-      <text lang="ru">Женщина, 47 лет</text>
-      <text lang="en">Woman, 47</text>
-    </card>
-    <card id="f52" tags="female adult">
-      <text lang="ru">Женщина, 52 года</text>
-      <text lang="en">Woman, 52</text>
-    </card>
-    <card id="f57" tags="female adult">
-      <text lang="ru">Женщина, 57 лет</text>
-      <text lang="en">Woman, 57</text>
-    </card>
-    <card id="f63" tags="female elderly">
-      <text lang="ru">Женщина, 63 года</text>
-      <text lang="en">Woman, 63</text>
-    </card>
-    <card id="f71" tags="female elderly">
-      <text lang="ru">Женщина, 71 год</text>
-      <text lang="en">Woman, 71</text>
-    </card>
-    <card id="f82" tags="female elderly">
-      <text lang="ru">Женщина, 82 года</text>
-      <text lang="en">Woman, 82</text>
-    </card>
-    <card id="m18" tags="male young">
-      <text lang="ru">Мужчина, 18 лет</text>
-      <text lang="en">Man, 18</text>
-    </card>
-    <card id="m20" tags="male young">
-      <text lang="ru">Мужчина, 20 лет</text>
-      <text lang="en">Man, 20</text>
-    </card>
-    <card id="m22" tags="male young">
-      <text lang="ru">Мужчина, 22 года</text>
-      <text lang="en">Man, 22</text>
-    </card>
-    <card id="m24" tags="male young">
-      <text lang="ru">Мужчина, 24 года</text>
-      <text lang="en">Man, 24</text>
-    </card>
-    <card id="m26" tags="male young">
-      <text lang="ru">Мужчина, 26 лет</text>
-      <text lang="en">Man, 26</text>
-    </card>
-    <card id="m29" tags="male young">
-      <text lang="ru">Мужчина, 29 лет</text>
-      <text lang="en">Man, 29</text>
-    </card>
-    <card id="m31" tags="male adult">
-      <text lang="ru">Мужчина, 31 год</text>
-      <text lang="en">Man, 31</text>
-    </card>
-    <card id="m33" tags="male adult">
-      <text lang="ru">Мужчина, 33 года</text>
-      <text lang="en">Man, 33</text>
-    </card>
-    <card id="m35" tags="male adult">
-      <text lang="ru">Мужчина, 35 лет</text>
-      <text lang="en">Man, 35</text>
-    </card>
-    <card id="m37" tags="male adult">
-      <text lang="ru">Мужчина, 37 лет</text>
-      <text lang="en">Man, 37</text>
-    </card>
-    <card id="m40" tags="male adult">
-      <text lang="ru">Мужчина, 40 лет</text>
-      <text lang="en">Man, 40</text>
-    </card>
-    <card id="m43" tags="male adult">
-      <text lang="ru">Мужчина, 43 года</text>
-      <text lang="en">Man, 43</text>
-    </card>
-    <card id="m46" tags="male adult">
-      <text lang="ru">Мужчина, 46 лет</text>
-      <text lang="en">Man, 46</text>
-    </card>
-    <card id="m49" tags="male adult">
-      <text lang="ru">Мужчина, 49 лет</text>
-      <text lang="en">Man, 49</text>
-    </card>
-    <card id="m54" tags="male adult">
-      <text lang="ru">Мужчина, 54 года</text>
-      <text lang="en">Man, 54</text>
-    </card>
-    <card id="m59" tags="male adult">
-      <text lang="ru">Мужчина, 59 лет</text>
-      <text lang="en">Man, 59</text>
-    </card>
-    <card id="m62" tags="male elderly">
-      <text lang="ru">Мужчина, 62 года</text>
-      <text lang="en">Man, 62</text>
-    </card>
-    <card id="m68" tags="male elderly">
-      <text lang="ru">Мужчина, 68 лет</text>
-      <text lang="en">Man, 68</text>
-    </card>
-    <card id="m75" tags="male elderly">
-      <text lang="ru">Мужчина, 75 лет</text>
-      <text lang="en">Man, 75</text>
-    </card>
-    <card id="m88" tags="male elderly">
-      <text lang="ru">Мужчина, 88 лет</text>
-      <text lang="en">Man, 88</text>
+    <card id="m-elderly" tags="male elderly" weight="2">
+      <text lang="ru">Мужчина, {60-90|год|года|лет}</text>
+      <text lang="en">Man, {60-90}</text>
     </card>
   </category>
 

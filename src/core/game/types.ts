@@ -21,6 +21,8 @@ export interface DealtCard {
   category: string
   card: string
   revealed: boolean
+  /** Выпавшие числа для диапазонов в тексте карты ({18-90}). */
+  rolls?: number[]
 }
 
 export interface PlayerState {

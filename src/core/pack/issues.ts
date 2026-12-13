@@ -71,6 +71,8 @@ export const PACK_ISSUE_CODES = [
   'pack.effectNeedsTarget',
   'pack.effectBadTarget',
   'pack.effectNotForEvents',
+  'pack.rangeMismatch',
+  'pack.badRange',
 ] as const
 
 export type PackIssueCode = (typeof PACK_ISSUE_CODES)[number]

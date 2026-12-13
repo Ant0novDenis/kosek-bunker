@@ -92,3 +92,23 @@ describe('assertDealable', () => {
     expect(() => assertDealable(gamePack(), cats, 16)).not.toThrow()
   })
 })
+
+describe('карты-шаблоны с диапазоном', () => {
+  it('выдаются многим игрокам, у каждого своё число в пределах; карт может быть меньше, чем игроков', () => {
+    const p = gamePack()
+    p.categories[0]!.cards = [
+      { id: 'man', text: { ru: 'Мужчина, {18-90|год|года|лет}', en: 'Man, {18-90}' }, tags: ['male'], weight: 1 },
+      { id: 'woman', text: { ru: 'Женщина, {18-90|год|года|лет}', en: 'Woman, {18-90}' }, tags: ['female'], weight: 1 },
+    ]
+    const ids = Array.from({ length: 8 }, (_, i) => `p${i}`)
+    const { hands } = dealHands(p, [p.categories[0]!.id], ids, createRng(seedRng(7)))
+    for (const id of ids) {
+      const c = hands[id]![0]!
+      expect(['man', 'woman']).toContain(c.card)
+      expect(c.rolls).toHaveLength(1)
+      expect(c.rolls![0]).toBeGreaterThanOrEqual(18)
+      expect(c.rolls![0]).toBeLessThanOrEqual(90)
+    }
+    expect(new Set(ids.map((id) => hands[id]![0]!.rolls![0])).size).toBeGreaterThan(1)
+  })
+})

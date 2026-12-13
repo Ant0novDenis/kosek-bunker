@@ -1,3 +1,4 @@
+import { renderLocalized } from '../pack/textTemplate'
 import type { ActionPhase, ActionTarget, EventParticipant, LocalizedText, Pack } from '../pack/types'
 import type { GameEvent, GameState, Phase, RoundResult, TurnState } from './types'
 
@@ -84,8 +85,8 @@ export function viewFor(state: GameState, viewer: Viewer, pack: Pack): GameView 
   const isLeader = viewer.kind === 'leader' && state.settings.leaderMode
   const ownId = viewer.kind === 'player' ? viewer.id : undefined
   const allOpen = state.phase === 'ended' || state.phase === 'final'
-  const text = (category: string, card: string): LocalizedText =>
-    pack.categories.find((c) => c.id === category)?.cards.find((k) => k.id === card)?.text ?? { en: card }
+  const text = (category: string, card: string, rolls?: number[]): LocalizedText =>
+    renderLocalized(pack.categories.find((c) => c.id === category)?.cards.find((k) => k.id === card)?.text ?? { en: card }, rolls)
 
   const votes = state.vote?.votes ?? {}
   const voting = state.phase === 'voting' || state.phase === 'revote'
@@ -99,7 +100,7 @@ export function viewFor(state: GameState, viewer: Viewer, pack: Pack): GameView 
         slot,
         category: c.category,
         revealed: c.revealed,
-        ...(c.revealed || canSee ? { card: { id: c.card, text: text(c.category, c.card) } } : {}),
+        ...(c.revealed || canSee ? { card: { id: c.card, text: text(c.category, c.card, c.rolls) } } : {}),
       })),
     }
     if (p.exiledInRound !== undefined) vp.exiledInRound = p.exiledInRound
@@ -162,7 +163,7 @@ export function viewFor(state: GameState, viewer: Viewer, pack: Pack): GameView 
   }
   if (isLeader) {
     view.leaderOptions = Object.fromEntries(
-      state.categories.map((id) => [id, (pack.categories.find((c) => c.id === id)?.cards ?? []).map((k) => ({ id: k.id, text: k.text }))]),
+      state.categories.map((id) => [id, (pack.categories.find((c) => c.id === id)?.cards ?? []).map((k) => ({ id: k.id, text: renderLocalized(k.text) }))]),
     )
   }
   const me = ownId !== undefined ? state.players.find((p) => p.id === ownId) : undefined

@@ -42,8 +42,18 @@ describe('стандартный пак', () => {
     expect(pack.categories.every((c) => c.perPlayer === 1)).toBe(true)
   })
 
-  it('в каждой категории 30–42 карты и хватает на 16 игроков', () => {
-    for (const c of pack.categories) {
+  it('«Пол» — карты-шаблоны с возрастом: мужчины и женщины, 18–90 лет, возрастные теги', () => {
+    const bio = pack.categories.find((c) => c.id === 'biology')!
+    expect(bio.cards.map((k) => k.text.ru)).toEqual([
+      'Женщина, {18-29|год|года|лет}', 'Женщина, {30-59|год|года|лет}', 'Женщина, {60-90|год|года|лет}',
+      'Мужчина, {18-29|год|года|лет}', 'Мужчина, {30-59|год|года|лет}', 'Мужчина, {60-90|год|года|лет}',
+    ])
+    expect(bio.cards.map((k) => k.tags.join(' '))).toEqual(['female young', 'female adult', 'female elderly', 'male young', 'male adult', 'male elderly'])
+    expect(bio.cards.every((k) => /^(Woman|Man), \{\d+-\d+\}$/.test(k.text.en!))).toBe(true)
+  })
+
+  it('в каждой обычной категории 30–42 карты и хватает на 16 игроков', () => {
+    for (const c of pack.categories.filter((x) => x.id !== 'biology')) {
       expect(c.cards.length, c.id).toBeGreaterThanOrEqual(Math.max(30, 16 * c.perPlayer))
       expect(c.cards.length, c.id).toBeLessThanOrEqual(42)
     }

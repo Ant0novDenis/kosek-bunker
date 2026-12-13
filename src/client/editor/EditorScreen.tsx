@@ -5,6 +5,7 @@ import { dealHands } from '@core/game/deal'
 import { createRng, seedRng } from '@core/game/rng'
 import type { PackIssue } from '@core/pack/issues'
 import type { Pack } from '@core/pack/types'
+import { renderLocalized } from '@core/pack/textTemplate'
 import { validatePack } from '@core/pack/validate'
 import { getBridge } from '../bridge'
 import { IssueList } from '../packs/IssueList'
@@ -95,6 +96,8 @@ export function EditorScreen({ packId }: { packId?: string }) {
     else if ('message' in r) setNotice({ kind: 'error', text: t('packs.actionFailed', { reason: r.message }) })
   }
 
+  const langs = pack.languages
+  const editLang = editLangChoice && langs.includes(editLangChoice) ? editLangChoice : langs.includes(i18n.language) ? i18n.language : langs[0]!
   const testCharacter = () => {
     try {
       const cats = pack.categories.map((c) => c.id)
@@ -103,7 +106,8 @@ export function EditorScreen({ packId }: { packId?: string }) {
         hands['preview']!.map((d) => {
           const c = pack.categories.find((x) => x.id === d.category)!
           const card = c.cards.find((k) => k.id === d.card)!
-          return { category: c.name[pack.languages[0]!] || c.id, text: card.text[pack.languages[0]!] || card.id }
+          const text = renderLocalized(card.text, d.rolls)
+          return { category: c.name[editLang] || c.name[pack.languages[0]!] || c.id, text: text[editLang] || text[pack.languages[0]!] || card.id }
         }),
       )
     } catch {
@@ -127,8 +131,6 @@ export function EditorScreen({ packId }: { packId?: string }) {
     else setSelection({ kind: 'pack' })
   }
 
-  const langs = pack.languages
-  const editLang = editLangChoice && langs.includes(editLangChoice) ? editLangChoice : langs.includes(i18n.language) ? i18n.language : langs[0]!
   const textInputs = (target: TextTarget, value: Record<string, string> | undefined, label: string, multiline = false) => (
     <div className="lang-inputs">
       {[editLang].map((l) => (
@@ -268,6 +270,7 @@ export function EditorScreen({ packId }: { packId?: string }) {
 
               <h4>{t('editor.cards', { count: sel.cards.length })}</h4>
               <p className="muted small">{t('editor.weightHint')}</p>
+              <p className="muted small">{t('editor.rangeHint')}</p>
               <ol className="editor-cards">
                 {sel.cards.map((card, ki) => (
                   <li

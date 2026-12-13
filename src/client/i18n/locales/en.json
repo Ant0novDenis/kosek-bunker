@@ -110,7 +110,9 @@
       "notEnoughBunkerCards": "The bunker has {{have}} cards, 5 rounds need {{need}}",
       "effectNeedsTarget": "Effect “{{effect}}” needs a target — set target on the card",
       "effectBadTarget": "Effect “{{effect}}” only works with a chosen or random player, not “{{target}}”",
-      "effectNotForEvents": "Effect “{{effect}}” cannot be used in an event — the participant has no counterpart"
+      "effectNotForEvents": "Effect “{{effect}}” cannot be used in an event — the participant has no counterpart",
+      "rangeMismatch": "Number ranges in the card text differ between languages — they must match",
+      "badRange": "Range {{min}}–{{max}}: the start is greater than the end"
     },
     "whereCatastrophe": "catastrophe “{{catastrophe}}”"
   },
@@ -574,7 +576,8 @@
     "requiresHint": "The card goes to a player only if the condition holds (it looks at cards dealt earlier).",
     "remove": "Delete",
     "editLang": "Text language",
-    "weightHint": "Weight is how often a card is drawn compared to others: weight 2 is drawn twice as often as weight 1."
+    "weightHint": "Weight is how often a card is drawn compared to others: weight 2 is drawn twice as often as weight 1.",
+    "rangeHint": "Random number: write {18-90} in the text — each player gets their own number from the range. With word forms: “Man, {60-120|year|years}” → “Man, 61 years”. Such a card can go to several players."
   },
   "actions": {
     "title": "Action cards",

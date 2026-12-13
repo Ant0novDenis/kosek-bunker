@@ -1,3 +1,4 @@
+import { hasRanges, rollRanges } from '../pack/textTemplate'
 import { evaluateCondition, type HeldCard } from '../pack/conditions'
 import type { Card, Pack } from '../pack/types'
 import { GameError } from './errors'
@@ -16,6 +17,7 @@ export function assertDealable(pack: Pack, categories: readonly string[], player
     const cat = pack.categories.find((c) => c.id === id)
     if (!cat) throw new GameError('unknownCategory', { category: id })
     const need = players * cat.perPlayer
+    if (cat.cards.some((k) => hasRanges(k.text))) continue // карты-шаблоны выдаются многократно
     if (cat.cards.length < need) throw new GameError('notEnoughCards', { category: id, have: cat.cards.length, need })
   }
 }
@@ -43,8 +45,10 @@ export function dealHands(pack: Pack, categories: readonly string[], players: re
         const fallback = eligible.length === 0
         if (fallback) eligible = remaining
         const chosen = eligible[weightedIndex(eligible.map((c) => c.weight), rng)]!
-        remaining.splice(remaining.indexOf(chosen), 1)
-        hands[p]!.push({ category: catId, card: chosen.id, revealed: false })
+        // Карта-шаблон с диапазоном ({18-90}) остаётся в колоде: у каждого своё число.
+        const rolls = rollRanges(chosen.text, rng)
+        if (!rolls) remaining.splice(remaining.indexOf(chosen), 1)
+        hands[p]!.push({ category: catId, card: chosen.id, revealed: false, ...(rolls ? { rolls } : {}) })
         if (fallback) fallbacks.push({ player: p, category: catId, card: chosen.id })
       }
     }

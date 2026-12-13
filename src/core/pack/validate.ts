@@ -1,3 +1,4 @@
+import { hasRanges, parseRanges, type RangeSlot } from './textTemplate'
 import type { z } from 'zod'
 import { formatPath, PACK_ISSUE_CODES, type PackIssue, type PackIssueCode } from './issues'
 import { PackSchema } from './schema'
@@ -142,6 +143,13 @@ function checkSemantics(pack: Pack, opts: ValidateOptions, add: Add) {
     for (const l of seenLang) if (!(l in text)) add('warning', 'pack.missingTranslation', path, { lang: l })
     for (const l of Object.keys(text)) if (!seenLang.has(l)) add('warning', 'pack.undeclaredLanguage', [...path, l], { lang: l })
   }
+  /** Диапазоны {min-max} одинаковы во всех языках карты, min ≤ max. */
+  const checkRanges = (text: LocalizedText, path: Path) => {
+    const sig = Object.values(text).map((t) => parseRanges(t))
+    for (const r of sig[0] ?? []) if (r.min > r.max) add('error', 'pack.badRange', path, { min: r.min, max: r.max })
+    const key = (rs: RangeSlot[]) => rs.map((r) => `${r.min}-${r.max}`).join(',')
+    if (sig.some((rs) => key(rs) !== key(sig[0]!))) add('error', 'pack.rangeMismatch', path, {})
+  }
   checkText(pack.name, ['name'])
   checkText(pack.description, ['description'])
 
@@ -229,7 +237,7 @@ function checkSemantics(pack: Pack, opts: ValidateOptions, add: Add) {
     if (cat.cards.length === 0) add('error', 'pack.emptyCategory', cpath, { id: cat.id })
     else {
       const need = PACK_LIMITS.maxPlayers * cat.perPlayer
-      if (cat.cards.length < need) add('warning', 'pack.notEnoughCards', cpath, { id: cat.id, have: cat.cards.length, need })
+      if (cat.cards.length < need && !cat.cards.some((k) => hasRanges(k.text))) add('warning', 'pack.notEnoughCards', cpath, { id: cat.id, have: cat.cards.length, need })
     }
     const seenCard = new Set<string>()
     cat.cards.forEach((card, ki) => {
@@ -237,6 +245,7 @@ function checkSemantics(pack: Pack, opts: ValidateOptions, add: Add) {
       if (seenCard.has(card.id)) add('error', 'pack.duplicateId', [...kpath, 'id'], { id: card.id, kind: 'card' })
       seenCard.add(card.id)
       checkText(card.text, [...kpath, 'text'])
+      checkRanges(card.text, [...kpath, 'text'])
       if (new Set(card.tags).size !== card.tags.length) add('warning', 'pack.duplicateTag', [...kpath, 'tags'])
       if (card.image && opts.images && !opts.images.has(card.image))
         add('warning', 'pack.missingImage', [...kpath, 'image'], { file: card.image })

@@ -123,3 +123,17 @@ describe('viewFor — катастрофа, бункер, подсказки в�
     expect(viewFor(s, { kind: 'player', id: 'p1' }, pack).leaderOptions).toBeUndefined()
   })
 })
+
+describe('проекция: карты с диапазоном', () => {
+  it('в тексте карты — выпавшее число', () => {
+    const pack = gamePack()
+    for (const k of pack.categories[0]!.cards) k.text = { ru: 'Мужчина, {18-90|год|года|лет}', en: 'Man, {18-90}' }
+    const s = newGame(4, {}, 1, pack)
+    const owner = s.players[0]!
+    const slot = owner.hand.find((c) => c.category === pack.categories[0]!.id)!
+    const v = viewFor(s, { kind: 'player', id: owner.id }, pack)
+    const shown = v.players.find((p) => p.id === owner.id)!.cards.find((c) => c.slot === owner.hand.indexOf(slot))!.card!.text
+    expect(shown.ru).toMatch(new RegExp(`^Мужчина, ${slot.rolls![0]} (год|года|лет)$`))
+    expect(shown.en).toBe(`Man, ${slot.rolls![0]}`)
+  })
+})

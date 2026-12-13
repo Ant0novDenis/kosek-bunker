@@ -390,3 +390,19 @@ describe('validatePack — события', () => {
     expect(find(r.issues, 'pack.unknownCategory')).toMatchObject({ params: { id: 'nope' } })
   })
 })
+
+describe('validatePack — диапазоны в тексте', () => {
+  it('диапазоны должны совпадать во всех языках; min ≤ max', () => {
+    const p = clone(minimalPack())
+    p.categories[0]!.cards[0]!.text = { ru: 'Мужчина, {18-90|год|года|лет}', en: 'Man, {18-80}' }
+    p.categories[0]!.cards[1]!.text = { ru: 'Рост {200-150} см', en: 'Height {200-150} cm' }
+    const r = validatePack(p)
+    expect(find(r.issues, 'pack.rangeMismatch')).toMatchObject({ path: ['categories', 0, 'cards', 0, 'text'] })
+    expect(find(r.issues, 'pack.badRange')).toMatchObject({ params: { min: 200, max: 150 } })
+  })
+  it('карт-шаблонов может быть меньше, чем нужно игрокам — нет предупреждения о нехватке', () => {
+    const p = clone(minimalPack())
+    p.categories[0]!.cards = [{ id: 'man', text: { ru: 'Мужчина, {18-90}', en: 'Man, {18-90}' }, tags: [], weight: 1 }]
+    expect(validatePack(p).issues.filter((i) => i.code === 'pack.notEnoughCards' && i.path[1] === 0)).toEqual([])
+  })
+})

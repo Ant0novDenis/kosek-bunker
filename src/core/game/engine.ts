@@ -1,3 +1,4 @@
+import { hasRanges, rollRanges } from '../pack/textTemplate'
 import { evaluateCondition, type HeldCard } from '../pack/conditions'
 import type { Effect, Pack } from '../pack/types'
 import { dealHands } from './deal'
@@ -5,7 +6,7 @@ import { GameError } from './errors'
 import { createRng, seedRng, shuffle, weightedIndex, type Rng } from './rng'
 import { computeSchedule, MAX_PLAYERS, MIN_PLAYERS } from './schedule'
 import type { GameSettings } from './settings'
-import { GAME_STATE_FORMAT, type Actor, type GameAction, type GameEvent, type GameState, type Phase, type PlayerState } from './types'
+import { GAME_STATE_FORMAT, type Actor, type DealtCard, type GameAction, type GameEvent, type GameState, type Phase, type PlayerState } from './types'
 
 export interface CreateGameParams {
   id: string
@@ -763,7 +764,7 @@ function useAction(ctx: Ctx, actor: Actor, index: number, targetId?: string) {
 function deckOf(ctx: Ctx, category: string, tag?: string) {
   const s = ctx.s
   const used = new Set([...s.players.flatMap((p) => p.hand.map((c) => `${c.category}/${c.card}`)), ...(s.discarded ?? [])])
-  const all = (ctx.env.pack.categories.find((c) => c.id === category)?.cards ?? []).filter((k) => !used.has(`${category}/${k.id}`))
+  const all = (ctx.env.pack.categories.find((c) => c.id === category)?.cards ?? []).filter((k) => hasRanges(k.text) || !used.has(`${category}/${k.id}`))
   const tagged = tag ? all.filter((k) => k.tags.includes(tag)) : all
   return tagged.length ? tagged : all
 }
@@ -772,6 +773,15 @@ function drawCard(ctx: Ctx, category: string, tag?: string): string | undefined 
   const deck = deckOf(ctx, category, tag)
   if (deck.length === 0) return undefined
   return deck[weightedIndex(deck.map((k) => k.weight), ctx.rng)]!.id
+}
+
+/** Положить в слот другую карту; у карты-шаблона — новые числа. */
+function setCard(ctx: Ctx, dealt: DealtCard, cardId: string) {
+  dealt.card = cardId
+  const k = ctx.env.pack.categories.find((c) => c.id === dealt.category)?.cards.find((x) => x.id === cardId)
+  const rolls = k ? rollRanges(k.text, ctx.rng) : undefined
+  if (rolls) dealt.rolls = rolls
+  else delete dealt.rolls
 }
 
 function discard(ctx: Ctx, category: string, card: string) {
@@ -789,6 +799,8 @@ function applyEffect(ctx: Ctx, e: Effect, actorId: string, targets: string[]) {
         if (!a || !b) continue
         ;[a.card, b.card] = [b.card, a.card]
         ;[a.revealed, b.revealed] = [b.revealed, a.revealed]
+        ;[a.rolls, b.rolls] = [b.rolls, a.rolls]
+        for (const x of [a, b]) if (x.rolls === undefined) delete x.rolls
         emit(ctx, { type: 'cardsSwapped', players: [actorId, t], category: e.category })
       }
       return
@@ -807,7 +819,7 @@ function applyEffect(ctx: Ctx, e: Effect, actorId: string, targets: string[]) {
         const next = c && drawCard(ctx, e.category, e.tag)
         if (!c || !next) continue
         discard(ctx, e.category, c.card)
-        c.card = next
+        setCard(ctx, c, next)
         emit(ctx, { type: 'cardReplaced', player: t, category: e.category })
       }
       return
@@ -819,9 +831,11 @@ function applyEffect(ctx: Ctx, e: Effect, actorId: string, targets: string[]) {
         discard(ctx, e.category, mine.card)
         mine.card = theirs.card
         mine.revealed = theirs.revealed
+        if (theirs.rolls) mine.rolls = theirs.rolls
+        else delete mine.rolls
         const fresh = drawCard(ctx, e.category)
         if (fresh) {
-          theirs.card = fresh
+          setCard(ctx, theirs, fresh)
           theirs.revealed = false
         }
         emit(ctx, { type: 'cardsSwapped', players: [actorId, t], category: e.category })
@@ -829,8 +843,14 @@ function applyEffect(ctx: Ctx, e: Effect, actorId: string, targets: string[]) {
       return
     case 'shuffleCategory': {
       const slots = aliveIds(s).map((id) => slotOf(id, e.category)).filter((x): x is NonNullable<typeof x> => !!x)
-      const mixed = shuffle(slots.map((x) => ({ card: x.card, revealed: x.revealed })), ctx.rng)
-      slots.forEach((x, i) => Object.assign(x, mixed[i]))
+      const mixed = shuffle(slots.map((x) => ({ card: x.card, revealed: x.revealed, rolls: x.rolls })), ctx.rng)
+      slots.forEach((x, i) => {
+        const m = mixed[i]!
+        x.card = m.card
+        x.revealed = m.revealed
+        if (m.rolls) x.rolls = m.rolls
+        else delete x.rolls
+      })
       emit(ctx, { type: 'categoryShuffled', category: e.category })
       return
     }
@@ -900,7 +920,7 @@ function editCard(ctx: Ctx, actor: Actor, playerId: string, slot: number, cardId
   const dealt = findPlayer(s, playerId).hand[slot] ?? fail('badSlot', { slot })
   const cat = ctx.env.pack.categories.find((c) => c.id === dealt.category)
   if (!cat?.cards.some((c) => c.id === cardId)) fail('unknownCard', { category: dealt.category, card: cardId })
-  dealt.card = cardId
+  setCard(ctx, dealt, cardId)
   emit(ctx, { type: 'cardEdited', player: playerId, slot, category: dealt.category })
 }
 

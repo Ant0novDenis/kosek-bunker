@@ -30,6 +30,48 @@ export function GameScreen() {
   const myId = view.viewer.kind === 'player' ? view.viewer.id : undefined
   const alive = view.players.filter((p) => p.status === 'alive').length
 
+  const service = (
+    <>
+      {(you?.isHost || you?.role === 'leader') && (
+        <details className="panel">
+          <summary>{t('game.participants')}</summary>
+          <MembersPanel />
+        </details>
+      )}
+      {isHostWindow && bridge?.saves && view.phase !== 'ended' && (
+        <div className="row">
+          <button
+            onClick={() =>
+              void bridge.saves.exportFile().then((r) => {
+                if (r.ok) setExported(t('saves.exported', { path: r.path }))
+              })
+            }
+          >
+            {t('saves.export')}
+          </button>
+          {exported && <span className="muted small">{exported}</span>}
+        </div>
+      )}
+      {you?.isHost && (
+        <div className="row">
+          {confirmLobby ? (
+            <>
+              <span>{t('game.confirmToLobby')}</span>
+              <button className="danger" onClick={() => getSession().getState().send({ type: 'backToLobby' })}>
+                {t('lobby.yes')}
+              </button>
+              <button onClick={() => setConfirmLobby(false)}>{t('lobby.no')}</button>
+            </>
+          ) : (
+            <button onClick={() => (view.phase === 'ended' ? getSession().getState().send({ type: 'backToLobby' }) : setConfirmLobby(true))}>
+              {view.phase === 'ended' ? t('game.toLobby') : t('game.endGame')}
+            </button>
+          )}
+        </div>
+      )}
+    </>
+  )
+
   return (
     <div className="game">
       <header className="game-header panel">
@@ -44,58 +86,41 @@ export function GameScreen() {
         <Timer {...(view.deadline !== undefined ? { deadline: view.deadline } : {})} />
       </header>
 
-      {classic && <TablePanel view={view} lobby={lobby} {...(myId ? { myId } : {})} />}
-
-      <div className="game-grid">
-        <div className="game-main">
+      {classic ? (
+        <>
           <PhasePanel view={view} you={you} />
           <FinalPanel view={view} />
-          {myId ? <MyCards view={view} myId={myId} /> : <p className="muted small">{t('game.spectating')}</p>}
-          {myId && <ActionsPanel view={view} myId={myId} />}
-          <WorldPanel view={view} />
-        </div>
-        <div className="game-side">
-          {!classic && <TablePanel view={view} lobby={lobby} {...(myId ? { myId } : {})} />}
-          <LogPanel view={view} />
-          {(you?.isHost || you?.role === 'leader') && (
-            <details className="panel">
-              <summary>{t('game.participants')}</summary>
-              <MembersPanel />
-            </details>
-          )}
-          {isHostWindow && bridge?.saves && view.phase !== 'ended' && (
-            <div className="row">
-              <button
-                onClick={() =>
-                  void bridge.saves.exportFile().then((r) => {
-                    if (r.ok) setExported(t('saves.exported', { path: r.path }))
-                  })
-                }
-              >
-                {t('saves.export')}
-              </button>
-              {exported && <span className="muted small">{exported}</span>}
+          <TablePanel view={view} lobby={lobby} {...(myId ? { myId } : {})} />
+          <div className="game-grid">
+            <div className="game-main">
+              {myId ? <MyCards view={view} myId={myId} /> : <p className="muted small">{t('game.spectating')}</p>}
             </div>
-          )}
-          {you?.isHost && (
-            <div className="row">
-              {confirmLobby ? (
-                <>
-                  <span>{t('game.confirmToLobby')}</span>
-                  <button className="danger" onClick={() => getSession().getState().send({ type: 'backToLobby' })}>
-                    {t('lobby.yes')}
-                  </button>
-                  <button onClick={() => setConfirmLobby(false)}>{t('lobby.no')}</button>
-                </>
-              ) : (
-                <button onClick={() => (view.phase === 'ended' ? getSession().getState().send({ type: 'backToLobby' }) : setConfirmLobby(true))}>
-                  {view.phase === 'ended' ? t('game.toLobby') : t('game.endGame')}
-                </button>
-              )}
+            <div className="game-side">
+              {myId && <ActionsPanel view={view} myId={myId} />}
+              <WorldPanel view={view} />
             </div>
-          )}
+          </div>
+          <div className="game-service">
+            <LogPanel view={view} />
+            {service}
+          </div>
+        </>
+      ) : (
+        <div className="game-grid">
+          <div className="game-main">
+            <PhasePanel view={view} you={you} />
+            <FinalPanel view={view} />
+            {myId ? <MyCards view={view} myId={myId} /> : <p className="muted small">{t('game.spectating')}</p>}
+            {myId && <ActionsPanel view={view} myId={myId} />}
+            <WorldPanel view={view} />
+          </div>
+          <div className="game-side">
+            <TablePanel view={view} lobby={lobby} {...(myId ? { myId } : {})} />
+            <LogPanel view={view} />
+            {service}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }

@@ -357,3 +357,4 @@ details.requires summary { cursor: pointer; color: var(--muted); font-size: 0.9r
 .classic-table td.who { min-width: 150px; }
 .classic-table td { min-width: 110px; }
 .game > * { min-width: 0; }
+.game-service { display: grid; gap: 12px; margin-top: 4px; padding-top: 12px; border-top: 1px dashed var(--border); }

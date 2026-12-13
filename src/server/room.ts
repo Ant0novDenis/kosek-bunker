@@ -424,6 +424,7 @@ export class Room {
 
   private onAction(me: MemberRec, action: GameAction) {
     if (!this.game) deny('notInGame')
+    if (action.type === 'next' && this.dummyReveal() && action.step !== undefined) action = { ...action, step: this.game!.step }
     this.applyGame(actorFor(me, action), action)
     this.afterChange()
   }
@@ -448,6 +449,29 @@ export class Room {
     for (const ev of r.events) {
       if (ev.type === 'gameEnded' || ev.type === 'exiled' || ev.type === 'kicked') this.log.info(`событие партии: ${ev.type}`, { game: game.id, event: ev })
       else this.log.debug(`событие партии: ${ev.type}`, { game: game.id, event: ev })
+    }
+  }
+
+  /**
+   * Ход пустышки закрывают кнопкой или таймером — пусть она сначала откроет одну карту:
+   * обязательную в этом раунде, иначе первую скрытую. Возвращает, открыла ли.
+   */
+  private dummyReveal(): boolean {
+    const g = this.game
+    if (!g || g.phase !== 'turns' || !g.turn || g.turn.purpose !== 'reveal') return false
+    const id = g.turn.order[g.turn.index]
+    if (!id || !this.members.find((m) => m.id === id)?.dummy) return false
+    const hand = g.players.find((p) => p.id === id)?.hand ?? []
+    const must = g.turn.must[0]
+    if (must === undefined && g.turn.free === 0) return false
+    const slot = hand.findIndex((c) => !c.revealed && (must === undefined || c.category === must))
+    if (slot < 0) return false
+    try {
+      this.applyGame({ kind: 'player', id }, { type: 'reveal', slot })
+      return true
+    } catch (e) {
+      this.log.debug('пустышка не открыла карту', { err: e })
+      return false
     }
   }
 
@@ -482,7 +506,8 @@ export class Room {
     delete this.cancelTimer
     if (!this.game || this.game.step !== step) return
     try {
-      this.applyGame({ kind: 'system' }, { type: 'next', step })
+      this.dummyReveal()
+      this.applyGame({ kind: 'system' }, { type: 'next', step: this.game.step })
     } catch (e) {
       if (e instanceof GameError) this.log.debug('таймер: действие не применено', { code: e.code })
       else this.log.error('ошибка при срабатывании таймера', { err: e, step })

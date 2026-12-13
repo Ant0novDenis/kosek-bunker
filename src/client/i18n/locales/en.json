@@ -264,7 +264,7 @@
     "tieLeader": "Game master decides",
     "actionCards": "Action cards",
     "threats": "Final with threats",
-    "disconnectedWait": "Wait for an offline player's vote, seconds",
+    "disconnectedWait": "Wait for an offline player’s vote, sec",
     "presets": "Saved settings",
     "presetLoad": "Load",
     "presetSave": "Save as…",
@@ -275,7 +275,8 @@
     "perPlayerPrefix": "count:",
     "perPlayerSuffix": "each",
     "presetsHint": "Save the current settings under a name to switch them on later with one “Load” click.",
-    "events": "Events and trials"
+    "events": "Events and trials",
+    "disconnectedWaitHint": "If everyone online has voted but an alive player is disconnected, wait this many seconds for them to return. Then voting closes and their vote counts as an abstention. 0 — don’t wait. Dummy test players also count as offline."
   },
   "serverErrors": {
     "badMessage": "The server did not understand the request.",

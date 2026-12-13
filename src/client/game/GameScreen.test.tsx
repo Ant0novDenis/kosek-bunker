@@ -206,6 +206,29 @@ describe('GameScreen: карты действий и финал', () => {
 
 describe('вид «Классика»', () => {
   afterEach(() => useLook.getState().setLook('shelter'))
+  it('порядок: ход и управление над столом, стол, карты действий, редкое (журнал, участники, завершить) — внизу', () => {
+    useLook.getState().setLook('classic')
+    useTestPack(actionPack())
+    pack = actionPack()
+    const s = act(newGame(4, { actionCards: { enabled: true, perPlayer: 2 } }, 1, pack), HOST, { type: 'next' })
+    const { container } = render(<GameScreen />)
+    show(s, { kind: 'player', id: 'p1' }, { memberId: 'p1', isHost: true })
+    const order = ['.phase', '.classic-table', '.actions', '.my-cards', '.log', '.game-service'].map((sel) => {
+      const el = container.querySelector(sel)
+      expect([sel, !!el]).toEqual([sel, true])
+      return el!
+    })
+    const before = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(before(order[0]!, order[1]!)).toBe(true)
+    expect(before(order[1]!, order[2]!)).toBe(true)
+    expect(before(order[1]!, order[3]!)).toBe(true)
+    expect(before(order[2]!, order[4]!)).toBe(true)
+    expect(before(order[3]!, order[4]!)).toBe(true)
+    expect(order[5]!.contains(order[4]!)).toBe(true)
+    expect(within(order[5] as HTMLElement).getByRole('button', { name: 'Завершить партию' })).toBeTruthy()
+    pack = gamePack()
+    useTestPack(pack)
+  })
   it('стол — таблица: строки игроков, столбцы категорий; скрытые карты скрыты', () => {
     useLook.getState().setLook('classic')
     expect(document.documentElement.dataset['look']).toBe('classic')

@@ -165,6 +165,7 @@ export function SettingsPanel() {
         </div>
 
         <NumberField label={t('gs.disconnectedWait')} value={s.disconnectedVoteWait} min={0} max={3600} disabled={!editable} onCommit={(v) => patch({ disconnectedVoteWait: v })} />
+        <p className="muted small">{t('gs.disconnectedWaitHint')}</p>
       </fieldset>
 
       {editable && isHostWindow && getBridge()?.presets && <Presets settings={s} onLoad={(p) => patch(p)} />}

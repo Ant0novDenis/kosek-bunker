@@ -10,7 +10,8 @@ import { getSession, sameOriginWsUrl } from './net/sessionStore'
 import { useNav } from './state/nav'
 import { Decor } from './profile/Decor'
 import { initLook } from './theme/lookStore'
-import { initTheme } from './theme/themeStore'
+import { GALLERY } from './theme/gallery'
+import { initTheme, useTheme } from './theme/themeStore'
 import './styles.css'
 
 /** Окно приложения (есть мост) или браузер, открывший страницу хоста. */
@@ -33,7 +34,7 @@ function sendReport(report: ClientErrorReport) {
 
 const errors = installGlobalErrorHandlers(window, sendReport)
 initTheme()
-initLook()
+initLook(() => useTheme.getState().setCustom({ ...GALLERY.find((g) => g.id === 'orange')!.input }))
 
 if (mode === 'remote') getSession().getState().connect(sameOriginWsUrl())
 if (mode === 'screen') getSession().getState().connect(sameOriginWsUrl(), { screen: true })

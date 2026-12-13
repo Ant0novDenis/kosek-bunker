@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { initI18n } from '../i18n'
 import { ThemeSection } from './ThemeSection'
@@ -65,6 +65,7 @@ function i18nName(id: string) {
 
 describe('вид интерфейса', () => {
   it('«Классика» включает оранжево-тёмную палитру и запоминается; «Убежище» возвращает', () => {
+    useLook.getState().setLook('shelter')
     render(<ThemeSection />)
     fireEvent.click(screen.getByLabelText('Классика'))
     expect(useLook.getState().look).toBe('classic')
@@ -72,5 +73,22 @@ describe('вид интерфейса', () => {
     expect(useTheme.getState().custom).toEqual(GALLERY.find((g) => g.id === 'orange')!.input)
     fireEvent.click(screen.getByLabelText('Убежище'))
     expect(document.documentElement.dataset['look']).toBe('shelter')
+  })
+})
+
+describe('вид по умолчанию', () => {
+  it('на новом устройстве — «Классика» с оранжевой палитрой; если тема уже выбрана — палитру не трогаем', async () => {
+    localStorage.clear()
+    vi.resetModules()
+    const fresh = await import('./lookStore')
+    expect(fresh.useLook.getState().look).toBe('classic')
+    const applyPalette = vi.fn()
+    fresh.initLook(applyPalette)
+    expect(applyPalette).toHaveBeenCalledOnce()
+    expect(document.documentElement.dataset['look']).toBe('classic')
+    localStorage.setItem('kb.theme', '{}')
+    const again = vi.fn()
+    fresh.initLook(again)
+    expect(again).not.toHaveBeenCalled()
   })
 })

@@ -273,6 +273,29 @@ describe('лобби: роли и права', () => {
     expect(host.last('error')).toMatchObject({ code: 'notInLobby' })
   })
 
+  it('«завершить ход за игрока» у пустышки сначала открывает одну карту — обязательную, если есть', () => {
+    const { host } = lobbyWith(1)
+    for (let i = 0; i < 3; i++) send(host, { type: 'addDummy' })
+    send(host, { type: 'start' })
+    send(host, { type: 'action', action: { type: 'next' } })
+    const dummyIds = new Set(host.state.lobby.members.filter((m) => m.dummy).map((m) => m.id))
+    let checked = 0
+    for (let guard = 0; guard < 10 && checked < 3; guard++) {
+      const g = host.state.game!
+      if (g.phase !== 'turns') break
+      const speaker = g.turn!.speaker!
+      const must = g.turn!.must
+      const before = g.players.find((p) => p.id === speaker)!.cards.filter((c) => c.revealed).length
+      send(host, { type: 'action', action: { type: 'next' } })
+      if (!dummyIds.has(speaker)) continue
+      const opened = host.state.game!.players.find((p) => p.id === speaker)!.cards.filter((c) => c.revealed)
+      expect(opened.length).toBe(before + 1)
+      if (must.length > 0) expect(opened.map((c) => c.category)).toContain(must[0])
+      checked++
+    }
+    expect(checked).toBe(3)
+  })
+
   it('аватар: при входе и при смене профиля виден всем; неверный — отклоняется', () => {
     const a = new FakeConn('av')
     room.connect(a)

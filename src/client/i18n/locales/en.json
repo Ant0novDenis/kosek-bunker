@@ -147,7 +147,11 @@
     "issuesErrors": "Errors",
     "issuesWarnings": "Warnings",
     "moreIssues": "…and {{count}} more",
-    "desktopOnly": "Packs are stored and edited in the host's desktop app."
+    "desktopOnly": "Packs are stored and edited in the host's desktop app.",
+    "modified": "modified",
+    "restore": "Restore original",
+    "confirmRestore": "Restore “{{name}}” to the original? Your changes will be lost.",
+    "restored": "The pack was restored."
   },
   "create": {
     "title": "Create lobby",
@@ -569,15 +573,15 @@
     "checkErrors": "Errors: {{count}} — cannot save",
     "checkOk": "No errors",
     "goTo": "Go to",
-    "view": "Open",
-    "readOnly": "The built-in pack is open read-only. To change it, make a copy — the original stays as it is.",
-    "copyAndEdit": "Make a copy and edit",
     "requires": "Dealing condition",
     "requiresHint": "The card goes to a player only if the condition holds (it looks at cards dealt earlier).",
     "remove": "Delete",
     "editLang": "Text language",
     "weightHint": "Weight is how often a card is drawn compared to others: weight 2 is drawn twice as often as weight 1.",
-    "rangeHint": "Random number: write {18-90} in the text — each player gets their own number from the range. With word forms: “Man, {60-120|year|years}” → “Man, 61 years”. Such a card can go to several players."
+    "rangeHint": "Random number: write {18-90} in the text — each player gets their own number from the range. With word forms: “Man, {60-120|year|years}” → “Man, 61 years”. Such a card can go to several players.",
+    "builtInEdit": "This is a built-in pack. Changes are saved on this computer; you can restore the original from the pack list (“Restore original”). Its id cannot change.",
+    "copyOnly": "Make a copy",
+    "builtInId": "A built-in pack id cannot change"
   },
   "actions": {
     "title": "Action cards",

@@ -78,16 +78,18 @@ describe('EditorScreen', () => {
 })
 
 describe('EditorScreen: просмотр встроенного пака', () => {
-  it('встроенный пак открывается только для чтения; копия открывается для правки', async () => {
+  it('встроенный пак правится на месте: id менять нельзя, сохраняется под своим id; копию сделать тоже можно', async () => {
     packs.list.mockResolvedValue({ packs: [{ id: 'test', builtIn: true }], broken: [] })
     render(<EditorScreen packId="test" />)
-    expect(await screen.findByText(/Встроенный пак открыт для просмотра/)).toBeTruthy()
+    expect(await screen.findByText(/Это встроенный пак/)).toBeTruthy()
+    expect((screen.getByLabelText('id') as HTMLInputElement).matches(':disabled')).toBe(true)
     fireEvent.click(screen.getByRole('button', { name: /Биология/ }))
-    const input = document.querySelector('.editor-main input') as HTMLInputElement
-    expect(input.matches(':disabled')).toBe(true)
-    expect(screen.queryByRole('button', { name: 'Сохранить' })).toBeNull()
-    expect(screen.queryByRole('button', { name: '+ Карта' })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Сделать копию и редактировать' }))
+    fireEvent.click(screen.getByRole('button', { name: '+ Карта' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Отменить' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Сохранить' }))
+    await waitFor(() => expect(packs.save).toHaveBeenCalled())
+    expect(packs.save.mock.calls[0]![1]).toBe('test')
+    fireEvent.click(screen.getByRole('button', { name: 'Сделать копию' }))
     await waitFor(() => expect(packs.duplicate).toHaveBeenCalledWith('test'))
   })
 })
@@ -161,7 +163,7 @@ describe('EditorScreen: копия встроенного пака', () => {
   it('после «Сделать копию» сохраняется именно копия (а не «такой id уже есть»)', async () => {
     packs.list.mockResolvedValue({ packs: [{ id: 'test', builtIn: true }], broken: [] })
     const { rerender } = render(<EditorScreen packId="test" />)
-    await screen.findByRole('button', { name: 'Сделать копию и редактировать' })
+    await screen.findByRole('button', { name: 'Сделать копию' })
     packs.list.mockResolvedValue({ packs: [{ id: 'test', builtIn: true }, { id: 'test-copy', builtIn: false }], broken: [] })
     packs.get.mockResolvedValue({ ...minimalPack(), id: 'test-copy' })
     rerender(<EditorScreen packId="test-copy" />)

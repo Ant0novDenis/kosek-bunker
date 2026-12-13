@@ -163,8 +163,24 @@ describe('PackStore.savePack (редактор)', () => {
     const bad = userPack('bad')
     bad.categories[0]!.cards = []
     expect(s.savePack(bad)).toMatchObject({ ok: false, reason: 'invalid' })
-    expect(s.savePack(userPack('standard'))).toMatchObject({ ok: false, reason: 'builtIn' })
+    expect(s.savePack(userPack('taken2'), 'standard')).toMatchObject({ ok: false, reason: 'builtIn' }) // встроенный не переименовать
     s.savePack(userPack('taken'))
     expect(s.savePack(userPack('taken'), 'other')).toMatchObject({ ok: false, reason: 'exists' })
+  })
+
+  it('встроенный пак можно изменить: правка хранится у пользователя, переживает перезапуск, откатывается', () => {
+    const s = open()
+    const edited = userPack('standard', 'Мой стандартный')
+    expect(s.savePack(edited, 'standard')).toMatchObject({ ok: true })
+    expect(ourFiles(dir)).toEqual(['standard.bunkerpack'])
+    const again = open()
+    expect(again.get('standard')!.pack.name.ru).toBe('Мой стандартный')
+    expect(again.list().packs.filter((p) => p.id === 'standard')).toEqual([expect.objectContaining({ builtIn: true, modified: true })])
+    expect(again.list().broken).toEqual([])
+    again.remove('standard') // «Вернуть исходный»
+    expect(again.get('standard')!.pack.name.ru).toBe('Стандартный')
+    expect(again.list().packs.find((p) => p.id === 'standard')!.modified).toBeUndefined()
+    expect(ourFiles(dir)).toEqual([])
+    expect(() => again.remove('standard')).toThrow() // исходный не удаляется
   })
 })

@@ -9,6 +9,8 @@ export interface PackSummary {
   author?: string
   languages: string[]
   builtIn: boolean
+  /** Встроенный пак изменён пользователем (правка хранится в папке паков, исходный можно вернуть). */
+  modified?: boolean
   categoryCount: number
   cardCount: number
   warningCount: number

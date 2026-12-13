@@ -48,6 +48,8 @@ export function createPackStore(opts: PackStoreOptions): PackStore {
 
   const builtIn = new Map(opts.builtIns.map((b) => [b.pack.id, { bundle: b, warningCount: 0 } as Entry]))
   const user = new Map<string, Entry>()
+  /** Правки встроенных паков: файл в папке паков с id встроенного. */
+  const overrides = new Map<string, Entry>()
   const broken: BrokenPackFile[] = []
 
   // Загрузка папки: битые файлы не мешают остальным.
@@ -60,6 +62,10 @@ export function createPackStore(opts: PackStoreOptions): PackStore {
         continue
       }
       const id = r.bundle.pack.id
+      if (builtIn.has(id) && !overrides.has(id)) {
+        overrides.set(id, { bundle: r.bundle, file, warningCount: r.issues.length })
+        continue
+      }
       if (builtIn.has(id) || user.has(id)) {
         log.warn('пак с таким id уже загружен, файл пропущен', { file, id })
         broken.push({ file, issues: [{ severity: 'error', code: 'pack.duplicateId', path: ['id'], params: { id, kind: 'pack' } }] })
@@ -73,7 +79,7 @@ export function createPackStore(opts: PackStoreOptions): PackStore {
   }
   log.info('паки загружены', { dir: opts.dir, builtIn: builtIn.size, user: user.size, broken: broken.length })
 
-  const entry = (id: string) => builtIn.get(id) ?? user.get(id)
+  const entry = (id: string) => overrides.get(id) ?? builtIn.get(id) ?? user.get(id)
   const mustGet = (id: string) => {
     const e = entry(id)
     if (!e) throw new Error(`pack not found: ${id}`)
@@ -101,7 +107,7 @@ export function createPackStore(opts: PackStoreOptions): PackStore {
       const byName = (a: PackSummary, b: PackSummary) => displayName(a).localeCompare(displayName(b))
       return {
         packs: [
-          ...[...builtIn.values()].map((e) => summarize(e, true)),
+          ...[...builtIn.keys()].map((id) => (overrides.has(id) ? { ...summarize(overrides.get(id)!, true), modified: true } : summarize(builtIn.get(id)!, true))),
           ...[...user.values()].map((e) => summarize(e, false)).sort(byName),
         ],
         broken: [...broken],
@@ -146,7 +152,15 @@ export function createPackStore(opts: PackStoreOptions): PackStore {
     },
 
     remove(id) {
-      if (builtIn.has(id)) throw new Error(`cannot remove built-in pack: ${id}`)
+      if (builtIn.has(id)) {
+        // «Вернуть исходный»: убираем правку, остаётся встроенный пак.
+        const o = overrides.get(id)
+        if (!o) throw new Error(`cannot remove built-in pack: ${id}`)
+        if (o.file) withFsRetry(() => rmSync(join(opts.dir, o.file!), { force: true }))
+        overrides.delete(id)
+        log.info('встроенный пак возвращён к исходному', { id })
+        return
+      }
       const e = user.get(id)
       if (!e) throw new Error(`pack not found: ${id}`)
       if (e.file) withFsRetry(() => rmSync(join(opts.dir, e.file!), { force: true }))
@@ -167,7 +181,15 @@ export function createPackStore(opts: PackStoreOptions): PackStore {
       const r = validatePack(raw)
       if (!r.pack) return { ok: false, reason: 'invalid', issues: r.issues }
       const pack = r.pack
-      if (builtIn.has(pack.id)) return { ok: false, reason: 'builtIn', id: pack.id }
+      if (builtIn.has(pack.id) || (previousId !== undefined && builtIn.has(previousId))) {
+        // Встроенный пак правится на месте (без смены id); правка — файл в папке паков.
+        if (pack.id !== previousId) return { ok: false, reason: 'builtIn', id: pack.id }
+        const prevO = overrides.get(pack.id)
+        const bundle: PackBundle = { pack, images: (prevO ?? builtIn.get(pack.id)!).bundle.images }
+        overrides.set(pack.id, { bundle, file: persist(bundle, prevO?.file), warningCount: r.issues.length })
+        log.info('встроенный пак изменён', { id: pack.id, warnings: r.issues.length })
+        return { ok: true, issues: r.issues }
+      }
       if (pack.id !== previousId && user.has(pack.id) && previousId !== undefined) return { ok: false, reason: 'exists', id: pack.id }
       const prev = user.get(previousId ?? pack.id) ?? user.get(pack.id)
       const bundle: PackBundle = { pack, images: prev?.bundle.images ?? new Map() }

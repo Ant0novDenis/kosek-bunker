@@ -35,7 +35,7 @@ export function EditorScreen({ packId }: { packId?: string }) {
   const [notice, setNotice] = useState<{ kind: 'success' | 'error'; text: string } | null>(null)
   const [draft, setDraft] = useState<Pack | null>(null)
   const [preview, setPreview] = useState<{ category: string; text: string }[] | null>(null)
-  const [readOnly, setReadOnly] = useState(false)
+  const [builtIn, setBuiltIn] = useState(false)
   const cardRefs = useRef(new Map<string, HTMLElement>())
   const key = packId ?? 'new'
 
@@ -48,7 +48,7 @@ export function EditorScreen({ packId }: { packId?: string }) {
       const list = await bridge?.packs.list()
       const pack = packId ? await bridge?.packs.get(packId) : newPack(uniqueId('my-pack', list?.packs.map((p) => p.id) ?? []), [i18n.language === 'en' ? 'en' : 'ru'])
       if (!alive || !pack) return
-      setReadOnly(!!packId && !!list?.packs.find((p) => p.id === packId)?.builtIn)
+      setBuiltIn(!!packId && !!list?.packs.find((p) => p.id === packId)?.builtIn)
       setHistory(createHistory(pack))
       const saved = draftSetting(key).get()
       if (saved && JSON.stringify(saved) !== JSON.stringify(pack)) setDraft(saved)
@@ -150,7 +150,7 @@ export function EditorScreen({ packId }: { packId?: string }) {
   )
 
   const sel = selection.kind === 'category' ? pack.categories[selection.index] : undefined
-  const editable = !readOnly
+  const editable = true
   const copyAndEdit = async () => {
     const r = await bridge.packs.duplicate(pack.id)
     if (r.ok) go({ name: 'editor', packId: r.id })
@@ -183,10 +183,10 @@ export function EditorScreen({ packId }: { packId?: string }) {
           {editable && <button className="primary" disabled={errors > 0} onClick={() => void save()}>{t('editor.save')}</button>}
         </div>
       </header>
-      {readOnly && (
+      {builtIn && (
         <section className="panel notice warning">
-          <p>{t('editor.readOnly')}</p>
-          <button className="primary" onClick={() => void copyAndEdit()}>{t('editor.copyAndEdit')}</button>
+          <p>{t('editor.builtInEdit')}</p>
+          <button onClick={() => void copyAndEdit()}>{t('editor.copyOnly')}</button>
         </section>
       )}
 
@@ -243,12 +243,12 @@ export function EditorScreen({ packId }: { packId?: string }) {
         </nav>
 
         <EditLangContext.Provider value={editLang}>
-        <fieldset className="editor-main" disabled={readOnly}>
+        <fieldset className="editor-main">
           {selection.kind === 'pack' && (
             <section className="panel">
               <h3>{t('editor.packProps')}</h3>
               <div className="row">
-                <label className="field"><span>{t('editor.id')}</span><input value={pack.id} onChange={(e) => apply({ type: 'setMeta', patch: { id: e.target.value } })} /></label>
+                <label className="field"><span>{t('editor.id')}</span><input value={pack.id} disabled={builtIn} title={builtIn ? t('editor.builtInId') : undefined} onChange={(e) => apply({ type: 'setMeta', patch: { id: e.target.value } })} /></label>
                 <label className="field"><span>{t('editor.version')}</span><input value={pack.version} onChange={(e) => apply({ type: 'setMeta', patch: { version: e.target.value } })} /></label>
                 <label className="field"><span>{t('editor.author')}</span><input value={pack.author ?? ''} onChange={(e) => apply({ type: 'setMeta', patch: { author: e.target.value || undefined } })} /></label>
                 <label className="field"><span>{t('editor.languages')}</span><input value={langs.join(' ')} onChange={(e) => apply({ type: 'setMeta', patch: { languages: e.target.value.split(/[\s,]+/).filter(Boolean) } })} /></label>

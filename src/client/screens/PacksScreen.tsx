@@ -145,6 +145,7 @@ function PacksManager({ packs }: { packs: PacksBridge }) {
             <div className="pack-head">
               <strong className="pack-name">{nameOf(p)}</strong>
               {p.builtIn && <span className="badge">{t('packs.builtIn')}</span>}
+              {p.modified && <span className="badge accent">{t('packs.modified')}</span>}
               {p.warningCount > 0 && <span className="badge warning">{t('packs.warnings', { count: p.warningCount })}</span>}
             </div>
             <p className="muted small">
@@ -156,13 +157,13 @@ function PacksManager({ packs }: { packs: PacksBridge }) {
 
             {confirmDelete === p.id ? (
               <div className="row confirm">
-                <span>{t('packs.confirmDelete', { name: nameOf(p) })}</span>
+                <span>{t(p.builtIn ? 'packs.confirmRestore' : 'packs.confirmDelete', { name: nameOf(p) })}</span>
                 <button
                   className="danger"
                   disabled={busy}
                   onClick={() => {
                     setConfirmDelete(null)
-                    void simple(() => packs.remove(p.id), () => t('packs.deleted'))
+                    void simple(() => packs.remove(p.id), () => t(p.builtIn ? 'packs.restored' : 'packs.deleted'))
                   }}
                 >
                   {t('packs.yes')}
@@ -181,8 +182,13 @@ function PacksManager({ packs }: { packs: PacksBridge }) {
                   {t('packs.duplicate')}
                 </button>
                 <button disabled={busy} onClick={() => go({ name: 'editor', packId: p.id })}>
-                  {p.builtIn ? t('editor.view') : t('editor.edit')}
+                  {t('editor.edit')}
                 </button>
+                {p.modified && (
+                  <button disabled={busy} onClick={() => setConfirmDelete(p.id)}>
+                    {t('packs.restore')}
+                  </button>
+                )}
                 {!p.builtIn && (
                   <button className="danger" disabled={busy} onClick={() => setConfirmDelete(p.id)}>
                     {t('packs.delete')}

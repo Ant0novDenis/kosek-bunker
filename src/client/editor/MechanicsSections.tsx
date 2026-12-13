@@ -3,6 +3,7 @@ import { uniqueId, type EditOp, type PathSeg } from '@core/editor/editor'
 import type { ActionCard, ActionPhase, ActionTarget, Effect, LocalizedText, Pack } from '@core/pack/types'
 import { ConditionEditor } from './ConditionEditor'
 import { EffectsEditor } from './EffectsEditor'
+import { useEditLang } from './editLang'
 
 interface Props {
   pack: Pack
@@ -13,14 +14,13 @@ interface Props {
 const empty = (langs: string[]): LocalizedText => Object.fromEntries(langs.map((l) => [l, '']))
 
 /** Поля текста на каждом языке пака по пути. */
-export function LocalizedFields({ pack, apply, path, value, label, multiline }: Props & { path: PathSeg[]; value: LocalizedText | undefined; label: string; multiline?: boolean }) {
+export function LocalizedFields({ apply, path, value, label, multiline }: Props & { path: PathSeg[]; value: LocalizedText | undefined; label: string; multiline?: boolean }) {
+  const lang = useEditLang()
   return (
     <div className="lang-inputs">
-      {pack.languages.map((l) => (
+      {[lang].map((l) => (
         <label key={l} className="field">
-          <span>
-            {label} <span className="badge">{l}</span>
-          </span>
+          <span>{label}</span>
           {multiline ? (
             <textarea rows={3} value={value?.[l] ?? ''} onChange={(e) => apply({ type: 'setAt', path: [...path, l], value: e.target.value })} />
           ) : (

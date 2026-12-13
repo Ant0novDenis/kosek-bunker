@@ -31,7 +31,7 @@ describe('EditorScreen', () => {
     render(<EditorScreen packId="test" />)
     fireEvent.click(await screen.findByRole('button', { name: /Биология/ }))
     const main = document.querySelector('.editor-main') as HTMLElement
-    fireEvent.change(field(main, /Название категории ru/), { target: { value: 'Пол и возраст' } })
+    fireEvent.change(field(main, /Название категории/), { target: { value: 'Пол и возраст' } })
     expect(screen.getByRole('button', { name: /Пол и возраст/ })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: '+ Карта' }))
     expect(screen.getByText('Карты (17)')).toBeTruthy()
@@ -115,7 +115,7 @@ describe('EditorScreen: механики', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Сохранить' }))
     await waitFor(() => expect(packs.save).toHaveBeenCalled())
     const saved = packs.save.mock.calls[0]![0]
-    expect(saved.catastrophes[0]).toMatchObject({ id: 'catastrophe', title: { ru: 'Потоп', en: 'Потоп' } })
+    expect(saved.catastrophes[0]).toMatchObject({ id: 'catastrophe', title: { ru: 'Потоп' } })
     expect(saved.actionCards[0]).toMatchObject({ id: 'action', effects: [{ type: 'revealBunkerCard' }] })
     expect(saved.threats[0]).toMatchObject({ counter: { type: 'hasTag', tag: 'warm' } })
   })
@@ -128,5 +128,31 @@ describe('EditorScreen: механики', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Сохранить' }))
     await waitFor(() => expect(packs.save).toHaveBeenCalled())
     expect(packs.save.mock.calls[0]![0].categories[1].cards[0].requires).toEqual({ type: 'chance', p: 0.5 })
+  })
+})
+
+describe('EditorScreen: один язык на экране', () => {
+  it('у карты одно поле текста — на языке редактирования; язык можно сменить', async () => {
+    render(<EditorScreen packId="test" />)
+    fireEvent.click(await screen.findByRole('button', { name: /Профессия/ }))
+    const card = document.querySelector('.editor-card') as HTMLElement
+    expect(within(card).getAllByLabelText(/Текст/)).toHaveLength(1)
+    expect(within(card).queryByText('en')).toBeNull()
+    fireEvent.change(screen.getByLabelText('Язык текста'), { target: { value: 'en' } })
+    const en = within(document.querySelector('.editor-card') as HTMLElement).getByLabelText(/Текст/) as HTMLInputElement
+    expect(en.value).toBe(minimalPack().categories[1]!.cards[0]!.text.en)
+  })
+
+  it('механики разделы видны сразу под свойствами пака, до категорий', async () => {
+    render(<EditorScreen packId="test" />)
+    const nav = await screen.findByRole('navigation')
+    const items = within(nav).getAllByRole('button').map((b) => b.textContent!.replace(/\d+$/, '').trim())
+    expect(items.indexOf('Бункер')).toBeLessThan(items.findIndex((x) => x.startsWith('Биология')))
+  })
+
+  it('подсказка, что такое вес', async () => {
+    render(<EditorScreen packId="test" />)
+    fireEvent.click(await screen.findByRole('button', { name: /Профессия/ }))
+    expect(screen.getByText(/Вес — как часто карта выпадает/)).toBeTruthy()
   })
 })

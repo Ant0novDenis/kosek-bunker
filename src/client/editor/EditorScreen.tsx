@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { commit, createHistory, newPack, redo, undo, uniqueId, type EditOp, type History, type TextTarget } from '@core/editor/editor'
+import { commit, createHistory, newPack, pruneEmptyTranslations, redo, undo, uniqueId, type EditOp, type History, type TextTarget } from '@core/editor/editor'
 import { dealHands } from '@core/game/deal'
 import { createRng, seedRng } from '@core/game/rng'
 import type { PackIssue } from '@core/pack/issues'
@@ -10,6 +10,7 @@ import { getBridge } from '../bridge'
 import { IssueList } from '../packs/IssueList'
 import { BackButton } from '../screens/BackButton'
 import { ConditionEditor } from './ConditionEditor'
+import { EditLangContext } from './editLang'
 import { ActionCardsSection, BunkerSection, CatastrophesSection, EventsSection, FinaleSection, ThreatsSection } from './MechanicsSections'
 import { useNav } from '../state/nav'
 import { createSetting } from '../storage/localSettings'
@@ -23,7 +24,8 @@ const draftSetting = (id: string) => createSetting<Pack | null>(localStorage, dr
 
 /** Редактор пака v1: свойства, категории, карты. */
 export function EditorScreen({ packId }: { packId?: string }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const [editLangChoice, setEditLang] = useState<string | null>(null)
   const bridge = getBridge()
   const go = useNav((s) => s.go)
   const [history, setHistory] = useState<History | null>(null)
@@ -40,7 +42,7 @@ export function EditorScreen({ packId }: { packId?: string }) {
     let alive = true
     void (async () => {
       const list = await bridge?.packs.list()
-      const pack = packId ? await bridge?.packs.get(packId) : newPack(uniqueId('my-pack', list?.packs.map((p) => p.id) ?? []), ['ru', 'en'])
+      const pack = packId ? await bridge?.packs.get(packId) : newPack(uniqueId('my-pack', list?.packs.map((p) => p.id) ?? []), [i18n.language === 'en' ? 'en' : 'ru'])
       if (!alive || !pack) return
       setReadOnly(!!packId && !!list?.packs.find((p) => p.id === packId)?.builtIn)
       setHistory(createHistory(pack))
@@ -50,7 +52,7 @@ export function EditorScreen({ packId }: { packId?: string }) {
     return () => {
       alive = false
     }
-  }, [bridge, packId, key])
+  }, [bridge, packId, key]) // eslint-disable-line react-hooks/exhaustive-deps -- язык нового пака берём на момент открытия
 
   const apply = useCallback((op: EditOp) => setHistory((h) => (h ? commit(h, op) : h)), [])
   const pack = history?.present
@@ -76,14 +78,14 @@ export function EditorScreen({ packId }: { packId?: string }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const issues = useMemo<PackIssue[]>(() => (pack ? validatePack(pack).issues : []), [pack])
+  const issues = useMemo<PackIssue[]>(() => (pack ? validatePack(pruneEmptyTranslations(pack)).issues : []), [pack])
   const errors = issues.filter((i) => i.severity === 'error').length
 
   if (!bridge) return <main className="screen"><BackButton /><p className="muted">{t('packs.desktopOnly')}</p></main>
   if (!pack || !history) return <main className="screen"><BackButton /><p className="muted">…</p></main>
 
   const save = async () => {
-    const r = await bridge.packs.save(pack, savedId)
+    const r = await bridge.packs.save(pruneEmptyTranslations(pack), savedId)
     if (r.ok) {
       draftSetting(key).set(null)
       setSavedId(pack.id)
@@ -126,13 +128,12 @@ export function EditorScreen({ packId }: { packId?: string }) {
   }
 
   const langs = pack.languages
+  const editLang = editLangChoice && langs.includes(editLangChoice) ? editLangChoice : langs.includes(i18n.language) ? i18n.language : langs[0]!
   const textInputs = (target: TextTarget, value: Record<string, string> | undefined, label: string, multiline = false) => (
     <div className="lang-inputs">
-      {langs.map((l) => (
+      {[editLang].map((l) => (
         <label key={l} className="field">
-          <span>
-            {label} <span className="badge">{l}</span>
-          </span>
+          <span>{label}</span>
           {multiline ? (
             <textarea value={value?.[l] ?? ''} rows={2} onChange={(e) => apply({ type: 'setText', target, lang: l, value: e.target.value })} />
           ) : (
@@ -159,6 +160,18 @@ export function EditorScreen({ packId }: { packId?: string }) {
         </button>
         <strong className="editor-title">{pack.name[langs[0]!] || pack.id}</strong>
         <div className="row">
+          {langs.length > 1 && (
+            <label className="field inline">
+              <span>{t('editor.editLang')}</span>
+              <select value={editLang} onChange={(e) => setEditLang(e.target.value)}>
+                {langs.map((l) => (
+                  <option key={l} value={l}>
+                    {l.toUpperCase()}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           {editable && <button disabled={history.past.length === 0} onClick={() => setHistory(undo(history))}>{t('editor.undo')}</button>}
           {editable && <button disabled={history.future.length === 0} onClick={() => setHistory(redo(history))}>{t('editor.redo')}</button>}
           <button onClick={testCharacter}>{t('editor.testCharacter')}</button>
@@ -196,19 +209,6 @@ export function EditorScreen({ packId }: { packId?: string }) {
       <div className="editor-grid">
         <nav className="panel editor-tree" aria-label={t('editor.structure')}>
           <button className={`tree-item ${selection.kind === 'pack' ? 'on' : ''}`} onClick={() => setSelection({ kind: 'pack' })}>{t('editor.packProps')}</button>
-          <h4>{t('editor.categories')}</h4>
-          <ul>
-            {pack.categories.map((c, i) => (
-              <li key={`${c.id}-${i}`} className="row">
-                <button className={`tree-item ${selection.kind === 'category' && selection.index === i ? 'on' : ''}`} onClick={() => setSelection({ kind: 'category', index: i })}>
-                  {c.name[langs[0]!] || c.id} <span className="muted small">{c.cards.length}</span>
-                </button>
-                {editable && <button aria-label={t('editor.moveUp')} disabled={i === 0} onClick={() => apply({ type: 'moveCategory', index: i, to: i - 1 })}>↑</button>}
-                {editable && <button aria-label={t('editor.moveDown')} disabled={i === pack.categories.length - 1} onClick={() => apply({ type: 'moveCategory', index: i, to: i + 1 })}>↓</button>}
-              </li>
-            ))}
-          </ul>
-          {editable && <button onClick={() => { apply({ type: 'addCategory' }); setSelection({ kind: 'category', index: pack.categories.length }) }}>{t('editor.addCategory')}</button>}
           <h4>{t('mech.heading')}</h4>
           {([
             ['catastrophes', t('mech.catastrophes'), pack.catastrophes?.length ?? 0],
@@ -222,8 +222,22 @@ export function EditorScreen({ packId }: { packId?: string }) {
               {label} <span className="muted small">{count}</span>
             </button>
           ))}
+          <h4>{t('editor.categories')}</h4>
+          <ul>
+            {pack.categories.map((c, i) => (
+              <li key={`${c.id}-${i}`} className="row">
+                <button className={`tree-item ${selection.kind === 'category' && selection.index === i ? 'on' : ''}`} onClick={() => setSelection({ kind: 'category', index: i })}>
+                  {c.name[langs[0]!] || c.id} <span className="muted small">{c.cards.length}</span>
+                </button>
+                {editable && <button aria-label={t('editor.moveUp')} disabled={i === 0} onClick={() => apply({ type: 'moveCategory', index: i, to: i - 1 })}>↑</button>}
+                {editable && <button aria-label={t('editor.moveDown')} disabled={i === pack.categories.length - 1} onClick={() => apply({ type: 'moveCategory', index: i, to: i + 1 })}>↓</button>}
+              </li>
+            ))}
+          </ul>
+          {editable && <button onClick={() => { apply({ type: 'addCategory' }); setSelection({ kind: 'category', index: pack.categories.length }) }}>{t('editor.addCategory')}</button>}
         </nav>
 
+        <EditLangContext.Provider value={editLang}>
         <fieldset className="editor-main" disabled={readOnly}>
           {selection.kind === 'pack' && (
             <section className="panel">
@@ -253,6 +267,7 @@ export function EditorScreen({ packId }: { packId?: string }) {
               {textInputs({ kind: 'categoryName', category: selection.index }, sel.name, t('editor.categoryName'))}
 
               <h4>{t('editor.cards', { count: sel.cards.length })}</h4>
+              <p className="muted small">{t('editor.weightHint')}</p>
               <ol className="editor-cards">
                 {sel.cards.map((card, ki) => (
                   <li
@@ -293,6 +308,7 @@ export function EditorScreen({ packId }: { packId?: string }) {
           {selection.kind === 'finale' && <FinaleSection pack={pack} apply={apply} editable={editable} />}
           {selection.kind === 'events' && <EventsSection pack={pack} apply={apply} editable={editable} />}
         </fieldset>
+        </EditLangContext.Provider>
       </div>
 
       <section className="panel editor-issues">

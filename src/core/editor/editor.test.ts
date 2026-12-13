@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { clone, minimalPack } from '../pack/fixtures'
 import { validatePack } from '../pack/validate'
-import { applyEdit, commit, createHistory, HISTORY_LIMIT, newPack, redo, undo, uniqueId } from './editor'
+import { applyEdit, commit, pruneEmptyTranslations, createHistory, HISTORY_LIMIT, newPack, redo, undo, uniqueId } from './editor'
 
 describe('applyEdit', () => {
   it('не меняет исходный пак', () => {
@@ -156,5 +156,20 @@ describe('общие операции по пути (редактор механ
     let p = applyEdit(minimalPack(), { type: 'setAt', path: ['threats'], value: [{ id: 'a', title: lt('A'), text: lt('a'), counter: { type: 'chance', p: 1 }, weight: 1 }] })
     p = applyEdit(p, { type: 'removeAt', path: ['threats'], index: 0, dropIfEmpty: true })
     expect('threats' in p).toBe(false)
+  })
+})
+
+describe('pruneEmptyTranslations', () => {
+  it('убирает пустые переводы, если есть хотя бы один непустой; полностью пустой текст оставляет', () => {
+    const p = minimalPack()
+    p.categories[0]!.cards[0]!.text = { ru: 'Мужчина', en: '' }
+    p.categories[0]!.cards[1]!.text = { ru: '', en: '' }
+    p.catastrophes = [{ id: 'c', title: { ru: 'Потоп', en: ' ' }, text: { ru: 'Вода', en: 'Water' }, tags: [], weight: 1 }]
+    const out = pruneEmptyTranslations(p)
+    expect(out.categories[0]!.cards[0]!.text).toEqual({ ru: 'Мужчина' })
+    expect(out.categories[0]!.cards[1]!.text).toEqual({ ru: '', en: '' })
+    expect(out.catastrophes![0]!.title).toEqual({ ru: 'Потоп' })
+    expect(out.catastrophes![0]!.text).toEqual({ ru: 'Вода', en: 'Water' })
+    expect(p.categories[0]!.cards[0]!.text.en).toBe('') // исходный пак не меняется
   })
 })

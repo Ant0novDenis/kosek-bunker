@@ -227,3 +227,27 @@ export function redo(h: History): History {
 }
 
 export type { LocalizedText }
+
+/**
+ * Перед проверкой и сохранением: пустые переводы убираются, если у текста есть хотя бы один
+ * непустой язык (недостающий перевод — предупреждение, а не ошибка). Полностью пустой текст
+ * остаётся как есть, чтобы проверка подсказала его заполнить.
+ */
+export function pruneEmptyTranslations(pack: Pack): Pack {
+  const langs = new Set(pack.languages)
+  const isText = (o: Record<string, unknown>) => {
+    const keys = Object.keys(o)
+    return keys.length > 0 && keys.every((k) => langs.has(k) && typeof o[k] === 'string')
+  }
+  const walk = (v: unknown): unknown => {
+    if (Array.isArray(v)) return v.map(walk)
+    if (v === null || typeof v !== 'object') return v
+    const o = v as Record<string, unknown>
+    if (isText(o)) {
+      const filled = Object.entries(o).filter(([, t]) => (t as string).trim() !== '')
+      return filled.length > 0 ? Object.fromEntries(filled) : { ...o }
+    }
+    return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, walk(x)]))
+  }
+  return walk(pack) as Pack
+}

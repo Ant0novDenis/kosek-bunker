@@ -572,7 +572,9 @@
     "copyAndEdit": "Make a copy and edit",
     "requires": "Dealing condition",
     "requiresHint": "The card goes to a player only if the condition holds (it looks at cards dealt earlier).",
-    "remove": "Delete"
+    "remove": "Delete",
+    "editLang": "Text language",
+    "weightHint": "Weight is how often a card is drawn compared to others: weight 2 is drawn twice as often as weight 1."
   },
   "actions": {
     "title": "Action cards",

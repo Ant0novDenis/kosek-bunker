@@ -79,7 +79,7 @@ describe('uniqueId и newPack', () => {
     // у черновика пустые тексты — единственные ошибки, их и покажет панель проверки
     expect(new Set(errors.map((e) => e.code))).toEqual(new Set(['schema.empty']))
     expect(p.id).toBe('my-pack')
-    expect(p.categories).toHaveLength(1)
+    expect(p.categories).toHaveLength(10)
   })
 })
 
@@ -107,5 +107,18 @@ describe('история', () => {
     let h = createHistory(clone(minimalPack()))
     for (let i = 0; i < HISTORY_LIMIT + 20; i++) h = commit(h, { type: 'setMeta', patch: { version: String(i) } })
     expect(h.past.length).toBe(HISTORY_LIMIT)
+  })
+})
+
+describe('newPack со стандартными категориями', () => {
+  it('новый пак сразу содержит десять стандартных категорий (по пустой карте в каждой)', () => {
+    const p = newPack('my', ['ru', 'en'])
+    expect(p.categories.map((c) => c.name.ru)).toEqual([
+      'Пол', 'Телосложение', 'Человеческая черта', 'Профессия', 'Здоровье',
+      'Хобби/Увлечение', 'Фобия/Страх', 'Крупный инвентарь', 'Рюкзак', 'Дополнительное сведение',
+    ])
+    expect(p.categories.find((c) => c.id === 'profession')!.firstRound).toBe(true)
+    expect(p.categories.every((c) => c.cards.length === 1)).toBe(true)
+    expect(p.categories[0]!.name.en).toBe('Sex & age')
   })
 })

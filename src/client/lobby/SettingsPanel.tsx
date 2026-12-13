@@ -7,9 +7,10 @@ import { getSession, useSession } from '../net/sessionStore'
 import { localizedName } from '../screens/PacksScreen'
 
 type Patch = Record<string, unknown>
+const DEFAULT_TIMERS = { speech: 60, discussion: 180, justification: 30, voting: 60 }
 
 /** Число, которое отправляется по уходу фокуса или Enter (не на каждую цифру). */
-function NumberField(props: { label: string; value: number; min: number; max: number; disabled: boolean; onCommit: (v: number) => void }) {
+function NumberField(props: { label: string; suffix?: string; value: number; min: number; max: number; disabled: boolean; onCommit: (v: number) => void }) {
   const [text, setText] = useState(String(props.value))
   useEffect(() => setText(String(props.value)), [props.value])
   const commit = () => {
@@ -31,6 +32,7 @@ function NumberField(props: { label: string; value: number; min: number; max: nu
         onBlur={commit}
         onKeyDown={(e) => e.key === 'Enter' && commit()}
       />
+      {props.suffix && <span>{props.suffix}</span>}
     </label>
   )
 }
@@ -46,6 +48,7 @@ export function SettingsPanel() {
   const pack = lobby.packs.find((p) => p.id === s.packId)
   const hasLeader = lobby.members.some((m) => m.role === 'leader')
   const players = lobby.members.filter((m) => m.role === 'player').length
+  const timersOn = Object.values(s.timers).some((v) => v > 0)
 
   const allCats = pack?.categories.map((c) => c.id) ?? []
   const activeCats = s.categories ?? allCats
@@ -104,12 +107,24 @@ export function SettingsPanel() {
         </div>
 
         <div className="field">
-          <span>{t('gs.timers')}</span>
-          <div className="row">
-            {(['speech', 'discussion', 'justification', 'voting'] as const).map((k) => (
-              <NumberField key={k} label={t(`gs.${k}`)} value={s.timers[k]} min={0} max={3600} disabled={!editable} onCommit={(v) => patch({ timers: { [k]: v } })} />
-            ))}
-          </div>
+          <label className="chip">
+            <input
+              type="checkbox"
+              checked={timersOn}
+              onChange={() => patch({ timers: timersOn ? { speech: 0, discussion: 0, justification: 0, voting: 0 } : DEFAULT_TIMERS })}
+            />
+            {t('gs.timersToggle')}
+          </label>
+          {timersOn && (
+            <>
+              <span className="muted small">{t('gs.timers')}</span>
+              <div className="row">
+                {(['speech', 'discussion', 'justification', 'voting'] as const).map((k) => (
+                  <NumberField key={k} label={t(`gs.${k}`)} value={s.timers[k]} min={0} max={3600} disabled={!editable} onCommit={(v) => patch({ timers: { [k]: v } })} />
+                ))}
+              </div>
+            </>
+          )}
         </div>
 
         <label className="field">
@@ -137,7 +152,7 @@ export function SettingsPanel() {
             {t('gs.actionCards')}
           </label>
           {s.actionCards.enabled && (
-            <NumberField label={t('gs.perPlayer', { count: s.actionCards.perPlayer })} value={s.actionCards.perPlayer} min={0} max={5} disabled={!editable} onCommit={(v) => patch({ actionCards: { perPlayer: v } })} />
+            <NumberField label={t('gs.perPlayerPrefix')} suffix={t('gs.perPlayerSuffix')} value={s.actionCards.perPlayer} min={0} max={5} disabled={!editable} onCommit={(v) => patch({ actionCards: { perPlayer: v } })} />
           )}
           <label className="chip">
             <input type="checkbox" checked={s.threats} onChange={() => patch({ threats: !s.threats })} />
@@ -176,6 +191,7 @@ function Presets({ settings, onLoad }: { settings: GameSettings; onLoad: (p: Pat
   return (
     <div className="presets">
       <h4>{t('gs.presets')}</h4>
+      <p className="muted small">{t('gs.presetsHint')}</p>
       <div className="row">
         <select value={selected} onChange={(e) => setSelected(e.target.value)}>
           <option value="">—</option>

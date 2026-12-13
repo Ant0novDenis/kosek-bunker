@@ -113,15 +113,37 @@ export function uniqueId(base: string, taken: readonly string[]): string {
   for (let n = 2; ; n++) if (!taken.includes(`${base}-${n}`)) return `${base}-${n}`
 }
 
-/** Пустой новый пак с одной категорией и картой. */
+/** Стандартные категории «Бункера»: новый пак начинается с них. */
+export const STANDARD_CATEGORIES: { id: string; ru: string; en: string; firstRound?: boolean }[] = [
+  { id: 'biology', ru: 'Пол', en: 'Sex & age' },
+  { id: 'body', ru: 'Телосложение', en: 'Build' },
+  { id: 'trait', ru: 'Человеческая черта', en: 'Personality' },
+  { id: 'profession', ru: 'Профессия', en: 'Profession', firstRound: true },
+  { id: 'health', ru: 'Здоровье', en: 'Health' },
+  { id: 'hobby', ru: 'Хобби/Увлечение', en: 'Hobby' },
+  { id: 'phobia', ru: 'Фобия/Страх', en: 'Phobia' },
+  { id: 'inventory', ru: 'Крупный инвентарь', en: 'Large inventory' },
+  { id: 'baggage', ru: 'Рюкзак', en: 'Backpack' },
+  { id: 'fact', ru: 'Дополнительное сведение', en: 'Extra info' },
+]
+
+/** Новый пак со стандартными категориями (по одной пустой карте — их и заполнять). */
 export function newPack(id: string, languages: string[]): Pack {
+  const name = (c: { ru: string; en: string }): LocalizedText =>
+    Object.fromEntries(languages.map((l) => [l, l === 'ru' ? c.ru : l === 'en' ? c.en : '']))
   return {
     formatVersion: 1,
     id,
     version: '1.0.0',
     languages,
     name: emptyText(languages),
-    categories: [{ id: 'category', name: emptyText(languages), firstRound: false, perPlayer: 1, cards: [{ id: 'card', text: emptyText(languages), tags: [], weight: 1 }] }],
+    categories: STANDARD_CATEGORIES.map((c) => ({
+      id: c.id,
+      name: name(c),
+      firstRound: !!c.firstRound,
+      perPlayer: 1,
+      cards: [{ id: 'card', text: emptyText(languages), tags: [], weight: 1 }],
+    })),
   }
 }
 

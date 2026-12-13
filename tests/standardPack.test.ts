@@ -25,12 +25,21 @@ describe('стандартный пак', () => {
     expect(exportPackXml(pack)).toBe(xml.replace(/\r\n/g, '\n'))
   })
 
-  it('девять категорий из спецификации, профессия открывается в первом раунде', () => {
-    expect(pack.categories.map((c) => c.id)).toEqual([
-      'biology', 'profession', 'body', 'health', 'hobby', 'phobia', 'trait', 'baggage', 'fact',
+  it('десять категорий как в привычном «Бункере», профессия открывается в первом раунде', () => {
+    expect(pack.categories.map((c) => [c.id, c.name.ru])).toEqual([
+      ['biology', 'Пол'],
+      ['body', 'Телосложение'],
+      ['trait', 'Человеческая черта'],
+      ['profession', 'Профессия'],
+      ['health', 'Здоровье'],
+      ['hobby', 'Хобби/Увлечение'],
+      ['phobia', 'Фобия/Страх'],
+      ['inventory', 'Крупный инвентарь'],
+      ['baggage', 'Рюкзак'],
+      ['fact', 'Дополнительное сведение'],
     ])
     expect(pack.categories.filter((c) => c.firstRound).map((c) => c.id)).toEqual(['profession'])
-    expect(pack.categories.find((c) => c.id === 'fact')?.perPlayer).toBe(2)
+    expect(pack.categories.every((c) => c.perPlayer === 1)).toBe(true)
   })
 
   it('в каждой категории 30–42 карты и хватает на 16 игроков', () => {

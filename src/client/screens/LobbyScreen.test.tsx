@@ -111,6 +111,25 @@ describe('лобби', () => {
     expect((screen.getByRole('button', { name: 'Начать партию' }) as HTMLButtonElement).disabled).toBe(true)
   })
 
+  it('таймеры выключаются и включаются одним переключателем', () => {
+    render(<LobbyScreen />)
+    enter({ memberId: 'h', isHost: true })
+    fireEvent.click(screen.getByLabelText('Таймеры'))
+    expect(WS.last.sent.at(-1)).toEqual({ type: 'updateSettings', patch: { timers: { speech: 0, discussion: 0, justification: 0, voting: 0 } } })
+    const off = lobby({ settings: { ...settings, timers: { speech: 0, discussion: 0, justification: 0, voting: 0 } } })
+    enter({ memberId: 'h', isHost: true }, off)
+    expect(screen.queryByLabelText('Речь игрока')).toBeNull()
+    fireEvent.click(screen.getByLabelText('Таймеры'))
+    expect(WS.last.sent.at(-1)).toEqual({ type: 'updateSettings', patch: { timers: { speech: 60, discussion: 180, justification: 30, voting: 60 } } })
+  })
+
+  it('карты действий: «по N у каждого» — одно число', () => {
+    render(<LobbyScreen />)
+    enter({ memberId: 'h', isHost: true })
+    expect(screen.getByText('у каждого')).toBeTruthy()
+    expect(screen.queryByText(/по 2 у каждого/)).toBeNull()
+  })
+
   it('игрок не видит управления, настройки только для чтения, кнопки старта нет', () => {
     render(<LobbyScreen />)
     enter({ memberId: 'a', isHost: false })

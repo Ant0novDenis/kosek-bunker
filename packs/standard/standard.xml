@@ -497,8 +497,8 @@
   </finale>
 
   <category id="biology">
-    <name lang="ru">Биология</name>
-    <name lang="en">Biology</name>
+    <name lang="ru">Пол</name>
+    <name lang="en">Sex &amp; age</name>
     <card id="f18" tags="female young">
       <text lang="ru">Женщина, 18 лет</text>
       <text lang="en">Woman, 18</text>
@@ -658,6 +658,256 @@
     <card id="m88" tags="male elderly">
       <text lang="ru">Мужчина, 88 лет</text>
       <text lang="en">Man, 88</text>
+    </card>
+  </category>
+
+  <category id="body">
+    <name lang="ru">Телосложение</name>
+    <name lang="en">Build</name>
+    <card id="athletic" tags="strong">
+      <text lang="ru">Атлетическое телосложение</text>
+      <text lang="en">Athletic build</text>
+    </card>
+    <card id="wiry" tags="strong">
+      <text lang="ru">Крепкое, жилистое</text>
+      <text lang="en">Wiry and tough</text>
+    </card>
+    <card id="wrestler" tags="strong">
+      <text lang="ru">Плотное, бывший борец</text>
+      <text lang="en">Stocky, former wrestler</text>
+    </card>
+    <card id="slim" weight="2">
+      <text lang="ru">Худощавое</text>
+      <text lang="en">Slim</text>
+    </card>
+    <card id="average" weight="3">
+      <text lang="ru">Среднее</text>
+      <text lang="en">Average build</text>
+    </card>
+    <card id="chubby">
+      <text lang="ru">Полноватое</text>
+      <text lang="en">Slightly overweight</text>
+    </card>
+    <card id="obese" tags="weak">
+      <text lang="ru">Ожирение третьей степени</text>
+      <text lang="en">Severe obesity</text>
+    </card>
+    <card id="fragile" tags="weak">
+      <text lang="ru">Хрупкое</text>
+      <text lang="en">Fragile</text>
+    </card>
+    <card id="tall">
+      <text lang="ru">Рост 2 метра 3 сантиметра</text>
+      <text lang="en">Height 6 ft 8 in</text>
+    </card>
+    <card id="short">
+      <text lang="ru">Рост 152 сантиметра</text>
+      <text lang="en">Height 4 ft 11 in</text>
+    </card>
+    <card id="broad" tags="strong">
+      <text lang="ru">Широкие плечи, большие руки</text>
+      <text lang="en">Broad shoulders, big hands</text>
+    </card>
+    <card id="stooped">
+      <text lang="ru">Сутулость</text>
+      <text lang="en">Stooped posture</text>
+    </card>
+    <card id="skinny" tags="weak">
+      <text lang="ru">Очень худое, вес 48 кг</text>
+      <text lang="en">Very skinny, 106 lb</text>
+    </card>
+    <card id="muscular" tags="strong">
+      <text lang="ru">Перекачанное, бодибилдер</text>
+      <text lang="en">Bodybuilder physique</text>
+    </card>
+    <card id="flexible">
+      <text lang="ru">Гибкое, бывшая гимнастика</text>
+      <text lang="en">Flexible, ex-gymnast</text>
+    </card>
+    <card id="heavy">
+      <text lang="ru">Крупное и тяжёлое, 130 кг</text>
+      <text lang="en">Big and heavy, 285 lb</text>
+    </card>
+    <card id="lanky">
+      <text lang="ru">Долговязое, длинные руки</text>
+      <text lang="en">Lanky, long arms</text>
+    </card>
+    <card id="compact" tags="strong">
+      <text lang="ru">Компактное и выносливое</text>
+      <text lang="en">Compact and enduring</text>
+    </card>
+    <card id="weakgrip">
+      <text lang="ru">Слабые руки, но сильные ноги</text>
+      <text lang="en">Weak arms, strong legs</text>
+    </card>
+    <card id="runner" tags="strong">
+      <text lang="ru">Сухое, марафонец</text>
+      <text lang="en">Lean, marathon runner</text>
+    </card>
+    <card id="potbelly">
+      <text lang="ru">Пивной живот</text>
+      <text lang="en">Beer belly</text>
+    </card>
+    <card id="scarred">
+      <text lang="ru">Много шрамов, бывший каскадёр</text>
+      <text lang="en">Covered in scars, ex-stuntperson</text>
+    </card>
+    <card id="pale">
+      <text lang="ru">Бледное, давно не видел солнца</text>
+      <text lang="en">Pale, hasn't seen the sun in ages</text>
+    </card>
+    <card id="tanned">
+      <text lang="ru">Загорелое, привык к жаре</text>
+      <text lang="en">Tanned, used to the heat</text>
+    </card>
+    <card id="clumsy">
+      <text lang="ru">Неуклюжее, всё роняет</text>
+      <text lang="en">Clumsy, drops everything</text>
+    </card>
+    <card id="agile">
+      <text lang="ru">Ловкое и быстрое</text>
+      <text lang="en">Quick and agile</text>
+    </card>
+    <card id="tattooed">
+      <text lang="ru">Татуировки по всему телу</text>
+      <text lang="en">Tattoos all over</text>
+    </card>
+    <card id="dwarfism">
+      <text lang="ru">Карликовость, рост 128 см</text>
+      <text lang="en">Dwarfism, 4 ft 2 in</text>
+    </card>
+    <card id="ambidextrous">
+      <text lang="ru">Одинаково владеет обеими руками</text>
+      <text lang="en">Ambidextrous</text>
+    </card>
+    <card id="enduring" tags="strong">
+      <text lang="ru">Невероятно вынослив, почти не устаёт</text>
+      <text lang="en">Incredible stamina</text>
+    </card>
+  </category>
+
+  <category id="trait">
+    <name lang="ru">Человеческая черта</name>
+    <name lang="en">Personality</name>
+    <card id="leader" tags="leader">
+      <text lang="ru">Прирождённый лидер</text>
+      <text lang="en">Natural leader</text>
+    </card>
+    <card id="coward">
+      <text lang="ru">Трус</text>
+      <text lang="en">Coward</text>
+    </card>
+    <card id="altruist">
+      <text lang="ru">Альтруист</text>
+      <text lang="en">Altruist</text>
+    </card>
+    <card id="egoist">
+      <text lang="ru">Эгоист</text>
+      <text lang="en">Egoist</text>
+    </card>
+    <card id="hothead" tags="conflict">
+      <text lang="ru">Вспыльчивый</text>
+      <text lang="en">Hot-tempered</text>
+    </card>
+    <card id="calm">
+      <text lang="ru">Невозмутимый</text>
+      <text lang="en">Unflappable</text>
+    </card>
+    <card id="optimist">
+      <text lang="ru">Неисправимый оптимист</text>
+      <text lang="en">Incurable optimist</text>
+    </card>
+    <card id="pessimist">
+      <text lang="ru">Пессимист</text>
+      <text lang="en">Pessimist</text>
+    </card>
+    <card id="liar">
+      <text lang="ru">Патологический лжец</text>
+      <text lang="en">Pathological liar</text>
+    </card>
+    <card id="blunt">
+      <text lang="ru">Честный до грубости</text>
+      <text lang="en">Brutally honest</text>
+    </card>
+    <card id="panicky">
+      <text lang="ru">Паникёр</text>
+      <text lang="en">Panics easily</text>
+    </card>
+    <card id="coldblooded">
+      <text lang="ru">Хладнокровный</text>
+      <text lang="en">Cold-blooded</text>
+    </card>
+    <card id="joker">
+      <text lang="ru">Шутник</text>
+      <text lang="en">Joker</text>
+    </card>
+    <card id="bore">
+      <text lang="ru">Зануда</text>
+      <text lang="en">Bore</text>
+    </card>
+    <card id="manipulator">
+      <text lang="ru">Манипулятор</text>
+      <text lang="en">Manipulator</text>
+    </card>
+    <card id="workaholic">
+      <text lang="ru">Трудоголик</text>
+      <text lang="en">Workaholic</text>
+    </card>
+    <card id="lazy">
+      <text lang="ru">Лентяй</text>
+      <text lang="en">Lazy</text>
+    </card>
+    <card id="pedant">
+      <text lang="ru">Педант</text>
+      <text lang="en">Pedant</text>
+    </card>
+    <card id="absentminded">
+      <text lang="ru">Рассеянный</text>
+      <text lang="en">Absent-minded</text>
+    </card>
+    <card id="quarrelsome" tags="conflict">
+      <text lang="ru">Конфликтный</text>
+      <text lang="en">Quarrelsome</text>
+    </card>
+    <card id="diplomat" tags="leader">
+      <text lang="ru">Дипломат</text>
+      <text lang="en">Diplomat</text>
+    </card>
+    <card id="jealous">
+      <text lang="ru">Ревнивый</text>
+      <text lang="en">Jealous</text>
+    </card>
+    <card id="generous">
+      <text lang="ru">Щедрый</text>
+      <text lang="en">Generous</text>
+    </card>
+    <card id="greedy">
+      <text lang="ru">Жадный</text>
+      <text lang="en">Greedy</text>
+    </card>
+    <card id="gossip">
+      <text lang="ru">Сплетник</text>
+      <text lang="en">Gossip</text>
+    </card>
+    <card id="secretive">
+      <text lang="ru">Скрытный</text>
+      <text lang="en">Secretive</text>
+    </card>
+    <card id="stubborn">
+      <text lang="ru">Упрямый</text>
+      <text lang="en">Stubborn</text>
+    </card>
+    <card id="naive">
+      <text lang="ru">Наивный</text>
+      <text lang="en">Naive</text>
+    </card>
+    <card id="cynic">
+      <text lang="ru">Циник</text>
+      <text lang="en">Cynic</text>
+    </card>
+    <card id="caring">
+      <text lang="ru">Заботливый</text>
+      <text lang="en">Caring</text>
     </card>
   </category>
 
@@ -840,131 +1090,6 @@
     </card>
   </category>
 
-  <category id="body">
-    <name lang="ru">Телосложение</name>
-    <name lang="en">Build</name>
-    <card id="athletic" tags="strong">
-      <text lang="ru">Атлетическое телосложение</text>
-      <text lang="en">Athletic build</text>
-    </card>
-    <card id="wiry" tags="strong">
-      <text lang="ru">Крепкое, жилистое</text>
-      <text lang="en">Wiry and tough</text>
-    </card>
-    <card id="wrestler" tags="strong">
-      <text lang="ru">Плотное, бывший борец</text>
-      <text lang="en">Stocky, former wrestler</text>
-    </card>
-    <card id="slim" weight="2">
-      <text lang="ru">Худощавое</text>
-      <text lang="en">Slim</text>
-    </card>
-    <card id="average" weight="3">
-      <text lang="ru">Среднее</text>
-      <text lang="en">Average build</text>
-    </card>
-    <card id="chubby">
-      <text lang="ru">Полноватое</text>
-      <text lang="en">Slightly overweight</text>
-    </card>
-    <card id="obese" tags="weak">
-      <text lang="ru">Ожирение третьей степени</text>
-      <text lang="en">Severe obesity</text>
-    </card>
-    <card id="fragile" tags="weak">
-      <text lang="ru">Хрупкое</text>
-      <text lang="en">Fragile</text>
-    </card>
-    <card id="tall">
-      <text lang="ru">Рост 2 метра 3 сантиметра</text>
-      <text lang="en">Height 6 ft 8 in</text>
-    </card>
-    <card id="short">
-      <text lang="ru">Рост 152 сантиметра</text>
-      <text lang="en">Height 4 ft 11 in</text>
-    </card>
-    <card id="broad" tags="strong">
-      <text lang="ru">Широкие плечи, большие руки</text>
-      <text lang="en">Broad shoulders, big hands</text>
-    </card>
-    <card id="stooped">
-      <text lang="ru">Сутулость</text>
-      <text lang="en">Stooped posture</text>
-    </card>
-    <card id="skinny" tags="weak">
-      <text lang="ru">Очень худое, вес 48 кг</text>
-      <text lang="en">Very skinny, 106 lb</text>
-    </card>
-    <card id="muscular" tags="strong">
-      <text lang="ru">Перекачанное, бодибилдер</text>
-      <text lang="en">Bodybuilder physique</text>
-    </card>
-    <card id="flexible">
-      <text lang="ru">Гибкое, бывшая гимнастика</text>
-      <text lang="en">Flexible, ex-gymnast</text>
-    </card>
-    <card id="heavy">
-      <text lang="ru">Крупное и тяжёлое, 130 кг</text>
-      <text lang="en">Big and heavy, 285 lb</text>
-    </card>
-    <card id="lanky">
-      <text lang="ru">Долговязое, длинные руки</text>
-      <text lang="en">Lanky, long arms</text>
-    </card>
-    <card id="compact" tags="strong">
-      <text lang="ru">Компактное и выносливое</text>
-      <text lang="en">Compact and enduring</text>
-    </card>
-    <card id="weakgrip">
-      <text lang="ru">Слабые руки, но сильные ноги</text>
-      <text lang="en">Weak arms, strong legs</text>
-    </card>
-    <card id="runner" tags="strong">
-      <text lang="ru">Сухое, марафонец</text>
-      <text lang="en">Lean, marathon runner</text>
-    </card>
-    <card id="potbelly">
-      <text lang="ru">Пивной живот</text>
-      <text lang="en">Beer belly</text>
-    </card>
-    <card id="scarred">
-      <text lang="ru">Много шрамов, бывший каскадёр</text>
-      <text lang="en">Covered in scars, ex-stuntperson</text>
-    </card>
-    <card id="pale">
-      <text lang="ru">Бледное, давно не видел солнца</text>
-      <text lang="en">Pale, hasn't seen the sun in ages</text>
-    </card>
-    <card id="tanned">
-      <text lang="ru">Загорелое, привык к жаре</text>
-      <text lang="en">Tanned, used to the heat</text>
-    </card>
-    <card id="clumsy">
-      <text lang="ru">Неуклюжее, всё роняет</text>
-      <text lang="en">Clumsy, drops everything</text>
-    </card>
-    <card id="agile">
-      <text lang="ru">Ловкое и быстрое</text>
-      <text lang="en">Quick and agile</text>
-    </card>
-    <card id="tattooed">
-      <text lang="ru">Татуировки по всему телу</text>
-      <text lang="en">Tattoos all over</text>
-    </card>
-    <card id="dwarfism">
-      <text lang="ru">Карликовость, рост 128 см</text>
-      <text lang="en">Dwarfism, 4 ft 2 in</text>
-    </card>
-    <card id="ambidextrous">
-      <text lang="ru">Одинаково владеет обеими руками</text>
-      <text lang="en">Ambidextrous</text>
-    </card>
-    <card id="enduring" tags="strong">
-      <text lang="ru">Невероятно вынослив, почти не устаёт</text>
-      <text lang="en">Incredible stamina</text>
-    </card>
-  </category>
-
   <category id="health">
     <name lang="ru">Здоровье</name>
     <name lang="en">Health</name>
@@ -1139,7 +1264,7 @@
   </category>
 
   <category id="hobby">
-    <name lang="ru">Хобби</name>
+    <name lang="ru">Хобби/Увлечение</name>
     <name lang="en">Hobby</name>
     <card id="fishing" tags="survival food">
       <text lang="ru">Рыбалка</text>
@@ -1284,7 +1409,7 @@
   </category>
 
   <category id="phobia">
-    <name lang="ru">Фобия</name>
+    <name lang="ru">Фобия/Страх</name>
     <name lang="en">Phobia</name>
     <card id="none" weight="3">
       <text lang="ru">Нет фобий</text>
@@ -1413,134 +1538,142 @@
     </card>
   </category>
 
-  <category id="trait">
-    <name lang="ru">Характер</name>
-    <name lang="en">Personality</name>
-    <card id="leader" tags="leader">
-      <text lang="ru">Прирождённый лидер</text>
-      <text lang="en">Natural leader</text>
+  <category id="inventory">
+    <name lang="ru">Крупный инвентарь</name>
+    <name lang="en">Large inventory</name>
+    <card id="woodgen" tags="energy">
+      <text lang="ru">Генератор на дровах</text>
+      <text lang="en">Wood-fired generator</text>
     </card>
-    <card id="coward">
-      <text lang="ru">Трус</text>
-      <text lang="en">Coward</text>
+    <card id="boat" tags="transport">
+      <text lang="ru">Надувная лодка с мотором</text>
+      <text lang="en">Inflatable motorboat</text>
     </card>
-    <card id="altruist">
-      <text lang="ru">Альтруист</text>
-      <text lang="en">Altruist</text>
+    <card id="bicycle" tags="transport">
+      <text lang="ru">Велосипед с запасными камерами</text>
+      <text lang="en">Bicycle with spare tubes</text>
     </card>
-    <card id="egoist">
-      <text lang="ru">Эгоист</text>
-      <text lang="en">Egoist</text>
+    <card id="motoblock" tags="agriculture tools">
+      <text lang="ru">Мотоблок</text>
+      <text lang="en">Two-wheel tractor</text>
     </card>
-    <card id="hothead" tags="conflict">
-      <text lang="ru">Вспыльчивый</text>
-      <text lang="en">Hot-tempered</text>
+    <card id="diesel" tags="fuel">
+      <text lang="ru">Бочка солярки, 200 литров</text>
+      <text lang="en">Barrel of diesel, 200 litres</text>
     </card>
-    <card id="calm">
-      <text lang="ru">Невозмутимый</text>
-      <text lang="en">Unflappable</text>
+    <card id="boards" tags="builder tools">
+      <text lang="ru">Доски и ящик гвоздей</text>
+      <text lang="en">Planks and a box of nails</text>
     </card>
-    <card id="optimist">
-      <text lang="ru">Неисправимый оптимист</text>
-      <text lang="en">Incurable optimist</text>
+    <card id="solarfridge" tags="food energy">
+      <text lang="ru">Холодильник на солнечной батарее</text>
+      <text lang="en">Solar-powered fridge</text>
     </card>
-    <card id="pessimist">
-      <text lang="ru">Пессимист</text>
-      <text lang="en">Pessimist</text>
+    <card id="piano" tags="morale art">
+      <text lang="ru">Пианино</text>
+      <text lang="en">Piano</text>
     </card>
-    <card id="liar">
-      <text lang="ru">Патологический лжец</text>
-      <text lang="en">Pathological liar</text>
+    <card id="safe">
+      <text lang="ru">Сейф, код неизвестен</text>
+      <text lang="en">Safe, code unknown</text>
     </card>
-    <card id="blunt">
-      <text lang="ru">Честный до грубости</text>
-      <text lang="en">Brutally honest</text>
+    <card id="medcouch" tags="medicine">
+      <text lang="ru">Медицинская кушетка с инструментами</text>
+      <text lang="en">Medical couch with instruments</text>
     </card>
-    <card id="panicky">
-      <text lang="ru">Паникёр</text>
-      <text lang="en">Panics easily</text>
+    <card id="anvil" tags="tools builder">
+      <text lang="ru">Кузнечная наковальня и горн</text>
+      <text lang="en">Anvil and forge</text>
     </card>
-    <card id="coldblooded">
-      <text lang="ru">Хладнокровный</text>
-      <text lang="en">Cold-blooded</text>
+    <card id="beehive" tags="agriculture food">
+      <text lang="ru">Улей с пчёлами</text>
+      <text lang="en">Beehive with bees</text>
     </card>
-    <card id="joker">
-      <text lang="ru">Шутник</text>
-      <text lang="en">Joker</text>
+    <card id="aquarium" tags="morale">
+      <text lang="ru">Аквариум с рыбками</text>
+      <text lang="en">Fish tank</text>
     </card>
-    <card id="bore">
-      <text lang="ru">Зануда</text>
-      <text lang="en">Bore</text>
+    <card id="telescope" tags="science">
+      <text lang="ru">Телескоп</text>
+      <text lang="en">Telescope</text>
     </card>
-    <card id="manipulator">
-      <text lang="ru">Манипулятор</text>
-      <text lang="en">Manipulator</text>
+    <card id="workbench" tags="tools">
+      <text lang="ru">Верстак с тисками</text>
+      <text lang="en">Workbench with a vice</text>
     </card>
-    <card id="workaholic">
-      <text lang="ru">Трудоголик</text>
-      <text lang="en">Workaholic</text>
+    <card id="handmill" tags="agriculture food">
+      <text lang="ru">Ручная мельница</text>
+      <text lang="en">Hand mill</text>
     </card>
-    <card id="lazy">
-      <text lang="ru">Лентяй</text>
-      <text lang="en">Lazy</text>
+    <card id="stove" tags="energy">
+      <text lang="ru">Печка-буржуйка</text>
+      <text lang="en">Wood stove</text>
     </card>
-    <card id="pedant">
-      <text lang="ru">Педант</text>
-      <text lang="en">Pedant</text>
+    <card id="dinosaur">
+      <text lang="ru">Скелет динозавра (муляж)</text>
+      <text lang="en">Dinosaur skeleton (replica)</text>
     </card>
-    <card id="absentminded">
-      <text lang="ru">Рассеянный</text>
-      <text lang="en">Absent-minded</text>
+    <card id="billiard" tags="morale">
+      <text lang="ru">Бильярдный стол</text>
+      <text lang="en">Billiard table</text>
     </card>
-    <card id="quarrelsome" tags="conflict">
-      <text lang="ru">Конфликтный</text>
-      <text lang="en">Quarrelsome</text>
+    <card id="treadmill">
+      <text lang="ru">Беговая дорожка</text>
+      <text lang="en">Treadmill</text>
     </card>
-    <card id="diplomat" tags="leader">
-      <text lang="ru">Дипломат</text>
-      <text lang="en">Diplomat</text>
+    <card id="washer" tags="energy-hungry">
+      <text lang="ru">Стиральная машина</text>
+      <text lang="en">Washing machine</text>
     </card>
-    <card id="jealous">
-      <text lang="ru">Ревнивый</text>
-      <text lang="en">Jealous</text>
+    <card id="coal" tags="fuel energy">
+      <text lang="ru">Тележка угля</text>
+      <text lang="en">Cart of coal</text>
     </card>
-    <card id="generous">
-      <text lang="ru">Щедрый</text>
-      <text lang="en">Generous</text>
+    <card id="pool" tags="morale water">
+      <text lang="ru">Надувной бассейн</text>
+      <text lang="en">Inflatable pool</text>
     </card>
-    <card id="greedy">
-      <text lang="ru">Жадный</text>
-      <text lang="en">Greedy</text>
+    <card id="armyradio" tags="radio">
+      <text lang="ru">Армейская радиостанция</text>
+      <text lang="en">Military radio set</text>
     </card>
-    <card id="gossip">
-      <text lang="ru">Сплетник</text>
-      <text lang="en">Gossip</text>
+    <card id="cement" tags="builder">
+      <text lang="ru">Мешки с цементом</text>
+      <text lang="en">Bags of cement</text>
     </card>
-    <card id="secretive">
-      <text lang="ru">Скрытный</text>
-      <text lang="en">Secretive</text>
+    <card id="drums" tags="morale art">
+      <text lang="ru">Барабанная установка</text>
+      <text lang="en">Drum kit</text>
     </card>
-    <card id="stubborn">
-      <text lang="ru">Упрямый</text>
-      <text lang="en">Stubborn</text>
+    <card id="distiller" tags="water">
+      <text lang="ru">Дистиллятор для воды</text>
+      <text lang="en">Water distiller</text>
     </card>
-    <card id="naive">
-      <text lang="ru">Наивный</text>
-      <text lang="en">Naive</text>
+    <card id="bigtent">
+      <text lang="ru">Шатёр на десять человек</text>
+      <text lang="en">Ten-person marquee</text>
     </card>
-    <card id="cynic">
-      <text lang="ru">Циник</text>
-      <text lang="en">Cynic</text>
+    <card id="quad" tags="transport">
+      <text lang="ru">Квадроцикл</text>
+      <text lang="en">Quad bike</text>
     </card>
-    <card id="caring">
-      <text lang="ru">Заботливый</text>
-      <text lang="en">Caring</text>
+    <card id="minitractor" tags="agriculture">
+      <text lang="ru">Мини-трактор</text>
+      <text lang="en">Compact tractor</text>
+    </card>
+    <card id="canopybed">
+      <text lang="ru">Кровать с балдахином</text>
+      <text lang="en">Four-poster bed</text>
+    </card>
+    <card id="diving" tags="water">
+      <text lang="ru">Компрессор и баллоны для дайвинга</text>
+      <text lang="en">Compressor and diving tanks</text>
     </card>
   </category>
 
   <category id="baggage">
-    <name lang="ru">Багаж</name>
-    <name lang="en">Baggage</name>
+    <name lang="ru">Рюкзак</name>
+    <name lang="en">Backpack</name>
     <card id="firstaidkit" tags="medicine">
       <text lang="ru">Большая аптечка</text>
       <text lang="en">Large first aid kit</text>
@@ -1683,9 +1816,9 @@
     </card>
   </category>
 
-  <category id="fact" perPlayer="2">
-    <name lang="ru">Факт</name>
-    <name lang="en">Fact</name>
+  <category id="fact">
+    <name lang="ru">Дополнительное сведение</name>
+    <name lang="en">Extra info</name>
     <card id="army" tags="military">
       <text lang="ru">Служил в армии</text>
       <text lang="en">Served in the army</text>

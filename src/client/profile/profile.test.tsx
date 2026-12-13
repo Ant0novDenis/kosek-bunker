@@ -57,7 +57,7 @@ describe('профиль', () => {
   it('все темы есть в списке', () => {
     render(<ProfileSection />)
     const names = screen.getAllByRole('radio').map((r) => r.getAttribute('aria-label'))
-    expect(names).toEqual(['Без оформления', 'Дворфийская колонна', 'Сакура', 'Гермодверь', 'Ночной лес'])
+    expect(names).toEqual(['Без оформления', 'Дворфийская колонна', 'Сакура', 'Гермодверь', 'Хвойный лес'])
     expect(names).toHaveLength(SKINS.length)
   })
 

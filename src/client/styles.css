@@ -308,7 +308,7 @@ details.requires summary { cursor: pointer; color: var(--muted); font-size: 0.9r
 @media (max-width: 760px) { .skin-dwarf { opacity: 0.35; transform: translateX(-50px); } }
 
 .skin-sakura { position: absolute; inset: 0; }
-.sakura-tree { position: absolute; left: 0; bottom: 0; height: 85vh; width: auto; max-width: 70vw; opacity: 0.9; }
+.sakura-tree { position: absolute; left: 0; bottom: 0; height: 80vh; width: 24vw; opacity: 0.85; }
 .petal { position: absolute; top: -20px; width: 12px; height: 9px; border-radius: 12px 0 12px 0; background: #f6b7c8; opacity: 0.8; animation: petal-fall linear infinite; }
 @keyframes petal-fall {
   from { transform: translate(0, -20px) rotate(0deg); }
@@ -323,7 +323,7 @@ details.requires summary { cursor: pointer; color: var(--muted); font-size: 0.9r
 .vault-door { position: absolute; right: -90px; bottom: -90px; width: 340px; height: 340px; opacity: 0.55; }
 
 .skin-forest { position: absolute; inset: 0; }
-.forest-line { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 30vh; opacity: 0.9; }
+.forest-line { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 28vh; opacity: 0.6; }
 .moon { position: absolute; right: 8vw; top: 8vh; width: 70px; height: 70px; border-radius: 50%; background: #f3eccf; box-shadow: 0 0 40px 10px rgb(243 236 207 / 0.35); opacity: 0.85; }
 
 @media (prefers-reduced-motion: reduce) { .petal { animation: none; display: none; } }

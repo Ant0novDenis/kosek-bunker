@@ -118,19 +118,23 @@ function Vault() {
   )
 }
 
-/** Ночной лес: силуэты елей внизу и луна. */
+/** Лес: ели в два ряда внизу и бледное солнце. */
 function Forest() {
-  const trees = Array.from({ length: 18 }, (_, i) => {
-    const x = i * 60 + ((i * 23) % 30)
-    const h = 120 + ((i * 47) % 110)
-    return `M${x} 300 L${x + 28} ${300 - h} L${x + 56} 300 Z`
-  }).join(' ')
+  // Ели из трёх ярусов; высота и шаг меняются, чтобы линия не казалась ровной.
+  const tree = (x: number, h: number) => {
+    const w = h * 0.5
+    const tier = (top: number, bottom: number, half: number) => `M${x} ${300 - top} L${x + half} ${300 - bottom} L${x - half} ${300 - bottom} Z`
+    return [tier(h, h * 0.55, w * 0.32), tier(h * 0.78, h * 0.3, w * 0.42), tier(h * 0.55, h * 0.08, w * 0.5), `M${x - 4} 300 h8 v${-h * 0.1} h-8 Z`].join(' ')
+  }
+  const back = Array.from({ length: 22 }, (_, i) => tree(i * 52 + ((i * 29) % 24), 60 + ((i * 37) % 40))).join(' ')
+  const front = Array.from({ length: 14 }, (_, i) => tree(30 + i * 80 + ((i * 41) % 30), 95 + ((i * 53) % 55))).join(' ')
   return (
     <div className="skin-forest">
       <span className="moon" />
       <svg className="forest-line" viewBox="0 0 1100 300" preserveAspectRatio="xMidYMax slice">
-        <path d={trees} fill="#16261d" />
-        <rect x="0" y="290" width="1100" height="10" fill="#16261d" />
+        <path d={back} fill="#3d5a48" />
+        <path d={front} fill="#1f3328" />
+        <rect x="0" y="294" width="1100" height="6" fill="#1f3328" />
       </svg>
     </div>
   )

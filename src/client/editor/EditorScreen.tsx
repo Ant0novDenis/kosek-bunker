@@ -29,6 +29,7 @@ export function EditorScreen({ packId }: { packId?: string }) {
   const [notice, setNotice] = useState<{ kind: 'success' | 'error'; text: string } | null>(null)
   const [draft, setDraft] = useState<Pack | null>(null)
   const [preview, setPreview] = useState<{ category: string; text: string }[] | null>(null)
+  const [readOnly, setReadOnly] = useState(false)
   const cardRefs = useRef(new Map<string, HTMLElement>())
   const key = packId ?? 'new'
 
@@ -38,6 +39,7 @@ export function EditorScreen({ packId }: { packId?: string }) {
       const list = await bridge?.packs.list()
       const pack = packId ? await bridge?.packs.get(packId) : newPack(uniqueId('my-pack', list?.packs.map((p) => p.id) ?? []), ['ru', 'en'])
       if (!alive || !pack) return
+      setReadOnly(!!packId && !!list?.packs.find((p) => p.id === packId)?.builtIn)
       setHistory(createHistory(pack))
       const saved = draftSetting(key).get()
       if (saved && JSON.stringify(saved) !== JSON.stringify(pack)) setDraft(saved)
@@ -133,6 +135,12 @@ export function EditorScreen({ packId }: { packId?: string }) {
   )
 
   const sel = selection.kind === 'category' ? pack.categories[selection.index] : undefined
+  const editable = !readOnly
+  const copyAndEdit = async () => {
+    const r = await bridge.packs.duplicate(pack.id)
+    if (r.ok) go({ name: 'editor', packId: r.id })
+    else if (r.reason === 'error') setNotice({ kind: 'error', text: t('packs.actionFailed', { reason: r.message }) })
+  }
 
   return (
     <main className="screen wide editor">
@@ -142,12 +150,18 @@ export function EditorScreen({ packId }: { packId?: string }) {
         </button>
         <strong className="editor-title">{pack.name[langs[0]!] || pack.id}</strong>
         <div className="row">
-          <button disabled={history.past.length === 0} onClick={() => setHistory(undo(history))}>{t('editor.undo')}</button>
-          <button disabled={history.future.length === 0} onClick={() => setHistory(redo(history))}>{t('editor.redo')}</button>
+          {editable && <button disabled={history.past.length === 0} onClick={() => setHistory(undo(history))}>{t('editor.undo')}</button>}
+          {editable && <button disabled={history.future.length === 0} onClick={() => setHistory(redo(history))}>{t('editor.redo')}</button>}
           <button onClick={testCharacter}>{t('editor.testCharacter')}</button>
-          <button className="primary" disabled={errors > 0} onClick={() => void save()}>{t('editor.save')}</button>
+          {editable && <button className="primary" disabled={errors > 0} onClick={() => void save()}>{t('editor.save')}</button>}
         </div>
       </header>
+      {readOnly && (
+        <section className="panel notice warning">
+          <p>{t('editor.readOnly')}</p>
+          <button className="primary" onClick={() => void copyAndEdit()}>{t('editor.copyAndEdit')}</button>
+        </section>
+      )}
 
       {draft && (
         <section className="panel notice warning" role="alertdialog">
@@ -180,15 +194,15 @@ export function EditorScreen({ packId }: { packId?: string }) {
                 <button className={`tree-item ${selection.kind === 'category' && selection.index === i ? 'on' : ''}`} onClick={() => setSelection({ kind: 'category', index: i })}>
                   {c.name[langs[0]!] || c.id} <span className="muted small">{c.cards.length}</span>
                 </button>
-                <button aria-label={t('editor.moveUp')} disabled={i === 0} onClick={() => apply({ type: 'moveCategory', index: i, to: i - 1 })}>↑</button>
-                <button aria-label={t('editor.moveDown')} disabled={i === pack.categories.length - 1} onClick={() => apply({ type: 'moveCategory', index: i, to: i + 1 })}>↓</button>
+                {editable && <button aria-label={t('editor.moveUp')} disabled={i === 0} onClick={() => apply({ type: 'moveCategory', index: i, to: i - 1 })}>↑</button>}
+                {editable && <button aria-label={t('editor.moveDown')} disabled={i === pack.categories.length - 1} onClick={() => apply({ type: 'moveCategory', index: i, to: i + 1 })}>↓</button>}
               </li>
             ))}
           </ul>
-          <button onClick={() => { apply({ type: 'addCategory' }); setSelection({ kind: 'category', index: pack.categories.length }) }}>{t('editor.addCategory')}</button>
+          {editable && <button onClick={() => { apply({ type: 'addCategory' }); setSelection({ kind: 'category', index: pack.categories.length }) }}>{t('editor.addCategory')}</button>}
         </nav>
 
-        <div className="editor-main">
+        <fieldset className="editor-main" disabled={readOnly}>
           {selection.kind === 'pack' && (
             <section className="panel">
               <h3>{t('editor.packProps')}</h3>
@@ -207,7 +221,7 @@ export function EditorScreen({ packId }: { packId?: string }) {
             <section className="panel">
               <div className="row editor-cat-head">
                 <h3>{sel.name[langs[0]!] || sel.id}</h3>
-                <button className="danger" onClick={() => { apply({ type: 'removeCategory', index: selection.index }); setSelection({ kind: 'pack' }) }}>{t('editor.removeCategory')}</button>
+                {editable && <button className="danger" onClick={() => { apply({ type: 'removeCategory', index: selection.index }); setSelection({ kind: 'pack' }) }}>{t('editor.removeCategory')}</button>}
               </div>
               <div className="row">
                 <label className="field"><span>{t('editor.id')}</span><input value={sel.id} onChange={(e) => apply({ type: 'updateCategory', index: selection.index, patch: { id: e.target.value } })} /></label>
@@ -228,21 +242,21 @@ export function EditorScreen({ packId }: { packId?: string }) {
                       <label className="field"><span>{t('editor.id')}</span><input value={card.id} onChange={(e) => apply({ type: 'updateCard', category: selection.index, index: ki, patch: { id: e.target.value } })} /></label>
                       <label className="field"><span>{t('editor.tags')}</span><input value={card.tags.join(' ')} onChange={(e) => apply({ type: 'updateCard', category: selection.index, index: ki, patch: { tags: e.target.value.split(/\s+/).filter(Boolean) } })} /></label>
                       <label className="field"><span>{t('editor.weight')}</span><input type="number" min={0.1} max={100} step={0.1} value={card.weight} onChange={(e) => apply({ type: 'updateCard', category: selection.index, index: ki, patch: { weight: Number(e.target.value) } })} /></label>
-                      <span className="row editor-card-actions">
+                      {editable && <span className="row editor-card-actions">
                         <button aria-label={t('editor.moveUp')} disabled={ki === 0} onClick={() => apply({ type: 'moveCard', category: selection.index, index: ki, to: ki - 1 })}>↑</button>
                         <button aria-label={t('editor.moveDown')} disabled={ki === sel.cards.length - 1} onClick={() => apply({ type: 'moveCard', category: selection.index, index: ki, to: ki + 1 })}>↓</button>
                         <button className="danger" aria-label={t('editor.removeCard')} onClick={() => apply({ type: 'removeCard', category: selection.index, index: ki })}>✕</button>
-                      </span>
+                      </span>}
                     </div>
                     {textInputs({ kind: 'cardText', category: selection.index, index: ki }, card.text, t('editor.cardText'))}
                     {card.requires && <p className="muted small">{t('editor.hasCondition')}</p>}
                   </li>
                 ))}
               </ol>
-              <button onClick={() => apply({ type: 'addCard', category: selection.index })}>{t('editor.addCard')}</button>
+              {editable && <button onClick={() => apply({ type: 'addCard', category: selection.index })}>{t('editor.addCard')}</button>}
             </section>
           )}
-        </div>
+        </fieldset>
       </div>
 
       <section className="panel editor-issues">

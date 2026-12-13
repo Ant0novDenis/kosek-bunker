@@ -180,11 +180,9 @@ function PacksManager({ packs }: { packs: PacksBridge }) {
                 <button disabled={busy} onClick={() => void duplicate(p.id)}>
                   {t('packs.duplicate')}
                 </button>
-                {!p.builtIn && (
-                  <button disabled={busy} onClick={() => go({ name: 'editor', packId: p.id })}>
-                    {t('editor.edit')}
-                  </button>
-                )}
+                <button disabled={busy} onClick={() => go({ name: 'editor', packId: p.id })}>
+                  {p.builtIn ? t('editor.view') : t('editor.edit')}
+                </button>
                 {!p.builtIn && (
                   <button className="danger" disabled={busy} onClick={() => setConfirmDelete(p.id)}>
                     {t('packs.delete')}

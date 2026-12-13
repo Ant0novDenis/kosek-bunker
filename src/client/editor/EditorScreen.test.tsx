@@ -6,7 +6,7 @@ import type { DesktopBridge } from '../bridge'
 import { initI18n } from '../i18n'
 import { EditorScreen } from './EditorScreen'
 
-let packs: { get: ReturnType<typeof vi.fn>; save: ReturnType<typeof vi.fn>; list: ReturnType<typeof vi.fn> }
+let packs: { get: ReturnType<typeof vi.fn>; save: ReturnType<typeof vi.fn>; list: ReturnType<typeof vi.fn>; duplicate: ReturnType<typeof vi.fn> }
 
 beforeEach(async () => {
   await initI18n('ru')
@@ -15,6 +15,7 @@ beforeEach(async () => {
     list: vi.fn(async () => ({ packs: [], broken: [] })),
     get: vi.fn(async () => minimalPack()),
     save: vi.fn(async () => ({ ok: true, issues: [] })),
+    duplicate: vi.fn(async () => ({ ok: true, id: 'test-copy' })),
   }
   window.bunker = { packs } as unknown as DesktopBridge
 })
@@ -73,5 +74,20 @@ describe('EditorScreen', () => {
     const rows = document.querySelectorAll('.preview .card-row')
     expect(rows).toHaveLength(2)
     expect(rows[0]!.textContent).toMatch(/Биология/)
+  })
+})
+
+describe('EditorScreen: просмотр встроенного пака', () => {
+  it('встроенный пак открывается только для чтения; копия открывается для правки', async () => {
+    packs.list.mockResolvedValue({ packs: [{ id: 'test', builtIn: true }], broken: [] })
+    render(<EditorScreen packId="test" />)
+    expect(await screen.findByText(/Встроенный пак открыт для просмотра/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /Биология/ }))
+    const input = document.querySelector('.editor-main input') as HTMLInputElement
+    expect(input.matches(':disabled')).toBe(true)
+    expect(screen.queryByRole('button', { name: 'Сохранить' })).toBeNull()
+    expect(screen.queryByRole('button', { name: '+ Карта' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Сделать копию и редактировать' }))
+    await waitFor(() => expect(packs.duplicate).toHaveBeenCalledWith('test'))
   })
 })

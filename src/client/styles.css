@@ -264,3 +264,5 @@ label.bind select { padding: 2px 6px; font-size: 0.85rem; }
 .threat-list { list-style: none; padding: 0; display: grid; gap: 10px; }
 .threat-list p { margin: 2px 0; }
 .stories p { margin: 6px 0; }
+fieldset.editor-main { display: block; min-width: 0; }
+fieldset.editor-main:disabled input, fieldset.editor-main:disabled textarea { opacity: 0.85; cursor: text; }

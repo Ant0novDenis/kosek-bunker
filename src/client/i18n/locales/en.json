@@ -523,7 +523,10 @@
     "hasCondition": "This card has a dealing condition — edit it in XML (a condition editor comes in the next version).",
     "checkErrors": "Errors: {{count}} — cannot save",
     "checkOk": "No errors",
-    "goTo": "Go to"
+    "goTo": "Go to",
+    "view": "Open",
+    "readOnly": "The built-in pack is open read-only. To change it, make a copy — the original stays as it is.",
+    "copyAndEdit": "Make a copy and edit"
   },
   "actions": {
     "title": "Action cards",

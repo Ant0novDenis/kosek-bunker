@@ -18,6 +18,7 @@ export function exportPackXml(pack: Pack): string {
     out.push(`${ind(1)}<catastrophe${attrs([['id', c.id], ['tags', c.tags.length ? c.tags.join(' ') : undefined], ['weight', c.weight !== 1 ? String(c.weight) : undefined]])}>`)
     texts(out, 2, 'title', c.title, pack.languages)
     texts(out, 2, 'text', c.text, pack.languages)
+    if (c.intro) texts(out, 2, 'intro', c.intro, pack.languages)
     out.push(`${ind(1)}</catastrophe>`)
   }
   if (pack.bunker) {

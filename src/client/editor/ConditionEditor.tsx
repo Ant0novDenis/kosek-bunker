@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CONDITION_TYPES, type Condition, type ConditionType, type Pack } from '@core/pack/types'
 
@@ -90,7 +91,7 @@ export function ConditionEditor({
           <div className="row">
             <label className="field inline">
               <span>{t('cond.tag')}</span>
-              <input value={value.tag} onChange={(e) => onChange({ ...value, tag: e.target.value.trim() })} />
+              <TagInput value={value.tag} tags={cardTags(pack, value.category)} onChange={(tag) => onChange({ ...value, tag })} />
             </label>
             <label className="field inline">
               <span>{t('cond.category')}</span>
@@ -144,7 +145,7 @@ export function ConditionEditor({
         body = (
           <label className="field inline">
             <span>{t('cond.tag')}</span>
-            <input value={value.tag} onChange={(e) => onChange({ ...value, tag: e.target.value.trim() })} />
+            <TagInput value={value.tag} tags={bunkerTags(pack)} onChange={(tag) => onChange({ ...value, tag })} />
           </label>
         )
         break
@@ -195,5 +196,30 @@ export function ConditionEditor({
       </div>
       {body}
     </div>
+  )
+}
+
+/** Теги карт пака (или одной категории) — для подсказки в поле «Тег». */
+function cardTags(pack: Pack, category?: string): string[] {
+  const cats = category ? pack.categories.filter((c) => c.id === category) : pack.categories
+  return [...new Set(cats.flatMap((c) => c.cards.flatMap((k) => k.tags)))].sort((a, b) => a.localeCompare(b))
+}
+
+function bunkerTags(pack: Pack): string[] {
+  return [...new Set((pack.bunker?.cards ?? []).flatMap((k) => k.tags))].sort((a, b) => a.localeCompare(b))
+}
+
+/** Поле тега с выпадающей подсказкой уже существующих тегов. */
+function TagInput({ value, tags, onChange }: { value: string; tags: string[]; onChange: (tag: string) => void }) {
+  const id = useId()
+  return (
+    <>
+      <input value={value} list={id} onChange={(e) => onChange(e.target.value.trim())} />
+      <datalist id={id}>
+        {tags.map((tag) => (
+          <option key={tag} value={tag} />
+        ))}
+      </datalist>
+    </>
   )
 }

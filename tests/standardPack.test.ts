@@ -48,7 +48,7 @@ describe('стандартный пак', () => {
       'Женщина, {18-29|год|года|лет}', 'Женщина, {30-59|год|года|лет}', 'Женщина, {60-90|год|года|лет}',
       'Мужчина, {18-29|год|года|лет}', 'Мужчина, {30-59|год|года|лет}', 'Мужчина, {60-90|год|года|лет}',
     ])
-    expect(bio.cards.map((k) => k.tags.join(' '))).toEqual(['female young', 'female adult', 'female elderly', 'male young', 'male adult', 'male elderly'])
+    expect(bio.cards.map((k) => k.tags.join(' '))).toEqual(['женщина молодой', 'женщина взрослый', 'женщина пожилой', 'мужчина молодой', 'мужчина взрослый', 'мужчина пожилой'])
     expect(bio.cards.every((k) => /^(Woman|Man), \{\d+-\d+\}$/.test(k.text.en!))).toBe(true)
   })
 
@@ -107,5 +107,24 @@ describe('стандартный пак — события', () => {
   it('4 события, все способы выбора участника', () => {
     expect(pack.events).toHaveLength(4)
     expect(new Set(pack.events!.map((e) => e.participant))).toEqual(new Set(['vote', 'volunteer', 'random', 'leader']))
+  })
+})
+
+describe('стандартный пак — подводки и русские теги', () => {
+  it('у каждой катастрофы есть подводка на двух языках', () => {
+    for (const c of pack.catastrophes!) expect([c.id, !!c.intro?.ru, !!c.intro?.en]).toEqual([c.id, true, true])
+  })
+  it('все теги — по-русски', () => {
+    const tags = new Set<string>()
+    const walk = (v: unknown): void => {
+      if (Array.isArray(v)) v.forEach(walk)
+      else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) {
+        if (k === 'tags') (x as string[]).forEach((t) => tags.add(t))
+        else if (k === 'tag') tags.add(x as string)
+        else walk(x)
+      }
+    }
+    walk(pack)
+    expect([...tags].filter((t) => !/^[а-яё-]+$/.test(t))).toEqual([])
   })
 })

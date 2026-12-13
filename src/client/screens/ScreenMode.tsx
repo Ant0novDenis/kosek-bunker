@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { FinalPanel } from '../game/FinalPanel'
-import { nameOf } from '../game/gameText'
+import { loc, nameOf } from '../game/gameText'
 import { TablePanel } from '../game/TablePanel'
 import { Timer } from '../game/Timer'
 import { WorldPanel } from '../game/WorldPanel'
@@ -9,7 +9,7 @@ import { useGameSounds } from '../sound/soundStore'
 
 /** Общий экран для ТВ: крупно, только открытая информация, сам переключается по фазам. */
 export function ScreenMode() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const lobby = useSession((s) => s.lobby)
   const view = useSession((s) => s.game)
   const status = useSession((s) => s.status)
@@ -69,9 +69,9 @@ export function ScreenMode() {
       <h1 className="tv-headline">{headline}</h1>
       <FinalPanel view={view} />
       <div className="tv-grid">
-        {view.phase === 'intro' && view.introText && (
+        {view.phase === 'intro' && view.catastrophe?.intro && (
           <section className="panel intro-text tv-intro">
-            <p>{view.introText}</p>
+            <p>{loc(view.catastrophe.intro, i18n.language)}</p>
           </section>
         )}
         <WorldPanel view={view} />

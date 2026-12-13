@@ -205,13 +205,16 @@ class Converter {
     const raw = this.tagged(node)
     const titles: XNode[] = []
     const texts: XNode[] = []
+    const intros: XNode[] = []
     for (const child of node.children) {
       if (child.name === 'title') titles.push(child)
       else if (child.name === 'text') texts.push(child)
+      else if (child.name === 'intro') intros.push(child)
       else this.unknownElement(child, node)
     }
     if (titles.length) raw['title'] = this.localized(titles, [...path, 'title'])
     if (texts.length) raw['text'] = this.localized(texts, [...path, 'text'])
+    if (intros.length) raw['intro'] = this.localized(intros, [...path, 'intro'])
     return raw
   }
 

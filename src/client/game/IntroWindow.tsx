@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { GameView } from '@core/game/view'
 import { getSession } from '../net/sessionStore'
@@ -6,20 +6,15 @@ import { isController, loc } from './gameText'
 
 type You = { memberId: string; role: string; isHost: boolean } | undefined
 
-const MAX = 2000
-
 /**
- * Окно вступления: что случилось (катастрофа), каков бункер и подводка ведущего.
- * Ведущий (без ведущего — хост) пишет подводку, показывает её всем и начинает игру.
+ * Окно вступления: что случилось (катастрофа и подводка из пака), каков бункер.
+ * Ведущий (без ведущего — хост) начинает игру; игрок может свернуть окно.
  */
 export function IntroWindow({ view, you }: { view: GameView; you: You }) {
   const { t, i18n } = useTranslation()
   const ctl = isController(view, you)
   const [open, setOpen] = useState(true)
-  const [draft, setDraft] = useState(view.introText ?? '')
-  useEffect(() => setDraft((d) => (d === '' ? (view.introText ?? '') : d)), [view.introText])
   if (view.phase !== 'intro') return null
-  const send = (action: Parameters<typeof act>[0]) => act(action)
   const lang = i18n.language
 
   if (!open) {
@@ -40,6 +35,11 @@ export function IntroWindow({ view, you }: { view: GameView; you: You }) {
             <p>{loc(view.catastrophe.text, lang)}</p>
           </section>
         )}
+        {view.catastrophe?.intro && (
+          <section className="intro-block intro-text">
+            <p>{loc(view.catastrophe.intro, lang)}</p>
+          </section>
+        )}
         {view.bunker && (
           <section className="intro-block">
             <h4>{t('game.bunker')}</h4>
@@ -47,31 +47,9 @@ export function IntroWindow({ view, you }: { view: GameView; you: You }) {
             <p className="muted small">{t('intro.bunkerHint')}</p>
           </section>
         )}
-
-        {ctl ? (
-          <section className="intro-block">
-            <label className="field">
-              <span>{t('intro.leaderText')}</span>
-              <textarea rows={5} maxLength={MAX} value={draft} placeholder={t('intro.placeholder')} onChange={(e) => setDraft(e.target.value)} />
-            </label>
-            <div className="row">
-              <button onClick={() => send({ type: 'setIntro', text: draft })} disabled={draft.trim() === (view.introText ?? '')}>
-                {t('intro.publish')}
-              </button>
-              <span className="muted small">{view.introText ? t('intro.published') : t('intro.notPublished')}</span>
-            </div>
-          </section>
-        ) : (
-          view.introText && (
-            <section className="intro-block intro-text">
-              <p>{view.introText}</p>
-            </section>
-          )
-        )}
-
         <div className="row intro-actions">
           {ctl ? (
-            <button className="primary big" onClick={() => send({ type: 'next' })}>
+            <button className="primary big" onClick={() => getSession().getState().send({ type: 'action', action: { type: 'next' } })}>
               {t('intro.start')}
             </button>
           ) : (
@@ -82,8 +60,4 @@ export function IntroWindow({ view, you }: { view: GameView; you: You }) {
       </div>
     </div>
   )
-}
-
-function act(action: { type: 'setIntro'; text: string } | { type: 'next' }) {
-  getSession().getState().send({ type: 'action', action })
 }

@@ -79,8 +79,6 @@ export function describeEvent(ev: GameEvent, view: GameView, t: TFunction, lang:
       return L('actionCardGiven', { name: name(ev.player) })
     case 'finalStarted':
       return L('finalStarted')
-    case 'introSet':
-      return L('introSet')
     case 'eventStarted':
       return L('eventStarted', { title: loc(view.event?.id === ev.event ? view.event.title : undefined, lang) || ev.event })
     case 'eventResolved':

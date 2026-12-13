@@ -392,3 +392,18 @@ describe('XML — события', () => {
     expect(importPackXml(exportPackXml(r.pack!)).pack).toEqual(r.pack)
   })
 })
+
+describe('XML — подводка катастрофы', () => {
+  it('<intro> разбирается и экспортируется', () => {
+    const XML = SAMPLE.replace('  <category id="biology">', `  <catastrophe id="flood">
+    <title lang="ru">Потоп</title>
+    <text lang="ru">Вода поднялась.</text>
+    <intro lang="ru">Сирены выли всю ночь.</intro>
+  </catastrophe>
+  <category id="biology">`)
+    const r = importPackXml(XML)
+    expect(errors(r.issues)).toEqual([])
+    expect(r.pack!.catastrophes![0]!.intro).toEqual({ ru: 'Сирены выли всю ночь.' })
+    expect(importPackXml(exportPackXml(r.pack!)).pack).toEqual(r.pack)
+  })
+})

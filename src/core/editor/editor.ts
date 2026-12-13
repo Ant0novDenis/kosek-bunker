@@ -94,13 +94,26 @@ export function applyEdit(pack: Pack, op: EditOp): Pack {
       return p
     }
     case 'setAt': {
-      const parent = getPath(p, op.path.slice(0, -1))
+      // Недостающий последний объект (например, необязательный текст) создаётся по ходу.
+      const parentPath = op.path.slice(0, -1)
+      const last = parentPath.at(-1)
+      if (op.value !== undefined && typeof last === 'string' && getPath(p, parentPath) === undefined) {
+        const grand = getPath(p, parentPath.slice(0, -1))
+        if (isContainer(grand) && !Array.isArray(grand)) (grand as Record<string, unknown>)[last] = {}
+      }
+      const parent = getPath(p, parentPath)
       const key = op.path.at(-1)
       if (!isContainer(parent) || key === undefined) return pack
       const obj = parent as Record<PathSeg, unknown>
       const isText = typeof op.value === 'string' && Object.values(obj).every((v) => typeof v === 'string')
-      if (op.value === undefined || (op.value === '' && isText && !Array.isArray(parent))) delete obj[key]
-      else obj[key] = op.value
+      if (op.value === undefined || (op.value === '' && isText && !Array.isArray(parent))) {
+        delete obj[key]
+        // Стёрли последний язык необязательного текста — убираем пустой объект целиком.
+        const grand = getPath(p, parentPath.slice(0, -1))
+        if (isText && Object.keys(obj).length === 0 && typeof last === 'string' && isContainer(grand) && !Array.isArray(grand)) {
+          delete (grand as Record<string, unknown>)[last]
+        }
+      } else obj[key] = op.value
       return p
     }
     case 'insertAt': {

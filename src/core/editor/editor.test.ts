@@ -173,3 +173,15 @@ describe('pruneEmptyTranslations', () => {
     expect(p.categories[0]!.cards[0]!.text.en).toBe('') // исходный пак не меняется
   })
 })
+
+describe('setAt: необязательное поле, которого ещё нет', () => {
+  it('создаёт недостающий объект текста (подводка катастрофы)', () => {
+    const p = minimalPack()
+    p.catastrophes = [{ id: 'c', title: { ru: 'Потоп' }, text: { ru: 'Вода' }, tags: [], weight: 1 }]
+    const out = applyEdit(p, { type: 'setAt', path: ['catastrophes', 0, 'intro', 'ru'], value: 'Сирены' })
+    expect(out.catastrophes![0]!.intro).toEqual({ ru: 'Сирены' })
+    expect(applyEdit(p, { type: 'setAt', path: ['nope', 0, 'x'], value: 'y' })).toBe(p) // в несуществующий список — нет
+    const cleared = applyEdit(out, { type: 'setAt', path: ['catastrophes', 0, 'intro', 'ru'], value: '' })
+    expect('intro' in cleared.catastrophes![0]!).toBe(false)
+  })
+})

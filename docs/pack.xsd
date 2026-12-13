@@ -131,6 +131,7 @@
     <xs:sequence>
       <xs:element name="title" type="Text" maxOccurs="unbounded"/>
       <xs:element name="text" type="Text" maxOccurs="unbounded"/>
+      <xs:element name="intro" type="Text" minOccurs="0" maxOccurs="unbounded"/>
     </xs:sequence>
     <xs:attribute name="id" type="Id" use="required"/>
     <xs:attribute name="tags" type="TagList"/>

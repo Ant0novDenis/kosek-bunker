@@ -116,6 +116,8 @@ export interface Catastrophe {
   id: string
   title: LocalizedText
   text: LocalizedText
+  /** Подводка ведущего: показывается всем в окне вступления перед игрой. */
+  intro?: LocalizedText
   tags: string[]
   weight: number
 }

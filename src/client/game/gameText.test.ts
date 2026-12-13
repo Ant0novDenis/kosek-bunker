@@ -75,7 +75,6 @@ describe('gameText', () => {
       { seq: 1, at: 0, type: 'actionCardGiven', player: 'p2' },
       { seq: 1, at: 0, type: 'finalStarted', bunkerSurvived: true, outsideSurvived: false },
       { seq: 1, at: 0, type: 'eventStarted', event: 'fire' },
-      { seq: 1, at: 0, type: 'introSet' },
       { seq: 1, at: 0, type: 'eventResolved', event: 'fire', participant: 'p1', success: true },
       { seq: 1, at: 0, type: 'eventResolved', event: 'fire', participant: 'p1', success: false },
     ]

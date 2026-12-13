@@ -66,3 +66,19 @@ describe('EffectsEditor', () => {
     expect(onChange).toHaveBeenLastCalledWith([])
   })
 })
+
+describe('подсказка тегов', () => {
+  it('поле «Тег» предлагает теги карт пака, а тег бункера — теги карт бункера', () => {
+    const p = minimalPack()
+    p.categories[0]!.cards[0]!.tags = ['медик', 'сильный']
+    p.bunker = { area: { min: 1, max: 2 }, stay: { min: 1, max: 2 }, supplies: { min: 1, max: 2 }, cards: [{ id: 'b', text: { ru: 'Склад' }, tags: ['склад'], weight: 1 }] }
+    const { rerender } = render(<ConditionEditor pack={p} value={{ type: 'hasTag', tag: '' }} onChange={vi.fn()} />)
+    const input = screen.getByLabelText('Тег') as HTMLInputElement
+    const options = [...document.getElementById(input.getAttribute('list')!)!.querySelectorAll('option')].map((o) => o.getAttribute('value'))
+    expect(options).toEqual(expect.arrayContaining(['медик', 'сильный']))
+    expect(options).not.toContain('склад')
+    rerender(<ConditionEditor pack={p} value={{ type: 'bunkerHasTag', tag: '' }} onChange={vi.fn()} />)
+    const b = screen.getByLabelText('Тег') as HTMLInputElement
+    expect([...document.getElementById(b.getAttribute('list')!)!.querySelectorAll('option')].map((o) => o.getAttribute('value'))).toEqual(['склад'])
+  })
+})

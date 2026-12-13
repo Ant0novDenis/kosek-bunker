@@ -24,7 +24,6 @@ const GameActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('eventVote'), target: Id }),
   z.object({ type: z.literal('volunteer') }),
   z.object({ type: z.literal('eventPick'), player: Id }),
-  z.object({ type: z.literal('setIntro'), text: z.string().max(4000) }),
 ])
 
 /** Изменение настроек партии: любое подмножество полей. Проверяется полной схемой на сервере. */

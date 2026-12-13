@@ -205,25 +205,27 @@ describe('GameScreen: карты действий и финал', () => {
 })
 
 describe('окно вступления', () => {
-  it('хост пишет подводку и показывает всем; затем «Начать игру»', () => {
-    const s = newGame(4)
+  it('показывает катастрофу и подводку из пака; ведущий/хост только начинает игру', () => {
+    pack = gamePack()
+    for (const c of pack.catastrophes ?? []) c.intro = { ru: 'Сирены выли всю ночь', en: 'Sirens all night' }
+    useTestPack(pack)
+    const s = newGame(4, {}, 1, pack)
     render(<GameScreen />)
     show(s, { kind: 'player', id: 'p1' }, { memberId: 'p1', isHost: true })
     const dlg = screen.getByRole('dialog', { name: 'Что случилось' })
-    fireEvent.change(within(dlg).getByLabelText('Подводка для игроков'), { target: { value: 'Сирены выли всю ночь' } })
-    fireEvent.click(within(dlg).getByRole('button', { name: 'Показать всем' }))
-    expect(lastAction()).toEqual({ type: 'setIntro', text: 'Сирены выли всю ночь' })
+    expect(within(dlg).getByText('Сирены выли всю ночь')).toBeTruthy()
+    expect(within(dlg).queryByRole('textbox')).toBeNull()
     fireEvent.click(within(dlg).getByRole('button', { name: 'Начать игру' }))
     expect(lastAction()).toEqual({ type: 'next' })
+    pack = gamePack()
+    useTestPack(pack)
   })
 
-  it('игрок видит катастрофу, бункер и подводку; окно можно свернуть и открыть снова', () => {
-    const s = act(newGame(4), HOST, { type: 'setIntro', text: 'Сирены выли всю ночь' })
+  it('игрок ждёт начала; окно можно свернуть и открыть снова', () => {
+    const s = newGame(4)
     render(<GameScreen />)
     show(s, { kind: 'player', id: 'p2' }, { memberId: 'p2' })
     const dlg = screen.getByRole('dialog', { name: 'Что случилось' })
-    expect(within(dlg).getByText('Сирены выли всю ночь')).toBeTruthy()
-    expect(within(dlg).queryByLabelText('Подводка для игроков')).toBeNull()
     expect(within(dlg).getByText('Ждём, когда начнут игру…')).toBeTruthy()
     fireEvent.click(within(dlg).getByRole('button', { name: 'Свернуть' }))
     expect(screen.queryByRole('dialog')).toBeNull()

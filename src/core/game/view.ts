@@ -52,14 +52,12 @@ export interface GameView {
   vote?: { candidates: string[]; slots: number; revote: boolean; votedCount: number; eligibleCount: number; myVote?: string | null }
   lastResult?: RoundResult
   survivors?: string[]
-  catastrophe?: { id: string; title: LocalizedText; text: LocalizedText }
+  catastrophe?: { id: string; title: LocalizedText; text: LocalizedText; intro?: LocalizedText }
   bunker?: { area: number; stay: number; supplies: number; total: number; cards: { id: string; text: LocalizedText }[] }
   /** Только ведущему: карты пака по категориям — для правки карт игроков. */
   leaderOptions?: Record<string, { id: string; text: LocalizedText }[]>
   /** Свои карты действий (только игроку). */
   myActions?: ViewAction[]
-  /** Подводка ведущего во вступлении. */
-  introText?: string
   event?: {
     id: string
     title: LocalizedText
@@ -147,7 +145,7 @@ export function viewFor(state: GameState, viewer: Viewer, pack: Pack): GameView 
   }
   if (state.catastrophe) {
     const c = pack.catastrophes?.find((x) => x.id === state.catastrophe)
-    view.catastrophe = { id: state.catastrophe, title: c?.title ?? { en: state.catastrophe }, text: c?.text ?? {} }
+    view.catastrophe = { id: state.catastrophe, title: c?.title ?? { en: state.catastrophe }, text: c?.text ?? {}, ...(c?.intro ? { intro: c.intro } : {}) }
   }
   if (state.bunker) {
     const showAll = isLeader || allOpen
@@ -189,7 +187,6 @@ export function viewFor(state: GameState, viewer: Viewer, pack: Pack): GameView 
       },
     }
   }
-  if (state.introText) view.introText = state.introText
   if (state.event) {
     const card = pack.events?.find((e) => e.id === state.event!.id)
     const mode = card?.participant === 'leader' && !state.settings.leaderMode ? 'random' : (card?.participant ?? 'random')

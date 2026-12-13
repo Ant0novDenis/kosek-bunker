@@ -101,8 +101,6 @@ export interface GameState {
   final?: FinalResult
   /** Событие в начале текущего раунда. */
   event?: EventState
-  /** Подводка ведущего (или хоста) во вступлении. */
-  introText?: string
   log: GameEvent[]
 }
 
@@ -152,7 +150,6 @@ export type GameEvent =
   | Ev<'actionCardGiven', { player: string }>
   | Ev<'finalStarted', { bunkerSurvived: boolean; outsideSurvived: boolean }>
   | Ev<'eventStarted', { event: string }>
-  | Ev<'introSet'>
   | Ev<'eventResolved', { event: string; participant: string; success: boolean }>
 
 export type GameEventType = GameEvent['type']
@@ -173,4 +170,3 @@ export type GameAction =
   | { type: 'eventVote'; target: string }
   | { type: 'volunteer' }
   | { type: 'eventPick'; player: string }
-  | { type: 'setIntro'; text: string }

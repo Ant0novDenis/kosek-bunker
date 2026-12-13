@@ -78,6 +78,7 @@ export function CatastrophesSection({ pack, apply, editable }: Props) {
             </div>
             <LocalizedFields pack={pack} apply={apply} editable={editable} path={['catastrophes', i, 'title']} value={c.title} label={t('mech.title')} />
             <LocalizedFields pack={pack} apply={apply} editable={editable} path={['catastrophes', i, 'text']} value={c.text} label={t('mech.text')} multiline />
+            <LocalizedFields pack={pack} apply={apply} editable={editable} path={['catastrophes', i, 'intro']} value={c.intro} label={t('mech.intro')} multiline />
           </li>
         ))}
       </ol>

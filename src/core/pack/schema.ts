@@ -45,6 +45,7 @@ export const CatastropheSchema = z.strictObject({
   id: id(),
   title: localized(L.maxNameLength),
   text: localized(L.maxTextLength * 2),
+  intro: localized(L.maxTextLength * 8).optional(),
   tags: z.array(tag()).max(L.maxTagsPerCard).default([]),
   weight: z.number().positive().max(L.maxWeight).default(1),
 })

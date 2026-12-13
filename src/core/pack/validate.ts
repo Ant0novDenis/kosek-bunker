@@ -159,6 +159,7 @@ function checkSemantics(pack: Pack, opts: ValidateOptions, add: Add) {
     seenCatastrophe.add(c.id)
     checkText(c.title, ['catastrophes', i, 'title'])
     checkText(c.text, ['catastrophes', i, 'text'])
+    checkText(c.intro, ['catastrophes', i, 'intro'])
   })
   if (pack.bunker) {
     const b = pack.bunker

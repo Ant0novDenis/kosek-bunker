@@ -266,3 +266,9 @@ label.bind select { padding: 2px 6px; font-size: 0.85rem; }
 .stories p { margin: 6px 0; }
 fieldset.editor-main { display: block; min-width: 0; }
 fieldset.editor-main:disabled input, fieldset.editor-main:disabled textarea { opacity: 0.85; cursor: text; }
+.cond { border-left: 3px solid var(--border); padding: 4px 0 4px 10px; display: grid; gap: 6px; }
+.cond-children { display: grid; gap: 6px; padding-left: 8px; }
+.effects { display: grid; gap: 6px; margin-top: 8px; }
+.effect-row { padding: 6px 8px; border-radius: 8px; background: var(--surface); }
+.range-label { min-width: 120px; color: var(--muted); }
+details.requires summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }

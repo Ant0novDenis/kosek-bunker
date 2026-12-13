@@ -523,13 +523,15 @@
     "removeCard": "Delete card",
     "cardText": "Text",
     "addCard": "+ Card",
-    "hasCondition": "This card has a dealing condition — edit it in XML (a condition editor comes in the next version).",
     "checkErrors": "Errors: {{count}} — cannot save",
     "checkOk": "No errors",
     "goTo": "Go to",
     "view": "Open",
     "readOnly": "The built-in pack is open read-only. To change it, make a copy — the original stays as it is.",
-    "copyAndEdit": "Make a copy and edit"
+    "copyAndEdit": "Make a copy and edit",
+    "requires": "Dealing condition",
+    "requiresHint": "The card goes to a player only if the condition holds (it looks at cards dealt earlier).",
+    "remove": "Delete"
   },
   "actions": {
     "title": "Action cards",
@@ -551,5 +553,92 @@
     "bunkerDied": "The bunker did not survive.",
     "outsideSurvived": "The exiled survived.",
     "outsideDied": "The exiled did not survive."
+  },
+  "cond": {
+    "type": "Condition type",
+    "none": "— no condition —",
+    "add": "+ Condition",
+    "remove": "Remove condition",
+    "tag": "Tag",
+    "category": "Category",
+    "anyCategory": "any category",
+    "card": "Card",
+    "min": "from",
+    "max": "to",
+    "p": "Probability",
+    "types": {
+      "all": "all conditions hold",
+      "any": "at least one condition",
+      "not": "NOT (the opposite)",
+      "hasTag": "has a card with tag",
+      "hasCard": "has a specific card",
+      "bunkerHasTag": "the bunker has tag",
+      "playerCount": "players in the game",
+      "aliveCount": "people in the group now",
+      "chance": "random, with probability"
+    }
+  },
+  "eff": {
+    "effect": "Effect",
+    "add": "+ Effect",
+    "remove": "Remove effect",
+    "tag": "Tag of the new card (optional)",
+    "delta": "Seats change",
+    "types": {
+      "swapCategory": "swap a card",
+      "revealCategory": "reveal the target’s card",
+      "rerollCategory": "replace the target’s card",
+      "stealCard": "take the target’s card",
+      "shuffleCategory": "shuffle a category for all",
+      "immunity": "vote immunity",
+      "doubleVote": "double vote",
+      "cancelVote": "cancel the vote",
+      "changeSeats": "change seats",
+      "exile": "exile the target",
+      "giveActionCard": "give an action card",
+      "revealBunkerCard": "reveal a bunker card"
+    }
+  },
+  "mech": {
+    "heading": "Mechanics",
+    "catastrophes": "Catastrophes",
+    "catastrophesHint": "One random catastrophe is chosen at the start (by weight).",
+    "addCatastrophe": "+ Catastrophe",
+    "title": "Title",
+    "text": "Description",
+    "bunker": "Bunker",
+    "bunkerNone": "The pack has no bunker.",
+    "addBunker": "Add a bunker",
+    "removeBunker": "Remove the bunker",
+    "area": "Area, m²",
+    "stay": "Stay, months",
+    "supplies": "Supplies, months",
+    "bunkerCards": "Bunker cards ({{count}}) — one is revealed each round",
+    "addBunkerCard": "+ Bunker card",
+    "actionCards": "Action cards",
+    "actionCardsHint": "Each player gets a few action cards and can play each once.",
+    "addActionCard": "+ Action card",
+    "target": "Target",
+    "phases": "When:",
+    "targets": {
+      "none": "no target",
+      "chosen": "player chooses",
+      "random": "random player",
+      "self": "self",
+      "all": "everyone"
+    },
+    "threats": "Threats",
+    "threatsHint": "Up to three threats are drawn in the final. A group copes if the condition holds for the group’s cards.",
+    "addThreat": "+ Threat",
+    "counter": "How to cope (condition)",
+    "finale": "Final",
+    "addFinale": "Add final texts",
+    "removeFinale": "Remove final texts",
+    "finaleKeys": {
+      "bunkerSurvived": "The bunker survived",
+      "bunkerDied": "The bunker died",
+      "outsideSurvived": "The exiled survived",
+      "outsideDied": "The exiled died"
+    }
   }
 }

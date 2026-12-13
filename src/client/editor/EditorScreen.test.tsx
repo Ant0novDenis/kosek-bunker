@@ -91,3 +91,42 @@ describe('EditorScreen: просмотр встроенного пака', () =>
     await waitFor(() => expect(packs.duplicate).toHaveBeenCalledWith('test'))
   })
 })
+
+describe('EditorScreen: механики', () => {
+  const fillAll = (root: HTMLElement, value: string) => {
+    for (const el of root.querySelectorAll('.lang-inputs input, .lang-inputs textarea')) fireEvent.change(el, { target: { value } })
+  }
+  it('катастрофа, карта действия и угроза добавляются, заполняются и сохраняются', async () => {
+    render(<EditorScreen packId="test" />)
+    fireEvent.click(await screen.findByRole('button', { name: /^Катастрофы/ }))
+    fireEvent.click(screen.getByRole('button', { name: '+ Катастрофа' }))
+    fillAll(document.querySelector('.editor-main') as HTMLElement, 'Потоп')
+
+    fireEvent.click(screen.getByRole('button', { name: /^Карты действий/ }))
+    fireEvent.click(screen.getByRole('button', { name: '+ Карта действия' }))
+    fillAll(document.querySelector('.editor-main') as HTMLElement, 'Разведка')
+
+    fireEvent.click(screen.getByRole('button', { name: /^Угрозы/ }))
+    fireEvent.click(screen.getByRole('button', { name: '+ Угроза' }))
+    fillAll(document.querySelector('.editor-main') as HTMLElement, 'Холод')
+    fireEvent.change(screen.getByLabelText('Тег'), { target: { value: 'warm' } })
+
+    expect(screen.getByText('Ошибок нет')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Сохранить' }))
+    await waitFor(() => expect(packs.save).toHaveBeenCalled())
+    const saved = packs.save.mock.calls[0]![0]
+    expect(saved.catastrophes[0]).toMatchObject({ id: 'catastrophe', title: { ru: 'Потоп', en: 'Потоп' } })
+    expect(saved.actionCards[0]).toMatchObject({ id: 'action', effects: [{ type: 'revealBunkerCard' }] })
+    expect(saved.threats[0]).toMatchObject({ counter: { type: 'hasTag', tag: 'warm' } })
+  })
+
+  it('условие раздачи у карты задаётся конструктором', async () => {
+    render(<EditorScreen packId="test" />)
+    fireEvent.click(await screen.findByRole('button', { name: /Профессия/ }))
+    const firstCard = document.querySelector('.editor-card') as HTMLElement
+    fireEvent.change(within(firstCard).getByLabelText('Тип условия'), { target: { value: 'chance' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Сохранить' }))
+    await waitFor(() => expect(packs.save).toHaveBeenCalled())
+    expect(packs.save.mock.calls[0]![0].categories[1].cards[0].requires).toEqual({ type: 'chance', p: 0.5 })
+  })
+})

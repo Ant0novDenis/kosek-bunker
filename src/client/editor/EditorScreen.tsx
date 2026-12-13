@@ -9,10 +9,13 @@ import { validatePack } from '@core/pack/validate'
 import { getBridge } from '../bridge'
 import { IssueList } from '../packs/IssueList'
 import { BackButton } from '../screens/BackButton'
+import { ConditionEditor } from './ConditionEditor'
+import { ActionCardsSection, BunkerSection, CatastrophesSection, FinaleSection, ThreatsSection } from './MechanicsSections'
 import { useNav } from '../state/nav'
 import { createSetting } from '../storage/localSettings'
 
-type Selection = { kind: 'pack' } | { kind: 'category'; index: number; card?: number }
+type Section = 'catastrophes' | 'bunker' | 'actions' | 'threats' | 'finale'
+type Selection = { kind: 'pack' } | { kind: 'category'; index: number; card?: number } | { kind: Section }
 
 const draftKey = (id: string) => `kb.editorDraft.${id}`
 const isPack = (v: unknown): v is Pack => typeof v === 'object' && v !== null && 'categories' in v
@@ -113,7 +116,12 @@ export function EditorScreen({ packId }: { packId?: string }) {
       const card = sub === 'cards' && typeof ki === 'number' ? ki : undefined
       setSelection({ kind: 'category', index: ci, ...(card !== undefined ? { card } : {}) })
       if (card !== undefined) setTimeout(() => cardRefs.current.get(`${ci}:${card}`)?.scrollIntoView({ block: 'center' }), 0)
-    } else setSelection({ kind: 'pack' })
+    } else if (root === 'catastrophes') setSelection({ kind: 'catastrophes' })
+    else if (root === 'bunker') setSelection({ kind: 'bunker' })
+    else if (root === 'actionCards') setSelection({ kind: 'actions' })
+    else if (root === 'threats') setSelection({ kind: 'threats' })
+    else if (root === 'finale') setSelection({ kind: 'finale' })
+    else setSelection({ kind: 'pack' })
   }
 
   const langs = pack.languages
@@ -200,6 +208,18 @@ export function EditorScreen({ packId }: { packId?: string }) {
             ))}
           </ul>
           {editable && <button onClick={() => { apply({ type: 'addCategory' }); setSelection({ kind: 'category', index: pack.categories.length }) }}>{t('editor.addCategory')}</button>}
+          <h4>{t('mech.heading')}</h4>
+          {([
+            ['catastrophes', t('mech.catastrophes'), pack.catastrophes?.length ?? 0],
+            ['bunker', t('mech.bunker'), pack.bunker?.cards.length ?? 0],
+            ['actions', t('mech.actionCards'), pack.actionCards?.length ?? 0],
+            ['threats', t('mech.threats'), pack.threats?.length ?? 0],
+            ['finale', t('mech.finale'), pack.finale ? 1 : 0],
+          ] as const).map(([kind, label, count]) => (
+            <button key={kind} className={`tree-item ${selection.kind === kind ? 'on' : ''}`} onClick={() => setSelection({ kind })}>
+              {label} <span className="muted small">{count}</span>
+            </button>
+          ))}
         </nav>
 
         <fieldset className="editor-main" disabled={readOnly}>
@@ -249,13 +269,26 @@ export function EditorScreen({ packId }: { packId?: string }) {
                       </span>}
                     </div>
                     {textInputs({ kind: 'cardText', category: selection.index, index: ki }, card.text, t('editor.cardText'))}
-                    {card.requires && <p className="muted small">{t('editor.hasCondition')}</p>}
+                    <details className="requires" open={!!card.requires}>
+                      <summary>{t('editor.requires')}</summary>
+                      <p className="muted small">{t('editor.requiresHint')}</p>
+                      <ConditionEditor
+                        pack={pack}
+                        value={card.requires}
+                        onChange={(c) => apply({ type: 'setAt', path: ['categories', selection.index, 'cards', ki, 'requires'], value: c })}
+                      />
+                    </details>
                   </li>
                 ))}
               </ol>
               {editable && <button onClick={() => apply({ type: 'addCard', category: selection.index })}>{t('editor.addCard')}</button>}
             </section>
           )}
+          {selection.kind === 'catastrophes' && <CatastrophesSection pack={pack} apply={apply} editable={editable} />}
+          {selection.kind === 'bunker' && <BunkerSection pack={pack} apply={apply} editable={editable} />}
+          {selection.kind === 'actions' && <ActionCardsSection pack={pack} apply={apply} editable={editable} />}
+          {selection.kind === 'threats' && <ThreatsSection pack={pack} apply={apply} editable={editable} />}
+          {selection.kind === 'finale' && <FinaleSection pack={pack} apply={apply} editable={editable} />}
         </fieldset>
       </div>
 

@@ -5,6 +5,7 @@ import { MembersPanel } from '../lobby/MembersPanel'
 import { getSession, useSession } from '../net/sessionStore'
 import { ActionsPanel } from './ActionsPanel'
 import { FinalPanel } from './FinalPanel'
+import { IntroWindow } from './IntroWindow'
 import { LogPanel } from './LogPanel'
 import { MyCards } from './MyCards'
 import { PhasePanel } from './PhasePanel'
@@ -74,6 +75,7 @@ export function GameScreen() {
 
   return (
     <div className="game">
+      <IntroWindow key={view.phase === 'intro' ? 'intro' : 'off'} view={view} you={you} />
       <header className="game-header panel">
         <div>
           <strong>{t(`game.phase.${view.phase}`)}</strong>

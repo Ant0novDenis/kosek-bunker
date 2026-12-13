@@ -178,6 +178,8 @@ function reduce(ctx: Ctx, actor: Actor, action: GameAction) {
       return volunteer(ctx, actor)
     case 'eventPick':
       return eventPick(ctx, actor, action.player)
+    case 'setIntro':
+      return setIntro(ctx, actor, action.text)
   }
 }
 
@@ -238,6 +240,21 @@ function startTurns(ctx: Ctx, order: string[]) {
   s.turn = { order: order.filter((id) => alive.has(id)), index: 0, purpose: 'reveal', must: [], free: 0 }
   if (s.turn.order.length === 0) return afterTurns(ctx)
   beginTurn(ctx)
+}
+
+// ── вступление ──
+
+export const INTRO_MAX_LENGTH = 2000
+
+/** Подводку пишет ведущий; в партии без ведущего — хост. Только во вступлении. */
+function setIntro(ctx: Ctx, actor: Actor, text: string) {
+  const s = ctx.s
+  if (s.phase !== 'intro') fail('wrongPhase', { phase: s.phase })
+  if (s.settings.leaderMode ? actor.kind !== 'leader' : actor.kind !== 'host') fail('forbidden')
+  const clean = text.trim().slice(0, INTRO_MAX_LENGTH)
+  if (clean) s.introText = clean
+  else delete s.introText
+  emit(ctx, { type: 'introSet' })
 }
 
 // ── события ──

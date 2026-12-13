@@ -57,6 +57,8 @@ export interface GameView {
   leaderOptions?: Record<string, { id: string; text: LocalizedText }[]>
   /** Свои карты действий (только игроку). */
   myActions?: ViewAction[]
+  /** Подводка ведущего во вступлении. */
+  introText?: string
   event?: {
     id: string
     title: LocalizedText
@@ -186,6 +188,7 @@ export function viewFor(state: GameState, viewer: Viewer, pack: Pack): GameView 
       },
     }
   }
+  if (state.introText) view.introText = state.introText
   if (state.event) {
     const card = pack.events?.find((e) => e.id === state.event!.id)
     const mode = card?.participant === 'leader' && !state.settings.leaderMode ? 'random' : (card?.participant ?? 'random')

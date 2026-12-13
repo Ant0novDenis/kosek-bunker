@@ -439,7 +439,8 @@
       "finalStarted": "Final: threats",
       "eventStarted": "Event: {{title}}",
       "eventSuccess": "{{name}} passed the trial",
-      "eventFail": "{{name}} failed the trial"
+      "eventFail": "{{name}} failed the trial",
+      "introSet": "The game master told the backstory"
     },
     "playerCol": "Player",
     "waitHost": "The host decides…",
@@ -723,5 +724,21 @@
     },
     "tooBig": "The image is too big to store — pick a smaller one.",
     "badImage": "Could not read the image."
+  },
+  "fullscreen": {
+    "enter": "Full screen",
+    "exit": "Exit full screen"
+  },
+  "intro": {
+    "title": "What happened",
+    "bunkerHint": "More about the bunker is revealed during the game: one bunker card opens at the start of each round.",
+    "leaderText": "Story for the players",
+    "placeholder": "Tell how it all began: where the heroes were, what they saw, how they found the bunker…",
+    "publish": "Show everyone",
+    "published": "Players can see the story.",
+    "notPublished": "Nobody sees the story yet.",
+    "start": "Start the game",
+    "waiting": "Waiting for the game to start…",
+    "collapse": "Collapse"
   }
 }

@@ -69,6 +69,11 @@ export function ScreenMode() {
       <h1 className="tv-headline">{headline}</h1>
       <FinalPanel view={view} />
       <div className="tv-grid">
+        {view.phase === 'intro' && view.introText && (
+          <section className="panel intro-text tv-intro">
+            <p>{view.introText}</p>
+          </section>
+        )}
         <WorldPanel view={view} />
         <TablePanel view={view} lobby={lobby} />
       </div>

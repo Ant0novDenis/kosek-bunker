@@ -204,6 +204,41 @@ describe('GameScreen: карты действий и финал', () => {
   })
 })
 
+describe('окно вступления', () => {
+  it('хост пишет подводку и показывает всем; затем «Начать игру»', () => {
+    const s = newGame(4)
+    render(<GameScreen />)
+    show(s, { kind: 'player', id: 'p1' }, { memberId: 'p1', isHost: true })
+    const dlg = screen.getByRole('dialog', { name: 'Что случилось' })
+    fireEvent.change(within(dlg).getByLabelText('Подводка для игроков'), { target: { value: 'Сирены выли всю ночь' } })
+    fireEvent.click(within(dlg).getByRole('button', { name: 'Показать всем' }))
+    expect(lastAction()).toEqual({ type: 'setIntro', text: 'Сирены выли всю ночь' })
+    fireEvent.click(within(dlg).getByRole('button', { name: 'Начать игру' }))
+    expect(lastAction()).toEqual({ type: 'next' })
+  })
+
+  it('игрок видит катастрофу, бункер и подводку; окно можно свернуть и открыть снова', () => {
+    const s = act(newGame(4), HOST, { type: 'setIntro', text: 'Сирены выли всю ночь' })
+    render(<GameScreen />)
+    show(s, { kind: 'player', id: 'p2' }, { memberId: 'p2' })
+    const dlg = screen.getByRole('dialog', { name: 'Что случилось' })
+    expect(within(dlg).getByText('Сирены выли всю ночь')).toBeTruthy()
+    expect(within(dlg).queryByLabelText('Подводка для игроков')).toBeNull()
+    expect(within(dlg).getByText('Ждём, когда начнут игру…')).toBeTruthy()
+    fireEvent.click(within(dlg).getByRole('button', { name: 'Свернуть' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Что случилось' }))
+    expect(screen.getByRole('dialog')).toBeTruthy()
+  })
+
+  it('после вступления окна нет', () => {
+    const s = act(newGame(4), HOST, { type: 'next' })
+    render(<GameScreen />)
+    show(s, { kind: 'player', id: 'p2' }, { memberId: 'p2' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+})
+
 describe('раунд без голосования', () => {
   it('в обсуждении — «Завершить раунд» и пояснение, что голосования нет', () => {
     const s = playTurns(act(newGame(4, { quietRounds: 1 }), HOST, { type: 'next' }))

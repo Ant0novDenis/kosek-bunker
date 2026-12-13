@@ -9,6 +9,7 @@ import { initI18n } from './i18n'
 import { getSession, sameOriginWsUrl } from './net/sessionStore'
 import { useNav } from './state/nav'
 import { Decor } from './profile/Decor'
+import { FullscreenButton, installFullscreenHotkey } from './ui/fullscreen'
 import { initLook } from './theme/lookStore'
 import { GALLERY } from './theme/gallery'
 import { initTheme, useTheme } from './theme/themeStore'
@@ -34,6 +35,7 @@ function sendReport(report: ClientErrorReport) {
 
 const errors = installGlobalErrorHandlers(window, sendReport)
 initTheme()
+installFullscreenHotkey()
 initLook(() => useTheme.getState().setCustom({ ...GALLERY.find((g) => g.id === 'orange')!.input }))
 
 if (mode === 'remote') getSession().getState().connect(sameOriginWsUrl())
@@ -50,6 +52,7 @@ void initI18n().then(() => {
         <div className="app-content">
           <App mode={mode} />
         </div>
+        <FullscreenButton />
       </ErrorBoundary>
     </StrictMode>,
   )

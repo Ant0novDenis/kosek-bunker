@@ -8,6 +8,7 @@ import { installGlobalErrorHandlers } from './errors/reporter'
 import { initI18n } from './i18n'
 import { getSession, sameOriginWsUrl } from './net/sessionStore'
 import { useNav } from './state/nav'
+import { Decor } from './profile/Decor'
 import { initTheme } from './theme/themeStore'
 import './styles.css'
 
@@ -42,7 +43,10 @@ void initI18n().then(() => {
         onError={(err, componentStack) => errors.reportManual('react', err, { componentStack })}
         onReset={() => useNav.getState().go({ name: 'home' })}
       >
-        <App mode={mode} />
+        <Decor />
+        <div className="app-content">
+          <App mode={mode} />
+        </div>
       </ErrorBoundary>
     </StrictMode>,
   )

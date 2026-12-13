@@ -6,6 +6,7 @@ import { JoinForm } from '../lobby/JoinForm'
 import { MembersPanel } from '../lobby/MembersPanel'
 import { SettingsPanel } from '../lobby/SettingsPanel'
 import { getSession, useSession } from '../net/sessionStore'
+import { useAvatarSync } from '../profile/useAvatarSync'
 import { translateError } from '../ui/translateError'
 import { ErrorBanner } from '../ui/ErrorBanner'
 import { DeviceSettings } from '../ui/DeviceSettings'
@@ -17,6 +18,7 @@ export function LobbyScreen({ onExit, onOtherAddress }: { onExit?: () => void; o
   const lobby = useSession((s) => s.lobby)
   const you = useSession((s) => s.you)
   const isHostWindow = useSession((s) => s.isHostWindow)
+  useAvatarSync()
   const [showSettings, setShowSettings] = useState(false)
   const leave = onExit
     ? () => {

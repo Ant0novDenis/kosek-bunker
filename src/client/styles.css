@@ -272,3 +272,58 @@ fieldset.editor-main:disabled input, fieldset.editor-main:disabled textarea { op
 .effect-row { padding: 6px 8px; border-radius: 8px; background: var(--surface); }
 .range-label { min-width: 120px; color: var(--muted); }
 details.requires summary { cursor: pointer; color: var(--muted); font-size: 0.9rem; }
+
+/* ── профиль и оформление ── */
+.app-content { position: relative; z-index: 1; height: 100%; }
+.decor { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.decor-bg { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.decor-bg::after { content: ''; position: absolute; inset: 0; background: color-mix(in srgb, var(--bg) 72%, transparent); }
+.avatar { border-radius: 50%; object-fit: cover; flex: none; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; vertical-align: middle; }
+.profile-avatar { align-items: center; gap: 16px; }
+.stack { display: grid; gap: 6px; justify-items: start; }
+.button-like { display: inline-block; padding: 10px 16px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); cursor: pointer; }
+.button-like:focus-within { outline: 2px solid var(--accent); }
+.bg-thumb { width: 96px; height: 56px; border-radius: 8px; background-size: cover; background-position: center; border: 1px solid var(--border); }
+.skin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+.skin-option { display: grid; gap: 6px; justify-items: center; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; font-size: 0.9rem; text-align: center; }
+.skin-option.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.skin-option input { position: absolute; opacity: 0; pointer-events: none; }
+.skin-preview { width: 84px; height: 52px; border-radius: 6px; background: var(--bg); border: 1px solid var(--border); }
+.preview-dwarf { background: linear-gradient(90deg, #3b3833 0 14px, #6d675d 14px 24px, #2c2a26 24px 30px, transparent 30px), repeating-linear-gradient(180deg, transparent 0 14px, #e3b553 14px 18px), #1e1c19; }
+.preview-sakura { background: radial-gradient(circle at 70% 30%, #f6b7c8 0 9px, transparent 10px), radial-gradient(circle at 45% 25%, #fbd3de 0 8px, transparent 9px), linear-gradient(60deg, transparent 0 40%, #4a2e2a 40% 46%, transparent 46%), #fff5f8; }
+.preview-vault { background: repeating-linear-gradient(-45deg, #f2c230 0 6px, #222 6px 12px) top / 100% 8px no-repeat, radial-gradient(circle at 80% 85%, #5c636a 0 16px, #2b2f33 16px 20px, transparent 20px), #2a2e33; }
+.preview-forest { background: radial-gradient(circle at 78% 26%, #f3eccf 0 6px, transparent 7px), linear-gradient(transparent 60%, #16261d 60%), #0f1b2a; }
+
+.skin-dwarf { position: absolute; left: 0; top: 0; bottom: 0; width: 96px; display: flex; flex-direction: column; filter: drop-shadow(4px 0 10px rgb(0 0 0 / 0.45)); }
+.pillar-cap { width: 96px; height: 120px; flex: none; }
+.pillar-base { width: 96px; height: 90px; flex: none; }
+.pillar-shaft {
+  flex: 1; margin: 0 18px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='240'%3E%3Cpath d='M18 92 L30 80 L42 92 L30 104 Z M30 80 V70 M22 112 H38' stroke='%23e3b553' stroke-width='3' fill='none'/%3E%3C/svg%3E") center top / 60px 240px repeat-y,
+    repeating-linear-gradient(180deg, transparent 0 222px, #6b4e17 222px, #e3b553 228px, #6b4e17 234px, transparent 234px 240px),
+    repeating-linear-gradient(180deg, transparent 0 38px, #1f1d1a 38px 40px),
+    linear-gradient(90deg, #2c2a26, #6d675d 45%, #3b3833 80%, #24221f);
+}
+@media (max-width: 760px) { .skin-dwarf { opacity: 0.35; transform: translateX(-50px); } }
+
+.skin-sakura { position: absolute; inset: 0; }
+.sakura-tree { position: absolute; left: 0; bottom: 0; height: 85vh; width: auto; max-width: 70vw; opacity: 0.9; }
+.petal { position: absolute; top: -20px; width: 12px; height: 9px; border-radius: 12px 0 12px 0; background: #f6b7c8; opacity: 0.8; animation: petal-fall linear infinite; }
+@keyframes petal-fall {
+  from { transform: translate(0, -20px) rotate(0deg); }
+  to { transform: translate(-120px, 110vh) rotate(540deg); }
+}
+@media (max-width: 760px) { .sakura-tree { opacity: 0.45; } }
+
+.skin-vault { position: absolute; inset: 0; }
+.hazard { position: absolute; left: 0; right: 0; height: 14px; background: repeating-linear-gradient(-45deg, #f2c230 0 16px, #1d1d1d 16px 32px); opacity: 0.85; }
+.hazard.top { top: 0; }
+.hazard.bottom { bottom: 0; }
+.vault-door { position: absolute; right: -90px; bottom: -90px; width: 340px; height: 340px; opacity: 0.55; }
+
+.skin-forest { position: absolute; inset: 0; }
+.forest-line { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 30vh; opacity: 0.9; }
+.moon { position: absolute; right: 8vw; top: 8vh; width: 70px; height: 70px; border-radius: 50%; background: #f3eccf; box-shadow: 0 0 40px 10px rgb(243 236 207 / 0.35); opacity: 0.85; }
+
+@media (prefers-reduced-motion: reduce) { .petal { animation: none; display: none; } }

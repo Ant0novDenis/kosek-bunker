@@ -4,6 +4,7 @@ import { HomeScreen } from './screens/HomeScreen'
 import { JoinScreen } from './screens/JoinScreen'
 import { LobbyScreen } from './screens/LobbyScreen'
 import { PacksScreen } from './screens/PacksScreen'
+import { ProfileScreen } from './screens/ProfileScreen'
 import { ScreenMode } from './screens/ScreenMode'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { StubScreen } from './screens/StubScreen'
@@ -26,6 +27,8 @@ export function App({ mode = 'desktop' }: { mode?: AppMode }) {
       return <HomeScreen />
     case 'settings':
       return <SettingsScreen />
+    case 'profile':
+      return <ProfileScreen />
     case 'packs':
       return <PacksScreen />
     case 'createLobby':

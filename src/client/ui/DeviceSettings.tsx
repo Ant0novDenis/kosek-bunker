@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { LANGUAGES, isLanguage } from '@shared/i18n/language'
 import { setLanguage } from '../i18n'
+import { ProfileSection } from '../profile/ProfileSection'
 import { SoundSection } from '../sound/SoundSection'
 import { ThemeSection } from '../theme/ThemeSection'
 
@@ -9,6 +10,7 @@ export function DeviceSettings() {
   const { t, i18n } = useTranslation()
   return (
     <>
+      <ProfileSection />
       <section className="panel">
         <label className="field">
           <span>{t('settings.language')}</span>

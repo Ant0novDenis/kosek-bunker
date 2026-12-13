@@ -37,7 +37,8 @@ export const ClientMessageSchema = z.discriminatedUnion('type', [
     hostKey: z.string().max(100).optional(),
     screen: z.boolean().optional(),
   }),
-  z.object({ type: z.literal('join'), name: z.string().max(200), role: Role }),
+  z.object({ type: z.literal('join'), name: z.string().max(200), role: Role, avatar: z.string().max(20_000).optional() }),
+  z.object({ type: z.literal('updateProfile'), avatar: z.string().max(20_000).nullable() }),
   z.object({ type: z.literal('setRole'), member: Id, role: Role }),
   z.object({ type: z.literal('setLeader'), member: Id.nullable() }),
   z.object({ type: z.literal('kickMember'), member: Id }),
@@ -63,6 +64,8 @@ export interface LobbyMemberView {
   connected: boolean
   /** Тестовый игрок-пустышка (добавлен хостом, ничего не делает). */
   dummy?: boolean
+  /** Аватар (data URL), виден всем. */
+  avatar?: string
 }
 
 export interface PackChoice {
@@ -101,6 +104,7 @@ export const SERVER_ERROR_CODES = [
   'nick.empty',
   'nick.tooLong',
   'nickTaken',
+  'badAvatar',
   'lobbyFull',
   'forbidden',
   'unknownMember',

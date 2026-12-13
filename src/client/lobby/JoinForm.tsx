@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getSession, useSession } from '../net/sessionStore'
+import { useProfile } from '../profile/profileStore'
 import { lastNick } from '../storage/prefs'
 
 /** Ввод ника (подставлен последний введённый) и выбор «играть/смотреть». */
@@ -15,7 +16,8 @@ export function JoinForm() {
   const join = (name: string) => {
     lastNick.set(name.trim())
     getSession().getState().clearError()
-    getSession().getState().send({ type: 'join', name, role: inGame ? 'spectator' : role })
+    const avatar = useProfile.getState().avatar
+    getSession().getState().send({ type: 'join', name, role: inGame ? 'spectator' : role, ...(avatar ? { avatar } : {}) })
   }
   const submit = (e: FormEvent) => {
     e.preventDefault()

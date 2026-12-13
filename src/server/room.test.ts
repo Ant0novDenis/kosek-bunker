@@ -273,6 +273,21 @@ describe('лобби: роли и права', () => {
     expect(host.last('error')).toMatchObject({ code: 'notInLobby' })
   })
 
+  it('аватар: при входе и при смене профиля виден всем; неверный — отклоняется', () => {
+    const a = new FakeConn('av')
+    room.connect(a)
+    send(a, { type: 'hello', protocol: PROTOCOL_VERSION })
+    send(a, { type: 'join', name: 'Аня', role: 'player', avatar: 'data:image/png;base64,iVBORw0KGgo=' })
+    const b = member('b', 'Боря')
+    expect(b.state.lobby.members.find((m) => m.name === 'Аня')!.avatar).toBe('data:image/png;base64,iVBORw0KGgo=')
+    send(b, { type: 'updateProfile', avatar: 'data:image/jpeg;base64,/9j/4AAQ' })
+    expect(a.state.lobby.members.find((m) => m.name === 'Боря')!.avatar).toBe('data:image/jpeg;base64,/9j/4AAQ')
+    send(b, { type: 'updateProfile', avatar: 'data:image/svg+xml;base64,PHN2Zz4=' })
+    expect(b.last('error')).toMatchObject({ code: 'badAvatar' })
+    send(b, { type: 'updateProfile', avatar: null })
+    expect(a.state.lobby.members.find((m) => m.name === 'Боря')!.avatar).toBeUndefined()
+  })
+
   it('canStart сообщает, почему нельзя начать', () => {
     const { host } = lobbyWith(3)
     expect(host.state.lobby.canStart).toEqual({

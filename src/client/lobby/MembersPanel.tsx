@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { LobbyMemberView } from '@shared/protocol'
 import { getSession, useSession } from '../net/sessionStore'
+import { Avatar } from '../profile/Avatar'
 
 /** Участники по ролям; хост управляет ролями, ведущим, исключением и правами. */
 export function MembersPanel() {
@@ -22,6 +23,7 @@ export function MembersPanel() {
     return (
       <li key={m.id} className={`member ${m.connected ? '' : 'offline'}`}>
         <span className={`dot ${m.connected ? 'on' : 'off'}`} aria-hidden="true" />
+        <Avatar name={m.name} src={m.avatar} size={28} />
         <span className="member-name">{m.name}</span>
         {me && <span className="badge">{t('lobby.you')}</span>}
         {m.isHost && <span className="badge">{t('lobby.host')}</span>}

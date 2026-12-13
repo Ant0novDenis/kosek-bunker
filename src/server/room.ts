@@ -1,3 +1,4 @@
+import { isValidAvatar } from '../shared/avatar'
 import { applyAction, createGame } from '@core/game/engine'
 import { assertDealable } from '@core/game/deal'
 import { resumeGame } from '@core/game/resume'
@@ -55,6 +56,7 @@ interface MemberRec {
   token: string
   connId?: string
   dummy?: boolean
+  avatar?: string
 }
 
 interface ConnRec {
@@ -87,7 +89,7 @@ export interface RoomSnapshot {
   savedAt: number
   name: string
   settings: GameSettings
-  members: { id: string; name: string; role: MemberRole; isHost: boolean; token: string; dummy?: boolean }[]
+  members: { id: string; name: string; role: MemberRole; isHost: boolean; token: string; dummy?: boolean; avatar?: string }[]
   game?: GameState
 }
 
@@ -133,7 +135,7 @@ export class Room {
       savedAt: this.deps.now(),
       name: this.deps.name,
       settings: this.settings,
-      members: this.members.map(({ id, name, role, isHost, token, dummy }) => ({ id, name, role, isHost, token, ...(dummy ? { dummy } : {}) })),
+      members: this.members.map(({ id, name, role, isHost, token, dummy, avatar }) => ({ id, name, role, isHost, token, ...(dummy ? { dummy } : {}), ...(avatar ? { avatar } : {}) })),
       ...(this.game ? { game: this.game } : {}),
     }
   }
@@ -234,6 +236,8 @@ export class Room {
         return this.onStart(me)
       case 'addDummy':
         return this.onAddDummy(me)
+      case 'updateProfile':
+        return this.onUpdateProfile(me, msg)
       case 'action':
         return this.onAction(me, msg.action)
       case 'backToLobby':
@@ -277,12 +281,20 @@ export class Room {
     const count = (r: MemberRole) => this.members.filter((m) => m.role === r).length
     if (role === 'player' && count('player') >= MAX_PLAYERS) deny('lobbyFull', { max: MAX_PLAYERS })
     if (role === 'spectator' && count('spectator') >= MAX_SPECTATORS) deny('lobbyFull', { max: MAX_SPECTATORS })
-    const m: MemberRec = { id: this.deps.newId(), name, role, isHost: false, token: this.deps.newToken() }
+    if (msg.avatar !== undefined && !isValidAvatar(msg.avatar)) deny('badAvatar')
+    const m: MemberRec = { id: this.deps.newId(), name, role, isHost: false, token: this.deps.newToken(), ...(msg.avatar ? { avatar: msg.avatar } : {}) }
     this.members.push(m)
     this.attach(rec, m)
     if (rec.hostClaim) this.makeHost(m)
     this.log.info('участник вошёл', { member: name, id: m.id, role, host: m.isHost, from: rec.conn.label })
     this.welcome(rec)
+    this.afterChange()
+  }
+
+  private onUpdateProfile(me: MemberRec, msg: Msg<'updateProfile'>) {
+    if (msg.avatar === null) delete me.avatar
+    else if (!isValidAvatar(msg.avatar)) deny('badAvatar')
+    else me.avatar = msg.avatar
     this.afterChange()
   }
 
@@ -528,7 +540,7 @@ export class Room {
     return {
       name: this.deps.name,
       phase: this.game ? 'game' : 'lobby',
-      members: this.members.map((m) => ({ id: m.id, name: m.name, role: m.role, isHost: m.isHost, connected: !!m.connId, ...(m.dummy ? { dummy: true } : {}) })),
+      members: this.members.map((m) => ({ id: m.id, name: m.name, role: m.role, isHost: m.isHost, connected: !!m.connId, ...(m.dummy ? { dummy: true } : {}), ...(m.avatar ? { avatar: m.avatar } : {}) })),
       settings: this.game ? this.game.settings : { ...this.settings, leaderMode: this.members.some((m) => m.role === 'leader') },
       packs: this.packChoices(),
       canStart: this.game ? { ok: false, code: 'inGame' } : this.canStart(),

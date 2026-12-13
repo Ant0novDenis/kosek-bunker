@@ -8,7 +8,8 @@
     "createLobby": "Create lobby",
     "join": "Join",
     "packs": "Packs",
-    "settings": "Settings"
+    "settings": "Settings",
+    "profile": "Profile"
   },
   "common": {
     "back": "Back",
@@ -296,7 +297,8 @@
     "nick": {
       "empty": "Enter a nickname.",
       "tooLong": "The nickname is longer than 20 characters."
-    }
+    },
+    "badAvatar": "Unsuitable avatar (PNG, JPEG or WebP up to 12 KB)"
   },
   "gameErrors": {
     "notEnoughPlayers": "At least {{min}} players needed.",
@@ -670,5 +672,25 @@
     "voteHint": "Who goes? Voted: {{voted}}",
     "volunteerHint": "A volunteer is needed. If nobody steps up, one is picked at random.",
     "volunteer": "I’ll go"
+  },
+  "profile": {
+    "title": "Profile",
+    "uploadAvatar": "Upload avatar",
+    "removeAvatar": "Remove avatar",
+    "avatarHint": "Everyone sees your avatar in the lobby and at the table.",
+    "background": "Background",
+    "uploadBackground": "Upload background",
+    "removeBackground": "Remove background",
+    "skin": "Decoration",
+    "localHint": "Background and decoration are visible only on this device.",
+    "skins": {
+      "none": "No decoration",
+      "dwarf": "Dwarven pillar",
+      "sakura": "Sakura",
+      "vault": "Vault door",
+      "forest": "Night forest"
+    },
+    "tooBig": "The image is too big to store — pick a smaller one.",
+    "badImage": "Could not read the image."
   }
 }

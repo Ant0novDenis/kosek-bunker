@@ -5,6 +5,7 @@ const ITEMS: { key: string; target: Screen }[] = [
   { key: 'menu.createLobby', target: { name: 'createLobby' } },
   { key: 'menu.join', target: { name: 'join' } },
   { key: 'menu.packs', target: { name: 'packs' } },
+  { key: 'menu.profile', target: { name: 'profile' } },
   { key: 'menu.settings', target: { name: 'settings' } },
 ]
 

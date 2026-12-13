@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { GameView } from '@core/game/view'
 import type { LobbyView } from '@shared/protocol'
 import { getSession } from '../net/sessionStore'
+import { Avatar } from '../profile/Avatar'
 import { loc } from './gameText'
 
 /** Все игроки и их открытые карты; ведущему — открыть/скрыть и заменить карту. */
@@ -19,6 +20,7 @@ export function TablePanel({ view, lobby, myId }: { view: GameView; lobby: Lobby
           <article key={p.id} className={`player-card ${p.status} ${view.turn?.speaker === p.id ? 'speaking' : ''} ${p.id === myId ? 'me' : ''}`}>
             <header>
               <span className={`dot ${online(p.id) ? 'on' : 'off'}`} aria-hidden="true" />
+              <Avatar name={p.name} src={lobby.members.find((m) => m.id === p.id)?.avatar} size={30} />
               <strong>{p.name}</strong>
               {view.turn?.speaker === p.id && <span className="badge accent">{t('game.speaking')}</span>}
               {p.status === 'exiled' && <span className="badge">{t('game.exiled')}</span>}

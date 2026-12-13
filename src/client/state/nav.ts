@@ -3,6 +3,7 @@ import { create } from 'zustand'
 export type Screen =
   | { name: 'home' }
   | { name: 'settings' }
+  | { name: 'profile' }
   | { name: 'packs' }
   | { name: 'createLobby' }
   | { name: 'join' }

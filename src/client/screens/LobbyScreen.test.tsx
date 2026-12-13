@@ -10,6 +10,7 @@ import { setSessionStore } from '../net/sessionStore'
 import { lastNick } from '../storage/prefs'
 import { LobbyScreen } from './LobbyScreen'
 import { MembersPanel } from '../lobby/MembersPanel'
+import { useProfile } from '../profile/profileStore'
 
 class WS implements WebSocketLike {
   static last: WS
@@ -195,5 +196,29 @@ describe('привязка к месту', () => {
     expect([...select.options].map((o) => o.textContent)).toContain('Аня')
     fireEvent.change(select, { target: { value: 'a' } })
     expect(WS.last.sent.at(-1)).toEqual({ type: 'bindMember', member: 'n', target: 'a' })
+  })
+})
+
+describe('аватар в лобби', () => {
+  it('отправляется при входе и досылается, если в профиле другой', () => {
+    useProfile.getState().set({ avatar: 'data:image/jpeg;base64,AAAA' })
+    render(<LobbyScreen />)
+    say({ type: 'welcome', protocol: PROTOCOL_VERSION, isHost: false, serverNow: 0 })
+    say({ type: 'state', lobby: lobby(), serverNow: 0 })
+    fireEvent.change(screen.getByLabelText('Ваш ник'), { target: { value: 'Аня' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Войти' }))
+    expect(WS.last.sent.at(-1)).toMatchObject({ type: 'join', avatar: 'data:image/jpeg;base64,AAAA' })
+    useProfile.getState().set({ avatar: 'data:image/jpeg;base64,CCCC' })
+    say({ type: 'state', lobby: lobby(), you: { memberId: 'a', role: 'player', isHost: false }, serverNow: 0 })
+    expect(WS.last.sent.at(-1)).toEqual({ type: 'updateProfile', avatar: 'data:image/jpeg;base64,CCCC' })
+    useProfile.getState().reset()
+  })
+
+  it('аватары участников видны в списке', () => {
+    const l = lobby()
+    l.members[1]!.avatar = 'data:image/png;base64,ZZ'
+    say({ type: 'state', lobby: l, you: { memberId: 'h', role: 'player', isHost: true }, serverNow: 0 })
+    const { container } = render(<MembersPanel />)
+    expect(container.querySelector('img.avatar')!.getAttribute('src')).toBe('data:image/png;base64,ZZ')
   })
 })

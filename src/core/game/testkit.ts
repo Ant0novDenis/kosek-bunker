@@ -75,6 +75,21 @@ export function actionPack(): Pack {
   return p
 }
 
+/** Пак с одним событием в 1-м раунде (режим участника задаётся). */
+export function eventPack(participant: 'vote' | 'volunteer' | 'random' | 'leader' = 'random'): Pack {
+  const p = gamePack()
+  const lt = (x: string) => ({ ru: x, en: x })
+  p.events = [
+    {
+      id: 'trial', title: lt('Испытание'), text: lt('Кто пойдёт?'), rounds: [1], participant,
+      check: { type: 'hasTag', category: 'biology', tag: 'female' },
+      onSuccess: [{ type: 'immunity' }], onFail: [{ type: 'revealCategory', category: 'biology' }],
+      successText: lt('Справилась'), failText: lt('Не справился'), weight: 1,
+    },
+  ]
+  return p
+}
+
 export function newGame(n: number, over: Partial<GameSettings> = {}, seed = 1, pack: Pack = gamePack()): GameState {
   return createGame({
     id: 'g1',

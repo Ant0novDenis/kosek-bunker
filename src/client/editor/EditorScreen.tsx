@@ -10,11 +10,11 @@ import { getBridge } from '../bridge'
 import { IssueList } from '../packs/IssueList'
 import { BackButton } from '../screens/BackButton'
 import { ConditionEditor } from './ConditionEditor'
-import { ActionCardsSection, BunkerSection, CatastrophesSection, FinaleSection, ThreatsSection } from './MechanicsSections'
+import { ActionCardsSection, BunkerSection, CatastrophesSection, EventsSection, FinaleSection, ThreatsSection } from './MechanicsSections'
 import { useNav } from '../state/nav'
 import { createSetting } from '../storage/localSettings'
 
-type Section = 'catastrophes' | 'bunker' | 'actions' | 'threats' | 'finale'
+type Section = 'catastrophes' | 'bunker' | 'actions' | 'threats' | 'finale' | 'events'
 type Selection = { kind: 'pack' } | { kind: 'category'; index: number; card?: number } | { kind: Section }
 
 const draftKey = (id: string) => `kb.editorDraft.${id}`
@@ -121,6 +121,7 @@ export function EditorScreen({ packId }: { packId?: string }) {
     else if (root === 'actionCards') setSelection({ kind: 'actions' })
     else if (root === 'threats') setSelection({ kind: 'threats' })
     else if (root === 'finale') setSelection({ kind: 'finale' })
+    else if (root === 'events') setSelection({ kind: 'events' })
     else setSelection({ kind: 'pack' })
   }
 
@@ -215,6 +216,7 @@ export function EditorScreen({ packId }: { packId?: string }) {
             ['actions', t('mech.actionCards'), pack.actionCards?.length ?? 0],
             ['threats', t('mech.threats'), pack.threats?.length ?? 0],
             ['finale', t('mech.finale'), pack.finale ? 1 : 0],
+            ['events', t('mech.events'), pack.events?.length ?? 0],
           ] as const).map(([kind, label, count]) => (
             <button key={kind} className={`tree-item ${selection.kind === kind ? 'on' : ''}`} onClick={() => setSelection({ kind })}>
               {label} <span className="muted small">{count}</span>
@@ -289,6 +291,7 @@ export function EditorScreen({ packId }: { packId?: string }) {
           {selection.kind === 'actions' && <ActionCardsSection pack={pack} apply={apply} editable={editable} />}
           {selection.kind === 'threats' && <ThreatsSection pack={pack} apply={apply} editable={editable} />}
           {selection.kind === 'finale' && <FinaleSection pack={pack} apply={apply} editable={editable} />}
+          {selection.kind === 'events' && <EventsSection pack={pack} apply={apply} editable={editable} />}
         </fieldset>
       </div>
 

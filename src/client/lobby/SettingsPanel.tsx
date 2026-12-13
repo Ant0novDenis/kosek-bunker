@@ -158,6 +158,10 @@ export function SettingsPanel() {
             <input type="checkbox" checked={s.threats} onChange={() => patch({ threats: !s.threats })} />
             {t('gs.threats')}
           </label>
+          <label className="chip">
+            <input type="checkbox" checked={s.events} onChange={() => patch({ events: !s.events })} />
+            {t('gs.events')}
+          </label>
         </div>
 
         <NumberField label={t('gs.disconnectedWait')} value={s.disconnectedVoteWait} min={0} max={3600} disabled={!editable} onCommit={(v) => patch({ disconnectedVoteWait: v })} />

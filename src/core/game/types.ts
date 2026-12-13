@@ -6,6 +6,7 @@ export const GAME_STATE_FORMAT = 1
 
 export type Phase =
   | 'intro'
+  | 'event'
   | 'turns'
   | 'discussion'
   | 'voting'
@@ -96,7 +97,18 @@ export interface GameState {
   /** Сброшенные карты характеристик ('категория/карта'). */
   discarded?: string[]
   final?: FinalResult
+  /** Событие в начале текущего раунда. */
+  event?: EventState
   log: GameEvent[]
+}
+
+export interface EventState {
+  id: string
+  participant?: string
+  success?: boolean
+  votes: Record<string, string>
+  /** Очередь ходов раунда — начнётся после события. */
+  pendingOrder: string[]
 }
 
 export interface FinalResult {
@@ -134,6 +146,8 @@ export type GameEvent =
   | Ev<'seatsChanged', { seats: number }>
   | Ev<'actionCardGiven', { player: string }>
   | Ev<'finalStarted', { bunkerSurvived: boolean; outsideSurvived: boolean }>
+  | Ev<'eventStarted', { event: string }>
+  | Ev<'eventResolved', { event: string; participant: string; success: boolean }>
 
 export type GameEventType = GameEvent['type']
 
@@ -150,3 +164,6 @@ export type GameAction =
   | { type: 'editCard'; player: string; slot: number; card: string }
   | { type: 'setRevealed'; player: string; slot: number; revealed: boolean }
   | { type: 'useAction'; index: number; target?: string }
+  | { type: 'eventVote'; target: string }
+  | { type: 'volunteer' }
+  | { type: 'eventPick'; player: string }

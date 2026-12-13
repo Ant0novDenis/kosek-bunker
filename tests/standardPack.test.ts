@@ -92,3 +92,10 @@ describe('стандартный пак — карты действий, угр�
     expect([...CONDITION_TYPES].filter((c) => !used.has(c))).toEqual([])
   })
 })
+
+describe('стандартный пак — события', () => {
+  it('4 события, все способы выбора участника', () => {
+    expect(pack.events).toHaveLength(4)
+    expect(new Set(pack.events!.map((e) => e.participant))).toEqual(new Set(['vote', 'volunteer', 'random', 'leader']))
+  })
+})

@@ -1,7 +1,7 @@
 import type { z } from 'zod'
 import { formatPath, PACK_ISSUE_CODES, type PackIssue, type PackIssueCode } from './issues'
 import { PackSchema } from './schema'
-import { PACK_FORMAT_VERSION, PACK_LIMITS, TARGETED_EFFECTS, type Condition, type LocalizedText, type Pack } from './types'
+import { EVENT_FORBIDDEN_EFFECTS, PACK_FORMAT_VERSION, PACK_LIMITS, TARGETED_EFFECTS, type Condition, type LocalizedText, type Pack } from './types'
 
 /** Позиции элементов исходного файла (XML): ключ — formatPath(path). */
 export type SourceMap = ReadonlyMap<string, { line: number; column: number }>
@@ -196,6 +196,24 @@ function checkSemantics(pack: Pack, opts: ValidateOptions, add: Add) {
     checkText(th.text, ['threats', i, 'text'])
     // Угроза проверяется в конце партии: «позже» здесь не бывает — ownIndex за пределами категорий.
     checkCondition(th.counter, ['threats', i, 'counter'], 1, { pack, categoryIndex, ownIndex: Number.POSITIVE_INFINITY }, add)
+  })
+  const seenEvent = new Set<string>()
+  pack.events?.forEach((ev, i) => {
+    const epath: Path = ['events', i]
+    if (seenEvent.has(ev.id)) add('error', 'pack.duplicateId', [...epath, 'id'], { id: ev.id, kind: 'event' })
+    seenEvent.add(ev.id)
+    checkText(ev.title, [...epath, 'title'])
+    checkText(ev.text, [...epath, 'text'])
+    checkText(ev.successText, [...epath, 'successText'])
+    checkText(ev.failText, [...epath, 'failText'])
+    checkCondition(ev.check, [...epath, 'check'], 1, { pack, categoryIndex, ownIndex: Number.POSITIVE_INFINITY }, add)
+    for (const branch of ['onSuccess', 'onFail'] as const) {
+      ev[branch].forEach((e, k) => {
+        const fpath: Path = [...epath, branch, k]
+        if ('category' in e && !categoryIds.has(e.category)) add('error', 'pack.unknownCategory', [...fpath, 'category'], { id: e.category })
+        if (EVENT_FORBIDDEN_EFFECTS.includes(e.type)) add('error', 'pack.effectNotForEvents', fpath, { effect: e.type })
+      })
+    }
   })
   if (pack.finale) for (const k of ['bunkerSurvived', 'bunkerDied', 'outsideSurvived', 'outsideDied'] as const) checkText(pack.finale[k], ['finale', k])
 

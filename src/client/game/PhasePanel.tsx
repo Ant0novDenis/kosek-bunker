@@ -25,6 +25,48 @@ export function PhasePanel({ view, you }: { view: GameView; you: You }) {
     case 'intro':
       body = <p>{t('game.introText')}</p>
       break
+    case 'event': {
+      const ev = view.event!
+      const decided = ev.participant !== undefined
+      body = (
+        <>
+          <p className="strong">{loc(ev.title, i18n.language)}</p>
+          <p>{loc(ev.text, i18n.language)}</p>
+          {decided ? (
+            <p className={ev.success ? 'ok strong' : 'error strong'}>
+              {t(ev.success ? 'event.success' : 'event.fail', { name: name(ev.participant!) })} {loc(ev.resultText, i18n.language)}
+            </p>
+          ) : ev.mode === 'vote' ? (
+            <>
+              <p className="muted small">{t('event.voteHint', { voted: ev.votedCount })}</p>
+              {alive && (
+                <div className="vote-grid">
+                  {view.players.filter((p) => p.status === 'alive' && p.id !== myId).map((p) => (
+                    <button key={p.id} className={`vote-btn ${ev.myVote === p.id ? 'on' : ''}`} onClick={() => act({ type: 'eventVote', target: p.id })}>
+                      {p.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </>
+          ) : ev.mode === 'volunteer' ? (
+            <>
+              <p className="muted small">{t('event.volunteerHint')}</p>
+              {alive && <button className="primary big" onClick={() => act({ type: 'volunteer' })}>{t('event.volunteer')}</button>}
+            </>
+          ) : view.viewer.kind === 'leader' ? (
+            <div className="vote-grid">
+              {view.players.filter((p) => p.status === 'alive').map((p) => (
+                <button key={p.id} className="vote-btn" onClick={() => act({ type: 'eventPick', player: p.id })}>{p.name}</button>
+              ))}
+            </div>
+          ) : (
+            <p>{t('game.waitLeader')}</p>
+          )}
+        </>
+      )
+      break
+    }
     case 'turns': {
       const speaker = view.turn!.speaker
       if (speaker === myId) {
@@ -168,6 +210,7 @@ export function PhasePanel({ view, you }: { view: GameView; you: You }) {
 
 const CONTROL_PHASES = {
   intro: true,
+  event: true,
   turns: true,
   justification: true,
   discussion: true,

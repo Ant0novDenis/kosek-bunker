@@ -252,3 +252,66 @@ export function FinaleSection({ pack, apply, editable }: Props) {
     </section>
   )
 }
+
+const PARTICIPANTS = ['random', 'vote', 'volunteer', 'leader'] as const
+
+export function EventsSection({ pack, apply, editable }: Props) {
+  const { t } = useTranslation()
+  const list = pack.events ?? []
+  const add = () => {
+    const item = {
+      id: uniqueId('event', list.map((e) => e.id)),
+      title: empty(pack.languages),
+      text: empty(pack.languages),
+      rounds: [2],
+      participant: 'random',
+      check: { type: 'chance', p: 0.5 },
+      onSuccess: [],
+      onFail: [],
+      weight: 1,
+    }
+    apply(list.length ? { type: 'insertAt', path: ['events'], value: item } : { type: 'setAt', path: ['events'], value: [item] })
+  }
+  return (
+    <section className="panel">
+      <h3>{t('mech.events')}</h3>
+      <p className="muted small">{t('mech.eventsHint')}</p>
+      <ol className="editor-cards">
+        {list.map((ev, i) => (
+          <li key={`${ev.id}-${i}`} className="editor-card">
+            <div className="row">
+              <IdTagsWeight apply={apply} path={['events', i]} item={ev} editable={editable} />
+              <ItemActions apply={apply} path={['events']} index={i} length={list.length} editable={editable} dropIfEmpty />
+            </div>
+            <LocalizedFields pack={pack} apply={apply} editable={editable} path={['events', i, 'title']} value={ev.title} label={t('mech.title')} />
+            <LocalizedFields pack={pack} apply={apply} editable={editable} path={['events', i, 'text']} value={ev.text} label={t('mech.text')} multiline />
+            <div className="row">
+              <label className="field inline">
+                <span>{t('mech.rounds')}</span>
+                <input
+                  value={ev.rounds.join(' ')}
+                  onChange={(e) => apply({ type: 'setAt', path: ['events', i, 'rounds'], value: e.target.value.split(/[\s,]+/).filter(Boolean).map(Number) })}
+                />
+              </label>
+              <label className="field inline">
+                <span>{t('mech.participant')}</span>
+                <select value={ev.participant} onChange={(e) => apply({ type: 'setAt', path: ['events', i, 'participant'], value: e.target.value })}>
+                  {PARTICIPANTS.map((x) => <option key={x} value={x}>{t(`mech.participants.${x}`)}</option>)}
+                </select>
+              </label>
+            </div>
+            <h4>{t('mech.check')}</h4>
+            <ConditionEditor pack={pack} value={ev.check} onChange={(c) => c && apply({ type: 'setAt', path: ['events', i, 'check'], value: c })} />
+            <h4>{t('mech.onSuccess')}</h4>
+            <EffectsEditor pack={pack} value={ev.onSuccess} onChange={(v) => apply({ type: 'setAt', path: ['events', i, 'onSuccess'], value: v })} />
+            <LocalizedFields pack={pack} apply={apply} editable={editable} path={['events', i, 'successText']} value={ev.successText} label={t('mech.successText')} />
+            <h4>{t('mech.onFail')}</h4>
+            <EffectsEditor pack={pack} value={ev.onFail} onChange={(v) => apply({ type: 'setAt', path: ['events', i, 'onFail'], value: v })} />
+            <LocalizedFields pack={pack} apply={apply} editable={editable} path={['events', i, 'failText']} value={ev.failText} label={t('mech.failText')} />
+          </li>
+        ))}
+      </ol>
+      {editable && <button type="button" onClick={add}>{t('mech.addEvent')}</button>}
+    </section>
+  )
+}

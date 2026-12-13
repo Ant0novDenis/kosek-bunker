@@ -74,6 +74,9 @@ describe('gameText', () => {
       { seq: 1, at: 0, type: 'seatsChanged', seats: 3 },
       { seq: 1, at: 0, type: 'actionCardGiven', player: 'p2' },
       { seq: 1, at: 0, type: 'finalStarted', bunkerSurvived: true, outsideSurvived: false },
+      { seq: 1, at: 0, type: 'eventStarted', event: 'fire' },
+      { seq: 1, at: 0, type: 'eventResolved', event: 'fire', participant: 'p1', success: true },
+      { seq: 1, at: 0, type: 'eventResolved', event: 'fire', participant: 'p1', success: false },
     ]
     for (const ev of samples) {
       const out = describeEvent(ev, v, t(), 'ru')

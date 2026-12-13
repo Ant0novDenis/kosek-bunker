@@ -169,6 +169,28 @@
 </threat>
 ```
 
+### `<event>` — события и испытания (необязательно)
+
+Работают, если в настройках партии включены «События и испытания». В начале раундов из
+`rounds` случается одно событие (по весам). Участник выбирается способом `participant`:
+`random` (по умолчанию), `vote` (голосуют все), `volunteer` (первый вызвавшийся; никто — случайно),
+`leader` (решает ведущий; без ведущего — случайно). Его карты проверяются условием `<check>`.
+
+```xml
+<event id="fire" rounds="2 3" participant="vote">
+  <title lang="ru">Пожар на складе</title>
+  <text lang="ru">Кто пойдёт тушить?</text>
+  <check><hasTag tag="rescue" /></check>
+  <onSuccess><immunity /></onSuccess>
+  <successText lang="ru">Огонь потушен.</successText>
+  <onFail><revealCategory category="health" /></onFail>
+  <failText lang="ru">Ожоги: здоровье открыто.</failText>
+</event>
+```
+
+Эффекты те же, что у карт действий, и действуют на участника. Обмен, кража и отмена
+голосования в событиях недоступны.
+
 ### `<finale>` — тексты итога (необязательно)
 
 `<bunkerSurvived>`, `<bunkerDied>`, `<outsideSurvived>`, `<outsideDied>` — по тексту на язык.

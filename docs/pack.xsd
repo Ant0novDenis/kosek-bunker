@@ -220,6 +220,44 @@
     </xs:sequence>
   </xs:complexType>
 
+  <xs:complexType name="GameEvent">
+    <xs:sequence>
+      <xs:element name="title" type="Text" maxOccurs="unbounded"/>
+      <xs:element name="text" type="Text" maxOccurs="unbounded"/>
+      <xs:element name="check" type="SingleCondition"/>
+      <xs:element name="onSuccess" type="EffectsOptional" minOccurs="0"/>
+      <xs:element name="successText" type="Text" minOccurs="0" maxOccurs="unbounded"/>
+      <xs:element name="onFail" type="EffectsOptional" minOccurs="0"/>
+      <xs:element name="failText" type="Text" minOccurs="0" maxOccurs="unbounded"/>
+    </xs:sequence>
+    <xs:attribute name="id" type="Id" use="required"/>
+    <xs:attribute name="rounds" type="xs:string" use="required"/>
+    <xs:attribute name="participant">
+      <xs:simpleType><xs:restriction base="xs:string">
+        <xs:enumeration value="random"/><xs:enumeration value="vote"/><xs:enumeration value="volunteer"/><xs:enumeration value="leader"/>
+      </xs:restriction></xs:simpleType>
+    </xs:attribute>
+    <xs:attribute name="weight" type="xs:decimal"/>
+  </xs:complexType>
+
+  <xs:complexType name="EffectsOptional">
+    <xs:complexContent>
+      <xs:restriction base="xs:anyType">
+        <xs:choice minOccurs="0" maxOccurs="10">
+          <xs:element name="revealCategory" type="CategoryEffect"/>
+          <xs:element name="rerollCategory" type="RerollEffect"/>
+          <xs:element name="shuffleCategory" type="CategoryEffect"/>
+          <xs:element name="immunity" type="Empty"/>
+          <xs:element name="doubleVote" type="Empty"/>
+          <xs:element name="changeSeats" type="SeatsEffect"/>
+          <xs:element name="exile" type="Empty"/>
+          <xs:element name="giveActionCard" type="Empty"/>
+          <xs:element name="revealBunkerCard" type="Empty"/>
+        </xs:choice>
+      </xs:restriction>
+    </xs:complexContent>
+  </xs:complexType>
+
   <xs:element name="pack">
     <xs:complexType>
       <xs:sequence>
@@ -230,6 +268,7 @@
         <xs:element name="actionCard" type="ActionCard" minOccurs="0" maxOccurs="1000"/>
         <xs:element name="threat" type="Threat" minOccurs="0" maxOccurs="1000"/>
         <xs:element name="finale" type="Finale" minOccurs="0"/>
+        <xs:element name="event" type="GameEvent" minOccurs="0" maxOccurs="1000"/>
         <xs:element name="category" type="Category" minOccurs="1" maxOccurs="50"/>
       </xs:sequence>
       <xs:attribute name="format" type="xs:positiveInteger" default="1"/>

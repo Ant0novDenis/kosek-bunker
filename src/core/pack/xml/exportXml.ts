@@ -1,4 +1,4 @@
-import type { Card, Category, Condition, LocalizedText, Pack } from '../types'
+import type { Card, Category, Condition, Effect, LocalizedText, Pack } from '../types'
 
 /** Пак → XML (формат docs/pack-xml.md), значения по умолчанию опускаются. */
 export function exportPackXml(pack: Pack): string {
@@ -45,13 +45,7 @@ export function exportPackXml(pack: Pack): string {
     texts(out, 2, 'title', a.title, pack.languages)
     texts(out, 2, 'text', a.text, pack.languages)
     out.push(`${ind(2)}<effects>`)
-    for (const e of a.effects) {
-      const list: [string, string | undefined][] = []
-      if ('category' in e) list.push(['category', e.category])
-      if ('tag' in e) list.push(['tag', e.tag])
-      if ('delta' in e) list.push(['delta', String(e.delta)])
-      out.push(`${ind(3)}<${e.type}${attrs(list)} />`)
-    }
+    for (const e of a.effects) effectXml(out, 3, e)
     out.push(`${ind(2)}</effects>`)
     out.push(`${ind(1)}</actionCard>`)
   }
@@ -70,6 +64,32 @@ export function exportPackXml(pack: Pack): string {
     out.push(`${ind(1)}<finale>`)
     for (const k of ['bunkerSurvived', 'bunkerDied', 'outsideSurvived', 'outsideDied'] as const) texts(out, 2, k, pack.finale[k], pack.languages)
     out.push(`${ind(1)}</finale>`)
+  }
+  for (const ev of pack.events ?? []) {
+    out.push('')
+    out.push(
+      `${ind(1)}<event${attrs([
+        ['id', ev.id],
+        ['rounds', ev.rounds.join(' ')],
+        ['participant', ev.participant !== 'random' ? ev.participant : undefined],
+        ['weight', ev.weight !== 1 ? String(ev.weight) : undefined],
+      ])}>`,
+    )
+    texts(out, 2, 'title', ev.title, pack.languages)
+    texts(out, 2, 'text', ev.text, pack.languages)
+    out.push(`${ind(2)}<check>`)
+    condition(out, 3, ev.check)
+    out.push(`${ind(2)}</check>`)
+    for (const [tag, list, textTag, text] of [
+      ['onSuccess', ev.onSuccess, 'successText', ev.successText],
+      ['onFail', ev.onFail, 'failText', ev.failText],
+    ] as const) {
+      out.push(`${ind(2)}<${tag}>`)
+      for (const e of list) effectXml(out, 3, e)
+      out.push(`${ind(2)}</${tag}>`)
+      if (text) texts(out, 2, textTag, text, pack.languages)
+    }
+    out.push(`${ind(1)}</event>`)
   }
   for (const cat of pack.categories) category(out, cat, pack.languages)
   out.push('</pack>')
@@ -138,6 +158,14 @@ function condition(out: string[], depth: number, c: Condition) {
       out.push(`${ind(depth)}<chance${attrs([['p', String(c.p)]])} />`)
       return
   }
+}
+
+function effectXml(out: string[], depth: number, e: Effect) {
+  const list: [string, string | undefined][] = []
+  if ('category' in e) list.push(['category', e.category])
+  if ('tag' in e) list.push(['tag', e.tag])
+  if ('delta' in e) list.push(['delta', String(e.delta)])
+  out.push(`${ind(depth)}<${e.type}${attrs(list)} />`)
 }
 
 /** Тексты в порядке языков пака, затем прочие. */

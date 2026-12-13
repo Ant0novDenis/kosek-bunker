@@ -29,6 +29,8 @@ export const GameSettingsSchema = z.object({
     .object({ enabled: z.boolean().default(true), perPlayer: z.number().int().min(0).max(5).default(2) })
     .default({ enabled: true, perPlayer: 2 }),
   threats: z.boolean().default(true),
+  /** События и испытания в начале раундов (если они есть в паке). */
+  events: z.boolean().default(false),
   /** Сколько ждать голос отключённого игрока, затем — воздержание. */
   disconnectedVoteWait: seconds(60),
 })

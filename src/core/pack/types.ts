@@ -25,8 +25,31 @@ export interface Pack {
   /** Угрозы финала: группа справляется, если выполнено условие counter. */
   threats?: Threat[]
   finale?: Finale
+  /** События и испытания в начале раундов. */
+  events?: EventCard[]
   categories: Category[]
 }
+
+export type EventParticipant = 'vote' | 'volunteer' | 'random' | 'leader'
+
+export interface EventCard {
+  id: string
+  title: LocalizedText
+  text: LocalizedText
+  /** В начале каких раундов может случиться. */
+  rounds: number[]
+  participant: EventParticipant
+  /** Успех, если условие выполнено по картам участника. */
+  check: Condition
+  onSuccess: Effect[]
+  onFail: Effect[]
+  successText?: LocalizedText
+  failText?: LocalizedText
+  weight: number
+}
+
+/** Эффекты, которые в событии бессмысленны (нужна вторая сторона или идёт не голосование). */
+export const EVENT_FORBIDDEN_EFFECTS: readonly EffectType[] = ['swapCategory', 'stealCard', 'cancelVote']
 
 export type ActionPhase = 'turns' | 'discussion' | 'voting' | 'revote' | 'any'
 export type ActionTarget = 'self' | 'chosen' | 'random' | 'all' | 'none'

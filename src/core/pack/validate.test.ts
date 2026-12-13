@@ -358,3 +358,35 @@ describe('validatePack — карты действий, угрозы, финал
     expect(kinds.sort()).toEqual(['actionCard', 'threat'])
   })
 })
+
+describe('validatePack — события', () => {
+  const lt = (x: string) => ({ ru: x, en: x })
+  const withEvent = () => {
+    const p = clone(minimalPack())
+    p.events = [
+      {
+        id: 'fire', title: lt('Пожар'), text: lt('Кто тушит?'), rounds: [2], participant: 'vote',
+        check: { type: 'hasTag', tag: 'rescue' },
+        onSuccess: [{ type: 'immunity' }], onFail: [{ type: 'revealCategory', category: 'biology' }],
+        successText: lt('Потушил'), failText: lt('Обжёгся'), weight: 1,
+      },
+    ]
+    return p
+  }
+  it('корректное событие; значения по умолчанию', () => {
+    const raw = withEvent() as unknown as { events: Record<string, unknown>[] }
+    delete raw.events[0]!.participant
+    delete raw.events[0]!.weight
+    const r = validatePack(raw)
+    expect(r.issues).toEqual([])
+    expect(r.pack!.events![0]).toMatchObject({ participant: 'random', weight: 1 })
+  })
+  it('обмен и кража в событии недопустимы; ссылки проверяются', () => {
+    const p = withEvent()
+    p.events![0]!.onSuccess = [{ type: 'swapCategory', category: 'biology' }]
+    p.events![0]!.onFail = [{ type: 'revealCategory', category: 'nope' }]
+    const r = validatePack(p)
+    expect(find(r.issues, 'pack.effectNotForEvents')).toMatchObject({ params: { effect: 'swapCategory' } })
+    expect(find(r.issues, 'pack.unknownCategory')).toMatchObject({ params: { id: 'nope' } })
+  })
+})

@@ -1,4 +1,4 @@
-import type { ActionPhase, ActionTarget, LocalizedText, Pack } from '../pack/types'
+import type { ActionPhase, ActionTarget, EventParticipant, LocalizedText, Pack } from '../pack/types'
 import type { GameEvent, GameState, Phase, RoundResult, TurnState } from './types'
 
 /** Кто смотрит. Изгнанный игрок видит как зритель (его карты и так открыты). */
@@ -57,6 +57,17 @@ export interface GameView {
   leaderOptions?: Record<string, { id: string; text: LocalizedText }[]>
   /** Свои карты действий (только игроку). */
   myActions?: ViewAction[]
+  event?: {
+    id: string
+    title: LocalizedText
+    text: LocalizedText
+    mode: EventParticipant
+    participant?: string
+    success?: boolean
+    resultText?: LocalizedText
+    votedCount: number
+    myVote?: string
+  }
   final?: {
     threats: { id: string; title: LocalizedText; text: LocalizedText; bunker: boolean; outside: boolean }[]
     bunkerSurvived: boolean
@@ -174,6 +185,24 @@ export function viewFor(state: GameState, viewer: Viewer, pack: Pack): GameView 
         outside: (f.outsideSurvived ? fin?.outsideSurvived : fin?.outsideDied) ?? {},
       },
     }
+  }
+  if (state.event) {
+    const card = pack.events?.find((e) => e.id === state.event!.id)
+    const mode = card?.participant === 'leader' && !state.settings.leaderMode ? 'random' : (card?.participant ?? 'random')
+    view.event = {
+      id: state.event.id,
+      title: card?.title ?? { en: state.event.id },
+      text: card?.text ?? {},
+      mode,
+      votedCount: Object.keys(state.event.votes).length,
+    }
+    if (state.event.participant !== undefined) view.event.participant = state.event.participant
+    if (state.event.success !== undefined) {
+      view.event.success = state.event.success
+      const rt = state.event.success ? card?.successText : card?.failText
+      if (rt) view.event.resultText = rt
+    }
+    if (ownId !== undefined && state.event.votes[ownId]) view.event.myVote = state.event.votes[ownId]
   }
   if (state.lastResult) view.lastResult = state.lastResult
   if (state.survivors) view.survivors = [...state.survivors]

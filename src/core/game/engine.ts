@@ -171,6 +171,12 @@ function reduce(ctx: Ctx, actor: Actor, action: GameAction) {
       return setRevealed(ctx, actor, action.player, action.slot, action.revealed)
     case 'useAction':
       return useAction(ctx, actor, action.index, action.target)
+    case 'eventVote':
+      return eventVote(ctx, actor, action.target)
+    case 'volunteer':
+      return volunteer(ctx, actor)
+    case 'eventPick':
+      return eventPick(ctx, actor, action.player)
   }
 }
 
@@ -178,6 +184,8 @@ function next(ctx: Ctx) {
   switch (ctx.s.phase) {
     case 'intro':
       return startRound(ctx, 1)
+    case 'event':
+      return eventNext(ctx)
     case 'turns':
     case 'justification':
       return endTurn(ctx, ctx.s.phase === 'turns' && !turnComplete(ctx))
@@ -218,8 +226,121 @@ function startRound(ctx: Ctx, round: number) {
     nextBunker.revealed = true
     emit(ctx, { type: 'bunkerCardRevealed', card: nextBunker.id, round })
   }
-  s.turn = { order: [...seating.slice(at), ...seating.slice(0, at)], index: 0, purpose: 'reveal', must: [], free: 0 }
+  const order = [...seating.slice(at), ...seating.slice(0, at)]
+  if (maybeStartEvent(ctx, order)) return
+  startTurns(ctx, order)
+}
+
+function startTurns(ctx: Ctx, order: string[]) {
+  const s = ctx.s
+  const alive = new Set(aliveIds(s))
+  s.turn = { order: order.filter((id) => alive.has(id)), index: 0, purpose: 'reveal', must: [], free: 0 }
+  if (s.turn.order.length === 0) return afterTurns(ctx)
   beginTurn(ctx)
+}
+
+// ── события ──
+
+function eventCard(ctx: Ctx) {
+  const id = ctx.s.event?.id
+  return ctx.env.pack.events?.find((e) => e.id === id)
+}
+
+function eventMode(ctx: Ctx) {
+  const mode = eventCard(ctx)?.participant ?? 'random'
+  return mode === 'leader' && !ctx.s.settings.leaderMode ? 'random' : mode
+}
+
+function maybeStartEvent(ctx: Ctx, order: string[]): boolean {
+  const s = ctx.s
+  if (!s.settings.events) return false
+  const candidates = (ctx.env.pack.events ?? []).filter((e) => e.rounds.includes(s.round))
+  if (candidates.length === 0) return false
+  const ev = candidates[weightedIndex(candidates.map((e) => e.weight), ctx.rng)]!
+  s.event = { id: ev.id, votes: {}, pendingOrder: order }
+  setPhase(ctx, 'event', s.settings.timers.voting)
+  emit(ctx, { type: 'eventStarted', event: ev.id })
+  if (eventMode(ctx) === 'random') resolveEvent(ctx, randomAlive(ctx))
+  return true
+}
+
+const randomAlive = (ctx: Ctx) => {
+  const alive = aliveIds(ctx.s)
+  return alive[ctx.rng.int(alive.length)]!
+}
+
+function resolveEvent(ctx: Ctx, participant: string) {
+  const s = ctx.s
+  const ev = eventCard(ctx)
+  if (!s.event || !ev) return
+  const p = findPlayer(s, participant)
+  const success = evaluateCondition(ev.check, {
+    playerCards: p.hand.map((c) => held(ctx, c.category, c.card)),
+    bunkerTags: new Set((s.bunker?.cards ?? []).filter((c) => c.revealed).flatMap((c) => ctx.env.pack.bunker?.cards.find((b) => b.id === c.id)?.tags ?? [])),
+    playerCount: s.players.length,
+    aliveCount: aliveIds(s).length,
+    random: () => ctx.rng.next(),
+  })
+  s.event.participant = participant
+  s.event.success = success
+  emit(ctx, { type: 'eventResolved', event: ev.id, participant, success })
+  for (const e of success ? ev.onSuccess : ev.onFail) {
+    if (s.phase !== 'event') break
+    applyEffect(ctx, e, participant, [participant])
+  }
+}
+
+function eventNext(ctx: Ctx) {
+  const s = ctx.s
+  const ev = s.event!
+  if (ev.participant === undefined) {
+    const mode = eventMode(ctx)
+    if (mode === 'vote' && Object.keys(ev.votes).length > 0) return resolveEvent(ctx, voteWinner(ctx, ev.votes))
+    return resolveEvent(ctx, randomAlive(ctx))
+  }
+  const order = ev.pendingOrder
+  delete s.event
+  startTurns(ctx, order)
+}
+
+function voteWinner(ctx: Ctx, votes: Record<string, string>): string {
+  const counts = new Map<string, number>()
+  for (const t of Object.values(votes)) counts.set(t, (counts.get(t) ?? 0) + 1)
+  const max = Math.max(...counts.values())
+  const top = [...counts].filter(([, n]) => n === max).map(([id]) => id)
+  return top[ctx.rng.int(top.length)]!
+}
+
+function requireOpenEvent(ctx: Ctx, mode: string) {
+  const s = ctx.s
+  if (s.phase !== 'event' || !s.event) fail('wrongPhase', { phase: s.phase })
+  if (s.event!.participant !== undefined) fail('wrongPhase', { phase: 'eventResolved' })
+  if (eventMode(ctx) !== mode) fail('forbidden')
+}
+
+function eventVote(ctx: Ctx, actor: Actor, target: string) {
+  requireOpenEvent(ctx, 'vote')
+  if (actor.kind !== 'player') return fail('forbidden')
+  const s = ctx.s
+  if (findPlayer(s, actor.id).status !== 'alive') fail('notAlive')
+  if (target === actor.id) fail('selfVote')
+  if (!aliveIds(s).includes(target)) fail('badTarget', { target })
+  s.event!.votes[actor.id] = target
+  if (aliveIds(s).every((id) => id in s.event!.votes)) resolveEvent(ctx, voteWinner(ctx, s.event!.votes))
+}
+
+function volunteer(ctx: Ctx, actor: Actor) {
+  requireOpenEvent(ctx, 'volunteer')
+  if (actor.kind !== 'player') return fail('forbidden')
+  if (findPlayer(ctx.s, actor.id).status !== 'alive') fail('notAlive')
+  resolveEvent(ctx, actor.id)
+}
+
+function eventPick(ctx: Ctx, actor: Actor, player: string) {
+  requireOpenEvent(ctx, 'leader')
+  if (actor.kind !== 'leader') return fail('forbidden')
+  if (!aliveIds(ctx.s).includes(player)) fail('badTarget', { target: player })
+  resolveEvent(ctx, player)
 }
 
 function beginTurn(ctx: Ctx) {
@@ -567,7 +688,7 @@ function afterRemoval(ctx: Ctx, id: string) {
 
 // ── карты действий ──
 
-const ACTION_PHASES = new Set(['turns', 'discussion', 'voting', 'revote', 'justification'])
+const ACTION_PHASES = new Set(['event', 'turns', 'discussion', 'voting', 'revote', 'justification'])
 
 function useAction(ctx: Ctx, actor: Actor, index: number, targetId?: string) {
   const s = ctx.s

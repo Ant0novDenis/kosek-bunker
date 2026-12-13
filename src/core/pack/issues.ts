@@ -70,6 +70,7 @@ export const PACK_ISSUE_CODES = [
   'pack.notEnoughBunkerCards',
   'pack.effectNeedsTarget',
   'pack.effectBadTarget',
+  'pack.effectNotForEvents',
 ] as const
 
 export type PackIssueCode = (typeof PACK_ISSUE_CODES)[number]

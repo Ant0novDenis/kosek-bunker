@@ -639,12 +639,15 @@ export function actorFor(m: Pick<MemberRec, 'id' | 'role' | 'isHost'>, action: G
     case 'kick':
       return leader ? { kind: 'leader' } : m.isHost ? { kind: 'host' } : { kind: 'player', id: m.id }
     case 'reveal':
+    case 'eventPick':
     case 'leaderPick':
     case 'editCard':
     case 'setRevealed':
       return leader ? { kind: 'leader' } : { kind: 'player', id: m.id }
     case 'endTurn':
     case 'vote':
+    case 'eventVote':
+    case 'volunteer':
     case 'useAction':
       return { kind: 'player', id: m.id }
   }

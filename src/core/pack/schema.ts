@@ -104,6 +104,20 @@ export const FinaleSchema = z.strictObject({
   outsideDied: localized(L.maxTextLength * 2),
 })
 
+export const EventSchema = z.strictObject({
+  id: id(),
+  title: localized(L.maxNameLength),
+  text: localized(L.maxTextLength * 2),
+  rounds: z.array(z.number().int().min(1).max(10)).min(1).max(10),
+  participant: z.enum(['vote', 'volunteer', 'random', 'leader']).default('random'),
+  check: ConditionSchema,
+  onSuccess: z.array(EffectSchema).max(10).default([]),
+  onFail: z.array(EffectSchema).max(10).default([]),
+  successText: localized(L.maxTextLength).optional(),
+  failText: localized(L.maxTextLength).optional(),
+  weight: z.number().positive().max(L.maxWeight).default(1),
+})
+
 export const CategorySchema = z.strictObject({
   id: id(),
   name: localized(L.maxNameLength),
@@ -128,5 +142,6 @@ export const PackSchema = z.strictObject({
   actionCards: z.array(ActionCardSchema).max(L.maxCardsPerCategory).optional(),
   threats: z.array(ThreatSchema).max(L.maxCardsPerCategory).optional(),
   finale: FinaleSchema.optional(),
+  events: z.array(EventSchema).max(L.maxCardsPerCategory).optional(),
   categories: z.array(CategorySchema).min(1).max(L.maxCategories),
 })

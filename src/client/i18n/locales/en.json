@@ -108,7 +108,8 @@
       "duplicateTag": "The tag is repeated",
       "notEnoughBunkerCards": "The bunker has {{have}} cards, 5 rounds need {{need}}",
       "effectNeedsTarget": "Effect “{{effect}}” needs a target — set target on the card",
-      "effectBadTarget": "Effect “{{effect}}” only works with a chosen or random player, not “{{target}}”"
+      "effectBadTarget": "Effect “{{effect}}” only works with a chosen or random player, not “{{target}}”",
+      "effectNotForEvents": "Effect “{{effect}}” cannot be used in an event — the participant has no counterpart"
     },
     "whereCatastrophe": "catastrophe “{{catastrophe}}”"
   },
@@ -272,7 +273,8 @@
     "timersToggle": "Timers",
     "perPlayerPrefix": "count:",
     "perPlayerSuffix": "each",
-    "presetsHint": "Save the current settings under a name to switch them on later with one “Load” click."
+    "presetsHint": "Save the current settings under a name to switch them on later with one “Load” click.",
+    "events": "Events and trials"
   },
   "serverErrors": {
     "badMessage": "The server did not understand the request.",
@@ -335,7 +337,8 @@
       "leaderDecision": "Game master's decision",
       "roundResult": "Round results",
       "ended": "Game over",
-      "final": "Final"
+      "final": "Final",
+      "event": "Event"
     },
     "catastrophe": "Catastrophe",
     "bunker": "Bunker",
@@ -384,7 +387,8 @@
       "voting": "Close voting",
       "revote": "Close voting",
       "roundResult": "Next",
-      "final": "To results"
+      "final": "To results",
+      "event": "Next"
     },
     "toLobby": "Back to lobby",
     "confirmToLobby": "Abort the game and go back to the lobby?",
@@ -425,7 +429,10 @@
       "voteCancelled": "The vote was cancelled — vote again",
       "seatsChanged": "Bunker seats now: {{seats}}",
       "actionCardGiven": "{{name}} gets a new action card",
-      "finalStarted": "Final: threats"
+      "finalStarted": "Final: threats",
+      "eventStarted": "Event: {{title}}",
+      "eventSuccess": "{{name}} passed the trial",
+      "eventFail": "{{name}} failed the trial"
     }
   },
   "saves": {
@@ -639,6 +646,29 @@
       "bunkerDied": "The bunker died",
       "outsideSurvived": "The exiled survived",
       "outsideDied": "The exiled died"
-    }
+    },
+    "events": "Events",
+    "eventsHint": "An event may happen at the start of the listed rounds (if “Events and trials” is on in game settings). The participant is checked by the condition: success or failure applies effects.",
+    "addEvent": "+ Event",
+    "rounds": "Rounds (space-separated)",
+    "participant": "Who takes part",
+    "participants": {
+      "random": "random player",
+      "vote": "everyone votes",
+      "volunteer": "volunteer",
+      "leader": "game master decides"
+    },
+    "check": "Success if (condition on the participant’s cards)",
+    "onSuccess": "On success",
+    "onFail": "On failure",
+    "successText": "Success text",
+    "failText": "Failure text"
+  },
+  "event": {
+    "success": "{{name}} succeeds!",
+    "fail": "{{name}} fails.",
+    "voteHint": "Who goes? Voted: {{voted}}",
+    "volunteerHint": "A volunteer is needed. If nobody steps up, one is picked at random.",
+    "volunteer": "I’ll go"
   }
 }

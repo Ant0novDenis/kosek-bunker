@@ -369,3 +369,26 @@ describe('XML — карты действий, угрозы, финал', () => 
     expect(i?.line).toBe(line)
   })
 })
+
+describe('XML — события', () => {
+  const XML = SAMPLE.replace('  <category id="biology">', `  <event id="fire" rounds="2 4" participant="volunteer" weight="2">
+    <title lang="ru">Пожар</title>
+    <text lang="ru">Кто пойдёт тушить?</text>
+    <check><hasTag tag="female" /></check>
+    <onSuccess><immunity /></onSuccess>
+    <successText lang="ru">Потушил</successText>
+    <onFail><revealCategory category="biology" /></onFail>
+    <failText lang="ru">Обжёгся</failText>
+  </event>
+  <category id="biology">`)
+  it('разбирает и экспортирует событие', () => {
+    const r = importPackXml(XML)
+    expect(errors(r.issues)).toEqual([])
+    expect(r.pack!.events![0]).toEqual({
+      id: 'fire', title: { ru: 'Пожар' }, text: { ru: 'Кто пойдёт тушить?' }, rounds: [2, 4], participant: 'volunteer', weight: 2,
+      check: { type: 'hasTag', tag: 'female' }, onSuccess: [{ type: 'immunity' }], onFail: [{ type: 'revealCategory', category: 'biology' }],
+      successText: { ru: 'Потушил' }, failText: { ru: 'Обжёгся' },
+    })
+    expect(importPackXml(exportPackXml(r.pack!)).pack).toEqual(r.pack)
+  })
+})

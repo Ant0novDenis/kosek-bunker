@@ -496,6 +496,98 @@
     <outsideDied lang="en">Nobody survived outside.</outsideDied>
   </finale>
 
+  <event id="fire" rounds="2 3" participant="vote">
+    <title lang="ru">Пожар на складе</title>
+    <title lang="en">Storeroom fire</title>
+    <text lang="ru">На складе загорелись запасы. Кто пойдёт тушить?</text>
+    <text lang="en">The supplies caught fire. Who goes to put it out?</text>
+    <check>
+      <any>
+        <hasTag tag="rescue" />
+        <hasTag tag="strong" />
+      </any>
+    </check>
+    <onSuccess>
+      <immunity />
+    </onSuccess>
+    <successText lang="ru">Огонь потушен — героя не изгонят в этом раунде.</successText>
+    <successText lang="en">The fire is out — the hero is safe this round.</successText>
+    <onFail>
+      <revealCategory category="health" />
+    </onFail>
+    <failText lang="ru">Ожоги: здоровье участника открыто всем.</failText>
+    <failText lang="en">Burns: the participant’s health is revealed.</failText>
+  </event>
+
+  <event id="radio" rounds="2 4" participant="volunteer">
+    <title lang="ru">Сигнал по радио</title>
+    <title lang="en">Radio signal</title>
+    <text lang="ru">Из эфира доносится чей-то голос. Нужен тот, кто разбирается в связи.</text>
+    <text lang="en">A voice comes over the air. Someone who knows radio is needed.</text>
+    <check>
+      <any>
+        <hasTag tag="radio" />
+        <hasTag tag="engineer" />
+        <hasTag tag="it" />
+      </any>
+    </check>
+    <onSuccess>
+      <revealBunkerCard />
+    </onSuccess>
+    <successText lang="ru">Связь налажена: удалось узнать о бункере больше.</successText>
+    <successText lang="en">Contact made: they learn more about the bunker.</successText>
+    <onFail>
+      <changeSeats delta="-1" />
+    </onFail>
+    <failText lang="ru">Передатчик сгорел и вызвал обвал — мест на одно меньше.</failText>
+    <failText lang="en">The transmitter burned and caused a cave-in — one seat fewer.</failText>
+  </event>
+
+  <event id="sickness" rounds="3">
+    <title lang="ru">Внезапная болезнь</title>
+    <title lang="en">Sudden illness</title>
+    <text lang="ru">Один из претендентов почувствовал себя плохо.</text>
+    <text lang="en">One of the candidates suddenly feels ill.</text>
+    <check>
+      <not>
+        <hasTag tag="chronic" />
+      </not>
+    </check>
+    <onSuccess>
+      <rerollCategory category="health" tag="healthy" />
+    </onSuccess>
+    <successText lang="ru">Обошлось — участник даже поздоровел.</successText>
+    <successText lang="en">It passed — the participant is even healthier.</successText>
+    <onFail>
+      <revealCategory category="health" />
+    </onFail>
+    <failText lang="ru">Болезнь не скрыть: здоровье открыто.</failText>
+    <failText lang="en">The illness can’t be hidden: health is revealed.</failText>
+  </event>
+
+  <event id="scouting" rounds="2 3 4" participant="leader">
+    <title lang="ru">Вылазка за припасами</title>
+    <title lang="en">Supply run</title>
+    <text lang="ru">Ведущий отправляет кого-то наружу за припасами.</text>
+    <text lang="en">The game master sends someone out for supplies.</text>
+    <check>
+      <any>
+        <hasTag tag="survival" />
+        <hasTag tag="transport" />
+      </any>
+    </check>
+    <onSuccess>
+      <giveActionCard />
+    </onSuccess>
+    <successText lang="ru">Вылазка удалась — участник принёс полезную находку (новая карта действия).</successText>
+    <successText lang="en">The run succeeded — the participant found something useful (new action card).</successText>
+    <onFail>
+      <exile />
+    </onFail>
+    <failText lang="ru">Участник не вернулся.</failText>
+    <failText lang="en">The participant did not come back.</failText>
+  </event>
+
   <category id="biology">
     <name lang="ru">Пол</name>
     <name lang="en">Sex &amp; age</name>

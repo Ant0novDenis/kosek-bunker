@@ -435,7 +435,8 @@
       "eventStarted": "Event: {{title}}",
       "eventSuccess": "{{name}} passed the trial",
       "eventFail": "{{name}} failed the trial"
-    }
+    },
+    "playerCol": "Player"
   },
   "saves": {
     "pending": "Unfinished game “{{name}}”",
@@ -482,7 +483,30 @@
     "delete": "Delete",
     "saved": "Theme “{{name}}” saved.",
     "imported": "Theme “{{name}}” loaded.",
-    "importFailed": "This is not a Kosek Bunker theme file."
+    "importFailed": "This is not a Kosek Bunker theme file.",
+    "gallery": {
+      "title": "Ready-made palettes",
+      "hint": "Click one to make it your custom theme; you can tweak it below.",
+      "orange": "Orange bunker",
+      "rust": "Rust",
+      "wasteland": "Wasteland",
+      "radiation": "Radiation",
+      "ocean": "Ocean",
+      "midnight": "Midnight",
+      "neon": "Neon",
+      "amber": "Amber",
+      "coffee": "Coffee",
+      "sakura": "Sakura",
+      "lavender": "Lavender",
+      "moss": "Moss",
+      "steel": "Steel"
+    },
+    "look": {
+      "title": "Look",
+      "shelter": "Shelter",
+      "classic": "Classic",
+      "hint": "“Classic” is a dark, bold interface with a table of players by category; it switches to the orange palette (you can change it below)."
+    }
   },
   "sound": {
     "title": "Sound",

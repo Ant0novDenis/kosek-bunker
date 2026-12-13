@@ -11,6 +11,7 @@ import type { WebSocketLike } from '../net/connection'
 import { createSessionStore } from '../net/session'
 import { setSessionStore } from '../net/sessionStore'
 import { GameScreen } from './GameScreen'
+import { useLook } from '../theme/lookStore'
 
 class WS implements WebSocketLike {
   static last: WS
@@ -200,5 +201,29 @@ describe('GameScreen: карты действий и финал', () => {
     expect(lastAction()).toEqual({ type: 'next' })
     useTestPack(gamePack())
     pack = gamePack()
+  })
+})
+
+describe('вид «Классика»', () => {
+  afterEach(() => useLook.getState().setLook('shelter'))
+  it('стол — таблица: строки игроков, столбцы категорий; скрытые карты скрыты', () => {
+    useLook.getState().setLook('classic')
+    expect(document.documentElement.dataset['look']).toBe('classic')
+    let s = act(newGame(4), HOST, { type: 'next' })
+    const me = speaker(s)
+    s = act(s, P(me), { type: 'reveal', slot: 1 })
+    render(<GameScreen />)
+    const other = s.players.find((p) => p.id !== me)!.id
+    show(s, { kind: 'player', id: other }, { memberId: other })
+    const table = screen.getByRole('table')
+    const heads = within(table).getAllByRole('columnheader').map((h) => h.textContent)
+    expect(heads).toEqual(['Игрок', ...pack.categories.map((c) => c.name.ru)])
+    expect(within(table).getAllByRole('row')).toHaveLength(1 + s.players.length)
+    const myRow = within(table).getAllByRole('row').find((r) => r.textContent!.includes(s.players.find((p) => p.id === me)!.name))!
+    const cells = within(myRow).getAllByRole('cell')
+    const profCard = s.players.find((p) => p.id === me)!.hand[1]!
+    const text = pack.categories.find((c) => c.id === profCard.category)!.cards.find((c) => c.id === profCard.card)!.text.ru!
+    expect(cells[2]!.textContent).toContain(text)
+    expect(cells[1]!.textContent).toContain('скрыто')
   })
 })

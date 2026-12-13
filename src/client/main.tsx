@@ -9,6 +9,7 @@ import { initI18n } from './i18n'
 import { getSession, sameOriginWsUrl } from './net/sessionStore'
 import { useNav } from './state/nav'
 import { Decor } from './profile/Decor'
+import { initLook } from './theme/lookStore'
 import { initTheme } from './theme/themeStore'
 import './styles.css'
 
@@ -32,6 +33,7 @@ function sendReport(report: ClientErrorReport) {
 
 const errors = installGlobalErrorHandlers(window, sendReport)
 initTheme()
+initLook()
 
 if (mode === 'remote') getSession().getState().connect(sameOriginWsUrl())
 if (mode === 'screen') getSession().getState().connect(sameOriginWsUrl(), { screen: true })

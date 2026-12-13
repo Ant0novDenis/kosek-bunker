@@ -327,3 +327,29 @@ details.requires summary { cursor: pointer; color: var(--muted); font-size: 0.9r
 .moon { position: absolute; right: 8vw; top: 8vh; width: 70px; height: 70px; border-radius: 50%; background: #f3eccf; box-shadow: 0 0 40px 10px rgb(243 236 207 / 0.35); opacity: 0.85; }
 
 @media (prefers-reduced-motion: reduce) { .petal { animation: none; display: none; } }
+.palette-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.palette-card { display: grid; gap: 6px; padding: 10px; border: 2px solid; border-radius: var(--radius); text-align: left; font-size: 0.9rem; }
+.palette-card.on { box-shadow: 0 0 0 2px var(--accent); }
+.palette-strip { display: flex; gap: 4px; }
+.palette-strip span { flex: 1; height: 14px; border-radius: 4px; }
+
+/* ── вид «Классика»: тёмный, крупный, жирный; стол — таблица ── */
+[data-look='classic'] body { font-family: 'Segoe UI', 'Arial', sans-serif; letter-spacing: 0.01em; }
+[data-look='classic'] h1, [data-look='classic'] h2, [data-look='classic'] h3 { text-transform: uppercase; font-weight: 800; letter-spacing: 0.04em; }
+[data-look='classic'] .panel { border-radius: 4px; border-width: 1px; box-shadow: none; }
+[data-look='classic'] button { border-radius: 4px; font-weight: 600; }
+[data-look='classic'] button.primary, [data-look='classic'] .menu-button:first-child { text-transform: uppercase; letter-spacing: 0.06em; }
+[data-look='classic'] .menu-button { border-radius: 4px; font-weight: 700; }
+[data-look='classic'] .badge { border-radius: 3px; text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.05em; }
+[data-look='classic'] .screen.wide { max-width: 1400px; }
+.classic-table .table-scroll { overflow-x: auto; }
+.classic-table table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+.classic-table th { text-align: left; padding: 8px 10px; background: var(--accent); color: var(--accent-text, #fff); font-weight: 700; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; white-space: nowrap; }
+.classic-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.classic-table td.who { white-space: nowrap; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.classic-table tr.speaking td { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.classic-table tr.me td.who strong { color: var(--accent); }
+.classic-table tr.exiled td, .classic-table tr.kicked td { opacity: 0.5; }
+.classic-table .cell-card.hidden span { color: var(--muted); font-style: italic; }
+.classic-table .cell-card.revealed span { font-weight: 600; }
+.classic-table .leader-tools { display: flex; gap: 4px; margin-top: 4px; }

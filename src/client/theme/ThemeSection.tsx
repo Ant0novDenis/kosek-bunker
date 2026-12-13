@@ -1,6 +1,8 @@
 import { useState, type ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { contrastWarnings, derivePalette, type ThemeInput } from '@shared/theme/palette'
+import { GALLERY } from './gallery'
+import { LOOKS, useLook } from './lookStore'
 import { exportTheme, parseThemeFile, type ThemeMode } from './themeSettings'
 import { useTheme } from './themeStore'
 
@@ -27,6 +29,7 @@ function ColorField({ label, value, onChange, optional, enabled, onToggle }: {
 export function ThemeSection() {
   const { t } = useTranslation()
   const theme = useTheme()
+  const { look, setLook } = useLook()
   const [name, setName] = useState('')
   const [note, setNote] = useState('')
   const c = theme.custom
@@ -61,6 +64,24 @@ export function ThemeSection() {
 
   return (
     <section className="panel theme-section">
+      <h3>{t('theme.look.title')}</h3>
+      <div className="segmented" role="radiogroup">
+        {LOOKS.map((l) => (
+          <label key={l} className={look === l ? 'on' : ''}>
+            <input
+              type="radio"
+              name="look"
+              checked={look === l}
+              onChange={() => {
+                setLook(l)
+                if (l === 'classic') theme.setCustom({ ...GALLERY.find((g) => g.id === 'orange')!.input })
+              }}
+            />
+            {t(`theme.look.${l}`)}
+          </label>
+        ))}
+      </div>
+      <p className="muted small">{t('theme.look.hint')}</p>
       <h3>{t('theme.title')}</h3>
       <div className="segmented" role="radiogroup">
         {MODES.map((m) => (
@@ -69,6 +90,25 @@ export function ThemeSection() {
             {t(`theme.mode.${m}`)}
           </label>
         ))}
+      </div>
+
+      <h4>{t('theme.gallery.title')}</h4>
+      <p className="muted small">{t('theme.gallery.hint')}</p>
+      <div className="palette-gallery">
+        {GALLERY.map((g) => {
+          const p = derivePalette(g.input)
+          const on = theme.mode === 'custom' && c.bg === g.input.bg && c.accent === g.input.accent
+          return (
+            <button key={g.id} type="button" className={`palette-card ${on ? 'on' : ''}`} style={{ background: p.bg, color: p.text, borderColor: on ? p.accent : p.border }} onClick={() => theme.setCustom({ ...g.input })}>
+              <span className="palette-strip">
+                <span style={{ background: p.surface }} />
+                <span style={{ background: p.accent }} />
+                <span style={{ background: p.text }} />
+              </span>
+              <span data-palette={g.id}>{t(`theme.gallery.${g.id}`)}</span>
+            </button>
+          )
+        })}
       </div>
 
       {theme.mode === 'custom' && (

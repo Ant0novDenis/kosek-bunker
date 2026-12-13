@@ -12,6 +12,7 @@ import { TablePanel } from './TablePanel'
 import { Timer } from './Timer'
 import { WorldPanel } from './WorldPanel'
 import { useGameSounds } from '../sound/soundStore'
+import { useLook } from '../theme/lookStore'
 
 /** Экран партии: шапка, что сейчас происходит, мои карты, стол, мир, журнал. */
 export function GameScreen() {
@@ -23,6 +24,7 @@ export function GameScreen() {
   const [confirmLobby, setConfirmLobby] = useState(false)
   const [exported, setExported] = useState('')
   const isHostWindow = useSession((s) => s.isHostWindow)
+  const classic = useLook((s) => s.look === 'classic')
   const bridge = getBridge()
   if (!view || !lobby) return null
   const myId = view.viewer.kind === 'player' ? view.viewer.id : undefined
@@ -42,6 +44,8 @@ export function GameScreen() {
         <Timer {...(view.deadline !== undefined ? { deadline: view.deadline } : {})} />
       </header>
 
+      {classic && <TablePanel view={view} lobby={lobby} {...(myId ? { myId } : {})} />}
+
       <div className="game-grid">
         <div className="game-main">
           <PhasePanel view={view} you={you} />
@@ -51,7 +55,7 @@ export function GameScreen() {
           <WorldPanel view={view} />
         </div>
         <div className="game-side">
-          <TablePanel view={view} lobby={lobby} {...(myId ? { myId } : {})} />
+          {!classic && <TablePanel view={view} lobby={lobby} {...(myId ? { myId } : {})} />}
           <LogPanel view={view} />
           {(you?.isHost || you?.role === 'leader') && (
             <details className="panel">

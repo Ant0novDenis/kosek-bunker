@@ -353,3 +353,7 @@ details.requires summary { cursor: pointer; color: var(--muted); font-size: 0.9r
 .classic-table .cell-card.hidden span { color: var(--muted); font-style: italic; }
 .classic-table .cell-card.revealed span { font-weight: 600; }
 .classic-table .leader-tools { display: flex; gap: 4px; margin-top: 4px; }
+.game > .classic-table { margin-bottom: 12px; }
+.classic-table td.who { min-width: 150px; }
+.classic-table td { min-width: 110px; }
+.game > * { min-width: 0; }

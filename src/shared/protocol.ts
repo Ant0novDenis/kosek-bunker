@@ -42,6 +42,7 @@ export const ClientMessageSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('bindMember'), member: Id, target: Id }),
   z.object({ type: z.literal('updateSettings'), patch: SettingsPatch }),
   z.object({ type: z.literal('start') }),
+  z.object({ type: z.literal('addDummy') }),
   z.object({ type: z.literal('action'), action: GameActionSchema }),
   z.object({ type: z.literal('backToLobby') }),
   z.object({ type: z.literal('ping') }),
@@ -57,6 +58,8 @@ export interface LobbyMemberView {
   role: MemberRole
   isHost: boolean
   connected: boolean
+  /** Тестовый игрок-пустышка (добавлен хостом, ничего не делает). */
+  dummy?: boolean
 }
 
 export interface PackChoice {

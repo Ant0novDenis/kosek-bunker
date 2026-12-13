@@ -235,7 +235,10 @@
     "yes": "Yes",
     "no": "No",
     "bind": "Bind to seat",
-    "bindHint": "Player back on another device? Pick their previous seat:"
+    "bindHint": "Player back on another device? Pick their previous seat:",
+    "dummy": "test",
+    "addDummy": "+ Test player",
+    "addDummyHint": "A placeholder without a person: does nothing but gets cards, so you can see the game from inside. Its turn and vote are closed by host buttons or timers."
   },
   "gs": {
     "title": "Game settings",

@@ -25,7 +25,8 @@ export function MembersPanel() {
         <span className="member-name">{m.name}</span>
         {me && <span className="badge">{t('lobby.you')}</span>}
         {m.isHost && <span className="badge">{t('lobby.host')}</span>}
-        {!m.connected && <span className="badge warning">{t('lobby.offline')}</span>}
+        {m.dummy && <span className="badge">{t('lobby.dummy')}</span>}
+        {!m.connected && !m.dummy && <span className="badge warning">{t('lobby.offline')}</span>}
         {amHost && !me && (
           <span className="member-actions">
             {confirm === m.id ? (
@@ -84,6 +85,11 @@ export function MembersPanel() {
       )}
       <h3>{t('lobby.players', { count: players.length })}</h3>
       <ul className="member-list">{players.map(row)}</ul>
+      {amHost && inLobby && (
+        <button onClick={() => send({ type: 'addDummy' })} title={t('lobby.addDummyHint')}>
+          {t('lobby.addDummy')}
+        </button>
+      )}
       <h3>{t('lobby.spectators', { count: spectators.length })}</h3>
       <ul className="member-list">{spectators.map(row)}</ul>
       {inLobby && you.role !== 'leader' && (

@@ -54,6 +54,7 @@ interface MemberRec {
   isHost: boolean
   token: string
   connId?: string
+  dummy?: boolean
 }
 
 interface ConnRec {
@@ -86,7 +87,7 @@ export interface RoomSnapshot {
   savedAt: number
   name: string
   settings: GameSettings
-  members: { id: string; name: string; role: MemberRole; isHost: boolean; token: string }[]
+  members: { id: string; name: string; role: MemberRole; isHost: boolean; token: string; dummy?: boolean }[]
   game?: GameState
 }
 
@@ -132,7 +133,7 @@ export class Room {
       savedAt: this.deps.now(),
       name: this.deps.name,
       settings: this.settings,
-      members: this.members.map(({ id, name, role, isHost, token }) => ({ id, name, role, isHost, token })),
+      members: this.members.map(({ id, name, role, isHost, token, dummy }) => ({ id, name, role, isHost, token, ...(dummy ? { dummy } : {}) })),
       ...(this.game ? { game: this.game } : {}),
     }
   }
@@ -231,6 +232,8 @@ export class Room {
         return this.onSettings(me, msg)
       case 'start':
         return this.onStart(me)
+      case 'addDummy':
+        return this.onAddDummy(me)
       case 'action':
         return this.onAction(me, msg.action)
       case 'backToLobby':
@@ -395,6 +398,18 @@ export class Room {
     this.afterChange()
   }
 
+  private onAddDummy(me: MemberRec) {
+    if (!me.isHost) deny('forbidden')
+    this.requireLobby()
+    if (this.members.filter((m) => m.role === 'player').length >= MAX_PLAYERS) deny('lobbyFull', { max: MAX_PLAYERS })
+    const taken = this.members.map((m) => m.name.toLocaleLowerCase())
+    let n = 1
+    while (taken.includes(`тестовый ${n}`)) n++
+    this.members.push({ id: this.deps.newId(), name: `Тестовый ${n}`, role: 'player', isHost: false, token: this.deps.newToken(), dummy: true })
+    this.log.info('добавлен тестовый игрок', { name: `Тестовый ${n}` })
+    this.afterChange()
+  }
+
   private onAction(me: MemberRec, action: GameAction) {
     if (!this.game) deny('notInGame')
     this.applyGame(actorFor(me, action), action)
@@ -513,7 +528,7 @@ export class Room {
     return {
       name: this.deps.name,
       phase: this.game ? 'game' : 'lobby',
-      members: this.members.map((m) => ({ id: m.id, name: m.name, role: m.role, isHost: m.isHost, connected: !!m.connId })),
+      members: this.members.map((m) => ({ id: m.id, name: m.name, role: m.role, isHost: m.isHost, connected: !!m.connId, ...(m.dummy ? { dummy: true } : {}) })),
       settings: this.game ? this.game.settings : { ...this.settings, leaderMode: this.members.some((m) => m.role === 'leader') },
       packs: this.packChoices(),
       canStart: this.game ? { ok: false, code: 'inGame' } : this.canStart(),

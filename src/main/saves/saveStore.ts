@@ -39,6 +39,7 @@ const SnapshotSchema = z.object({
       role: z.enum(['player', 'spectator', 'leader']),
       isHost: z.boolean(),
       token: z.string(),
+      dummy: z.boolean().optional(),
     }),
   ),
   game: z

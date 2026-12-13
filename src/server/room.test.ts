@@ -251,6 +251,28 @@ describe('лобби: роли и права', () => {
     expect(host.state.lobby.settings.categories).toBeUndefined()
   })
 
+  it('хост добавляет тестовых игроков-пустышек: они без подключения, считаются игроками, их можно убрать', () => {
+    const { host, others } = lobbyWith(2)
+    send(host, { type: 'addDummy' })
+    send(host, { type: 'addDummy' })
+    const dummies = host.state.lobby.members.filter((m) => m.dummy)
+    expect(dummies.map((m) => [m.name, m.role, m.connected])).toEqual([
+      ['Тестовый 1', 'player', false],
+      ['Тестовый 2', 'player', false],
+    ])
+    expect(host.state.lobby.canStart).toEqual({ ok: true })
+    send(others[0]!, { type: 'addDummy' })
+    expect(others[0]!.last('error')).toMatchObject({ code: 'forbidden' })
+    send(host, { type: 'kickMember', member: dummies[0]!.id })
+    expect(host.state.lobby.members.filter((m) => m.dummy)).toHaveLength(1)
+    send(host, { type: 'addDummy' }) // имя «Тестовый 1» снова свободно
+    expect(host.state.lobby.members.filter((m) => m.dummy).map((m) => m.name)).toEqual(['Тестовый 2', 'Тестовый 1'])
+    send(host, { type: 'start' })
+    expect(host.state.game!.players.some((p) => p.name === 'Тестовый 2')).toBe(true)
+    send(host, { type: 'addDummy' })
+    expect(host.last('error')).toMatchObject({ code: 'notInLobby' })
+  })
+
   it('canStart сообщает, почему нельзя начать', () => {
     const { host } = lobbyWith(3)
     expect(host.state.lobby.canStart).toEqual({

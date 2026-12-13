@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { GameView } from '@core/game/view'
-import { loc } from './gameText'
+import { loc, nameOf } from './gameText'
 
 /** Финал: угрозы и справилась ли каждая группа; истории выживания. */
 export function FinalPanel({ view }: { view: GameView }) {
@@ -18,6 +18,9 @@ export function FinalPanel({ view }: { view: GameView }) {
             <p className="small">{loc(th.text, i18n.language)}</p>
             <p className="small">
               {t('final.inside')}: {mark(th.bunker)} · {t('final.outside')}: {mark(th.outside)}
+            </p>
+            <p className="small muted">
+              {th.copers.length > 0 ? t('final.copers', { names: th.copers.map((id) => nameOf(view, id)).join(', ') }) : t('final.nobodyCopes')}
             </p>
           </li>
         ))}

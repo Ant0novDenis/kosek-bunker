@@ -71,7 +71,7 @@ export interface GameView {
     myVote?: string
   }
   final?: {
-    threats: { id: string; title: LocalizedText; text: LocalizedText; bunker: boolean; outside: boolean }[]
+    threats: { id: string; title: LocalizedText; text: LocalizedText; bunker: boolean; outside: boolean; copers: string[] }[]
     bunkerSurvived: boolean
     outsideSurvived: boolean
     story: { bunker: LocalizedText; outside: LocalizedText }

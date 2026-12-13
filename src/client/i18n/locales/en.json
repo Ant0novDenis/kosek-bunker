@@ -595,7 +595,9 @@
     "bunkerSurvived": "The bunker survived.",
     "bunkerDied": "The bunker did not survive.",
     "outsideSurvived": "The exiled survived.",
-    "outsideDied": "The exiled did not survive."
+    "outsideDied": "The exiled did not survive.",
+    "copers": "Could cope alone: {{names}}",
+    "nobodyCopes": "Nobody in the game could cope with this threat alone"
   },
   "cond": {
     "type": "Condition type",

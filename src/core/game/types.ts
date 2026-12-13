@@ -114,7 +114,8 @@ export interface EventState {
 }
 
 export interface FinalResult {
-  threats: { id: string; bunker: boolean; outside: boolean }[]
+  /** copers — игроки, которые в одиночку справились бы с угрозой (своими картами и бункером). */
+  threats: { id: string; bunker: boolean; outside: boolean; copers: string[] }[]
   bunkerSurvived: boolean
   outsideSurvived: boolean
 }

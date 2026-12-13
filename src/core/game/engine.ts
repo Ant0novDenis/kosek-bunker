@@ -587,9 +587,6 @@ function finishGame(ctx: Ctx) {
   if (!s.settings.threats || threats.length === 0) return endGame(ctx)
   delete s.turn
   delete s.vote
-  const pool = [...threats]
-  const picked: typeof threats = []
-  while (picked.length < Math.min(3, threats.length)) picked.push(pool.splice(weightedIndex(pool.map((t) => t.weight), ctx.rng), 1)[0]!)
   const group = (ids: string[], withBunker: boolean) => ({
     playerCards: s.players.filter((p) => ids.includes(p.id)).flatMap((p) => p.hand.map((c) => held(ctx, c.category, c.card))),
     bunkerTags: new Set(withBunker ? (s.bunker?.cards ?? []).flatMap((c) => ctx.env.pack.bunker?.cards.find((b) => b.id === c.id)?.tags ?? []) : []),
@@ -597,10 +594,20 @@ function finishGame(ctx: Ctx) {
     aliveCount: ids.length,
     random: () => ctx.rng.next(),
   })
+  // Кто в одиночку справился бы с угрозой: его карты (и бункер). Угрозы, с которыми может
+  // справиться хотя бы один участник партии, выбираются в первую очередь — финал проходим.
+  const copersOf = (t: (typeof threats)[number]) => s.players.filter((p) => evaluateCondition(t.counter, group([p.id], true))).map((p) => p.id)
+  const copers = new Map(threats.map((t) => [t.id, copersOf(t)]))
+  const want = Math.min(3, threats.length)
+  const picked: typeof threats = []
+  for (const pool of [threats.filter((t) => copers.get(t.id)!.length > 0), threats.filter((t) => copers.get(t.id)!.length === 0)]) {
+    while (picked.length < want && pool.length > 0) picked.push(pool.splice(weightedIndex(pool.map((t) => t.weight), ctx.rng), 1)[0]!)
+  }
   const inside = aliveIds(s)
   const outside = s.players.filter((p) => p.status === 'exiled').map((p) => p.id)
   const results = picked.map((t) => ({
     id: t.id,
+    copers: copers.get(t.id)!,
     bunker: inside.length > 0 && evaluateCondition(t.counter, group(inside, true)),
     outside: outside.length > 0 && evaluateCondition(t.counter, group(outside, false)),
   }))

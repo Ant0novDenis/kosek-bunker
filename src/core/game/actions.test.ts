@@ -182,6 +182,34 @@ describe('финал с угрозами', () => {
     expect(ended.phase).toBe('ended')
   })
 
+  it('в финал попадают угрозы, с которыми кто-то из партии мог бы справиться; видно, кто именно', () => {
+    const lt = (x: string) => ({ ru: x, en: x })
+    const always = (id: string) => ({ id, title: lt(id), text: lt('…'), counter: { type: 'playerCount' as const, min: 1 }, weight: 1 })
+    const never = (id: string) => ({ id, title: lt(id), text: lt('…'), counter: { type: 'hasTag' as const, tag: 'nobody-has-this' }, weight: 5 })
+    const saved = pack.threats
+    pack.threats = [always('a1'), always('a2'), always('a3'), never('n1'), never('n2'), never('n3'), never('n4')]
+    try {
+      for (let seed = 1; seed <= 8; seed++) {
+        let s = newGame(4, { actionCards: { enabled: false, perPlayer: 0 } }, seed, pack)
+        for (let guard = 0; guard < 50 && s.phase !== 'final' && s.phase !== 'ended'; guard++) {
+          if (s.phase === 'turns') s = playTurns(s)
+          else if (s.phase === 'voting') {
+            const target = alive(s)[0]!
+            s = voteAll(s, (v, c) => (v === target ? c.find((x) => x !== target)! : target))
+          } else s = act(s, HOST, { type: 'next' })
+        }
+        expect(s.final!.threats.map((t) => t.id).sort()).toEqual(['a1', 'a2', 'a3'])
+        expect(s.final!.threats[0]!.copers.sort()).toEqual(s.players.map((p) => p.id).sort())
+      }
+      pack.threats = [always('a1'), never('n1'), never('n2')]
+      const s = playToEnd()
+      expect(s.final!.threats.map((t) => t.id)).toContain('a1') // своих не хватает — добираем остальными
+      expect(s.final!.threats.find((t) => t.id === 'n1')!.copers).toEqual([])
+    } finally {
+      pack.threats = saved
+    }
+  })
+
   it('угрозы выключены — сразу конец', () => {
     expect(playToEnd({ threats: false }).phase).toBe('ended')
   })

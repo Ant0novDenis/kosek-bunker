@@ -12,6 +12,7 @@ files:
   - package.json
 asar: true
 win:
+  icon: build/icon.ico
   target:
     - portable
 portable:

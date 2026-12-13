@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Kosek Бункер: гермодверь бункера в тёмно-оранжевой гамме «Классики». -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b2723"/>
+      <stop offset="1" stop-color="#121110"/>
+    </linearGradient>
+    <radialGradient id="door" cx="0.42" cy="0.38" r="0.75">
+      <stop offset="0" stop-color="#4d4741"/>
+      <stop offset="1" stop-color="#2a2622"/>
+    </radialGradient>
+    <radialGradient id="inner" cx="0.45" cy="0.4" r="0.7">
+      <stop offset="0" stop-color="#3a3530"/>
+      <stop offset="1" stop-color="#1c1a17"/>
+    </radialGradient>
+    <linearGradient id="orange" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="820">
+      <stop offset="0" stop-color="#ff9a2e"/>
+      <stop offset="1" stop-color="#e66a00"/>
+    </linearGradient>
+    <clipPath id="tile"><rect x="32" y="32" width="960" height="960" rx="210"/></clipPath>
+  </defs>
+
+  <rect x="32" y="32" width="960" height="960" rx="210" fill="url(#bg)"/>
+  <!-- полосы опасности по нижнему краю -->
+  <g clip-path="url(#tile)" opacity="0.9">
+    <rect x="32" y="880" width="960" height="112" fill="#1a1816"/>
+    <g fill="#ff7a00">
+      <path d="M40 992 L120 880 L180 880 L100 992 Z"/>
+      <path d="M200 992 L280 880 L340 880 L260 992 Z"/>
+      <path d="M360 992 L440 880 L500 880 L420 992 Z"/>
+      <path d="M520 992 L600 880 L660 880 L580 992 Z"/>
+      <path d="M680 992 L760 880 L820 880 L740 992 Z"/>
+      <path d="M840 992 L920 880 L980 880 L900 992 Z"/>
+    </g>
+  </g>
+  <rect x="32" y="32" width="960" height="960" rx="210" fill="none" stroke="#3d3833" stroke-width="12"/>
+
+  <!-- дверь -->
+  <circle cx="512" cy="470" r="352" fill="#0d0c0b" opacity="0.6"/>
+  <circle cx="512" cy="460" r="340" fill="url(#door)" stroke="url(#orange)" stroke-width="40"/>
+  <g fill="#ff8a1a">
+    <circle cx="512" cy="168" r="20"/><circle cx="658" cy="207" r="20"/><circle cx="765" cy="314" r="20"/>
+    <circle cx="804" cy="460" r="20"/><circle cx="765" cy="606" r="20"/><circle cx="658" cy="713" r="20"/>
+    <circle cx="512" cy="752" r="20"/><circle cx="366" cy="713" r="20"/><circle cx="259" cy="606" r="20"/>
+    <circle cx="220" cy="460" r="20"/><circle cx="259" cy="314" r="20"/><circle cx="366" cy="207" r="20"/>
+  </g>
+  <circle cx="512" cy="460" r="236" fill="url(#inner)" stroke="#57504a" stroke-width="14"/>
+
+  <!-- штурвал -->
+  <g stroke="url(#orange)" stroke-width="56" stroke-linecap="round">
+    <line x1="512" y1="270" x2="512" y2="650"/>
+    <line x1="347" y1="365" x2="677" y2="555"/>
+    <line x1="347" y1="555" x2="677" y2="365"/>
+  </g>
+  <circle cx="512" cy="460" r="190" fill="none" stroke="url(#orange)" stroke-width="34"/>
+  <circle cx="512" cy="460" r="74" fill="url(#orange)"/>
+  <circle cx="512" cy="460" r="30" fill="#1c1a17"/>
+</svg>

@@ -137,6 +137,7 @@ function createWindow() {
     minHeight: 520,
     show: false,
     title: 'Kosek Бункер',
+    icon: join(import.meta.dirname, '../renderer/icon-256.png'),
     autoHideMenuBar: true,
     webPreferences: {
       preload: join(import.meta.dirname, '../preload/index.cjs'),

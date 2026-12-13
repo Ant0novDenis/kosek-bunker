@@ -12,6 +12,13 @@ export type EditOp =
   | { type: 'moveCard'; category: number; index: number; to: number }
   | { type: 'updateCard'; category: number; index: number; patch: Partial<Card> }
   | { type: 'setText'; target: TextTarget; lang: string; value: string }
+  /** Общие операции по пути — для разделов редактора механик. */
+  | { type: 'setAt'; path: PathSeg[]; value: unknown }
+  | { type: 'insertAt'; path: PathSeg[]; value: unknown; index?: number }
+  | { type: 'removeAt'; path: PathSeg[]; index: number; dropIfEmpty?: boolean }
+  | { type: 'moveAt'; path: PathSeg[]; from: number; to: number }
+
+export type PathSeg = string | number
 
 /** Куда пишется локализуемый текст. */
 export type TextTarget =
@@ -86,6 +93,36 @@ export function applyEdit(pack: Pack, op: EditOp): Pack {
       Object.assign(c.cards[op.index]!, op.patch)
       return p
     }
+    case 'setAt': {
+      const parent = getPath(p, op.path.slice(0, -1))
+      const key = op.path.at(-1)
+      if (!isContainer(parent) || key === undefined) return pack
+      const obj = parent as Record<PathSeg, unknown>
+      const isText = typeof op.value === 'string' && Object.values(obj).every((v) => typeof v === 'string')
+      if (op.value === undefined || (op.value === '' && isText && !Array.isArray(parent))) delete obj[key]
+      else obj[key] = op.value
+      return p
+    }
+    case 'insertAt': {
+      const list = getPath(p, op.path)
+      if (!Array.isArray(list)) return pack
+      list.splice(op.index ?? list.length, 0, op.value)
+      return p
+    }
+    case 'removeAt': {
+      const list = getPath(p, op.path)
+      if (!Array.isArray(list) || !inRange(list, op.index)) return pack
+      list.splice(op.index, 1)
+      if (op.dropIfEmpty && list.length === 0) {
+        const parent = getPath(p, op.path.slice(0, -1)) as Record<PathSeg, unknown>
+        delete parent[op.path.at(-1)!]
+      }
+      return p
+    }
+    case 'moveAt': {
+      const list = getPath(p, op.path)
+      return Array.isArray(list) && move(list, op.from, op.to) ? p : pack
+    }
     case 'setText': {
       const t = op.target
       if (t.kind === 'packName') p.name = setLocalized(p.name, op.lang, op.value)
@@ -105,6 +142,18 @@ export function applyEdit(pack: Pack, op: EditOp): Pack {
       return p
     }
   }
+}
+
+const isContainer = (v: unknown): v is object => typeof v === 'object' && v !== null
+
+/** Значение по пути или undefined. */
+export function getPath(root: unknown, path: readonly PathSeg[]): unknown {
+  let cur: unknown = root
+  for (const seg of path) {
+    if (!isContainer(cur)) return undefined
+    cur = (cur as Record<PathSeg, unknown>)[seg]
+  }
+  return cur
 }
 
 /** Свободный id на основе base: base, base-2, base-3… */

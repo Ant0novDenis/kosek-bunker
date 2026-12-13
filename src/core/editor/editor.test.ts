@@ -122,3 +122,39 @@ describe('newPack со стандартными категориями', () => {
     expect(p.categories[0]!.name.en).toBe('Sex & age')
   })
 })
+
+describe('общие операции по пути (редактор механик)', () => {
+  const lt = (x: string) => ({ ru: x, en: x })
+  it('setAt задаёт значение по пути, пустой текст удаляет перевод, undefined удаляет поле', () => {
+    let p = applyEdit(minimalPack(), { type: 'setAt', path: ['catastrophes'], value: [{ id: 'flood', title: lt('Потоп'), text: lt('Вода'), tags: [], weight: 1 }] })
+    p = applyEdit(p, { type: 'setAt', path: ['catastrophes', 0, 'title', 'en'], value: '' })
+    expect(p.catastrophes![0]!.title).toEqual({ ru: 'Потоп' })
+    p = applyEdit(p, { type: 'setAt', path: ['categories', 0, 'cards', 0, 'requires'], value: { type: 'chance', p: 0.5 } })
+    expect(p.categories[0]!.cards[0]!.requires).toEqual({ type: 'chance', p: 0.5 })
+    p = applyEdit(p, { type: 'setAt', path: ['categories', 0, 'cards', 0, 'requires'], value: undefined })
+    expect('requires' in p.categories[0]!.cards[0]!).toBe(false)
+  })
+
+  it('insertAt / removeAt / moveAt для списков', () => {
+    let p = applyEdit(minimalPack(), { type: 'setAt', path: ['threats'], value: [] })
+    p = applyEdit(p, { type: 'insertAt', path: ['threats'], value: { id: 'a', title: lt('A'), text: lt('a'), counter: { type: 'chance', p: 1 }, weight: 1 } })
+    p = applyEdit(p, { type: 'insertAt', path: ['threats'], value: { id: 'b', title: lt('B'), text: lt('b'), counter: { type: 'chance', p: 1 }, weight: 1 } })
+    p = applyEdit(p, { type: 'moveAt', path: ['threats'], from: 1, to: 0 })
+    expect(p.threats!.map((t) => t.id)).toEqual(['b', 'a'])
+    p = applyEdit(p, { type: 'removeAt', path: ['threats'], index: 0 })
+    expect(p.threats!.map((t) => t.id)).toEqual(['a'])
+  })
+
+  it('неверный путь — без изменений', () => {
+    const p = minimalPack()
+    expect(applyEdit(p, { type: 'setAt', path: ['nope', 3, 'x'], value: 1 })).toBe(p)
+    expect(applyEdit(p, { type: 'removeAt', path: ['categories'], index: 99 })).toBe(p)
+    expect(applyEdit(p, { type: 'insertAt', path: ['name'], value: 1 })).toBe(p)
+  })
+
+  it('пустой список, ставший ненужным, удаляется (removeAt последнего)', () => {
+    let p = applyEdit(minimalPack(), { type: 'setAt', path: ['threats'], value: [{ id: 'a', title: lt('A'), text: lt('a'), counter: { type: 'chance', p: 1 }, weight: 1 }] })
+    p = applyEdit(p, { type: 'removeAt', path: ['threats'], index: 0, dropIfEmpty: true })
+    expect('threats' in p).toBe(false)
+  })
+})

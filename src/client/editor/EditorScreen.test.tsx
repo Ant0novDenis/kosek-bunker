@@ -156,3 +156,17 @@ describe('EditorScreen: один язык на экране', () => {
     expect(screen.getByText(/Вес — как часто карта выпадает/)).toBeTruthy()
   })
 })
+
+describe('EditorScreen: копия встроенного пака', () => {
+  it('после «Сделать копию» сохраняется именно копия (а не «такой id уже есть»)', async () => {
+    packs.list.mockResolvedValue({ packs: [{ id: 'test', builtIn: true }], broken: [] })
+    const { rerender } = render(<EditorScreen packId="test" />)
+    await screen.findByRole('button', { name: 'Сделать копию и редактировать' })
+    packs.list.mockResolvedValue({ packs: [{ id: 'test', builtIn: true }, { id: 'test-copy', builtIn: false }], broken: [] })
+    packs.get.mockResolvedValue({ ...minimalPack(), id: 'test-copy' })
+    rerender(<EditorScreen packId="test-copy" />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Сохранить' }))
+    await waitFor(() => expect(packs.save).toHaveBeenCalled())
+    expect(packs.save.mock.calls[0]![1]).toBe('test-copy')
+  })
+})

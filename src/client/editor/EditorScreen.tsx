@@ -41,6 +41,9 @@ export function EditorScreen({ packId }: { packId?: string }) {
 
   useEffect(() => {
     let alive = true
+    // Открыли другой пак (например, только что сделанную копию) — сохранять под его id.
+    setSavedId(packId)
+    setSelection({ kind: 'pack' })
     void (async () => {
       const list = await bridge?.packs.list()
       const pack = packId ? await bridge?.packs.get(packId) : newPack(uniqueId('my-pack', list?.packs.map((p) => p.id) ?? []), [i18n.language === 'en' ? 'en' : 'ru'])

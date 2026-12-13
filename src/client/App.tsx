@@ -38,7 +38,7 @@ export function App({ mode = 'desktop' }: { mode?: AppMode }) {
     case 'lobby':
       return <LobbyScreen onExit={() => go({ name: 'home' })} onOtherAddress={() => go({ name: 'join' })} />
     case 'editor':
-      return <EditorScreen {...(screen.packId ? { packId: screen.packId } : {})} />
+      return <EditorScreen key={screen.packId ?? 'new'} {...(screen.packId ? { packId: screen.packId } : {})} />
     case 'stub':
       return <StubScreen titleKey={screen.titleKey} stage={screen.stage} />
   }

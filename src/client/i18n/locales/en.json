@@ -237,7 +237,7 @@
     "diagRunning": "Checking…",
     "diagOk": "reachable",
     "diagFail": "unreachable",
-    "diagHelp": "If the phone cannot open it: the phone and the computer must be on the same Wi-Fi (not a guest network), and connections must be allowed in the firewall (button above; the installer does it for you).",
+    "diagHelp": "If the phone cannot open it: the phone and the computer must be on the same Wi-Fi (not a guest network), and connections must be allowed in the firewall (button above; the installer does it for you). If an address is “unreachable” even here, an active VPN is the usual cause: turn it off while playing or allow local network access in it.",
     "gameRunning": "Game in progress",
     "backToLobby": "Back to lobby",
     "confirmKick": "Remove “{{name}}”?",

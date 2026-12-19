@@ -29,3 +29,19 @@ describe('иконка приложения', () => {
     expect(html).toContain('<link rel="apple-touch-icon" href="./apple-touch-icon.png" />')
   })
 })
+
+describe('веб-приложение для телефона', () => {
+  it('манифест: название, тёмная тема, полноэкранный запуск, иконки 192 и 512', () => {
+    const m = JSON.parse(readFileSync(file('src/client/public/manifest.webmanifest'), 'utf8')) as Record<string, unknown>
+    expect(m).toMatchObject({ name: 'Kosek Бункер', short_name: 'Бункер', display: 'standalone', start_url: './', scope: './', background_color: '#121212', theme_color: '#121212', lang: 'ru' })
+    const icons = m['icons'] as { src: string; sizes: string }[]
+    expect(icons.map((i) => i.sizes)).toEqual(['192x192', '512x512', '512x512'])
+    for (const i of icons) expect([i.src, existsSync(file(`src/client/public/${i.src}`))]).toEqual([i.src, true])
+  })
+  it('страница подключает манифест и режим «на весь экран» для iPhone', () => {
+    const html = readFileSync(file('src/client/index.html'), 'utf8')
+    expect(html).toContain('<link rel="manifest" href="./manifest.webmanifest" />')
+    expect(html).toContain('<meta name="apple-mobile-web-app-capable" content="yes" />')
+    expect(html).toContain('<meta name="apple-mobile-web-app-title" content="Бункер" />')
+  })
+})

@@ -1,3 +1,4 @@
+import { HomeScreenTip } from '../lobby/HomeScreenTip'
 import { useTranslation } from 'react-i18next'
 import { GameScreen } from '../game/GameScreen'
 import { ConnectionBanner } from '../lobby/ConnectionBanner'
@@ -40,7 +41,10 @@ export function LobbyScreen({ onExit, onOtherAddress }: { onExit?: () => void; o
       <ConnectionBanner {...(onOtherAddress ? { onOtherAddress } : {})} {...(leave ? { onLeave: leave } : {})} />
       <ErrorBanner ignore={you ? [] : ['nickTaken']} />
       {!lobby ? null : !you ? (
-        <JoinForm />
+        <>
+          <JoinForm />
+          {!isHostWindow && <HomeScreenTip />}
+        </>
       ) : lobby.phase === 'game' ? (
         <GameScreen />
       ) : (
@@ -52,7 +56,7 @@ export function LobbyScreen({ onExit, onOtherAddress }: { onExit?: () => void; o
           <div className="lobby-grid">
             <div>
               <MembersPanel />
-              {isHostWindow && <InvitePanel />}
+              {isHostWindow ? <InvitePanel /> : <HomeScreenTip />}
             </div>
             <div>
               <SettingsPanel />

@@ -74,6 +74,7 @@ describe('HTTP', () => {
     const js = await fetch(base + '/assets/app.js')
     expect(js.headers.get('content-type')).toContain('javascript')
     expect((await fetch(base + '/assets/app.css')).headers.get('content-type')).toContain('text/css')
+    expect((await fetch(base + '/manifest.webmanifest')).headers.get('content-type')).toBe('application/manifest+json')
   })
 
   it('нет файла → 404; выйти за папку нельзя', async () => {

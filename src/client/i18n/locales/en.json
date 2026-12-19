@@ -775,5 +775,12 @@
       "noReleases": "Could not check: there are no releases yet.",
       "badResponse": "Could not check: GitHub sent an unexpected answer."
     }
+  },
+  "homeTip": {
+    "title": "Add the game to your Home Screen",
+    "ios": "In Safari tap Share (the square with an arrow) → “Add to Home Screen” → “Add”. The game will open with its own icon, full screen, without the address bar.",
+    "android": "In Chrome tap the ⋮ menu → “Add to Home screen” (or “Install app”) → “Add”. The game icon will appear on your screen.",
+    "note": "The shortcut points to this computer’s address. If the host’s address changes, open the new link or QR code and add the shortcut again.",
+    "hide": "Don’t show again"
   }
 }

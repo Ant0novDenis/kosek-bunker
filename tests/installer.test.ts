@@ -23,6 +23,10 @@ describe('установщик', () => {
       expect(uninstall).toContain(`netsh ${netshDeleteArgs(r).join(' ')}`)
     }
   })
+  it('релиз на GitHub публикуется сразу (черновик не видно приложению)', () => {
+    expect(yml).toMatch(/publish:[\s\S]*releaseType: release/)
+  })
+
   it('сборка локально не публикует релиз', () => {
     const pkg = JSON.parse(read('package.json')) as { scripts: Record<string, string> }
     expect(pkg.scripts['dist']).toContain('--publish never')

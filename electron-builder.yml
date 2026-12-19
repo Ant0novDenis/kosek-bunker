@@ -43,3 +43,4 @@ publish:
   provider: github
   owner: Ant0novDenis
   repo: kosek-bunker
+  releaseType: release

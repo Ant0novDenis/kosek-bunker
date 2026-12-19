@@ -773,7 +773,8 @@
     "failed": {
       "offline": "Could not check: no connection to GitHub. Playing is not affected.",
       "noReleases": "Could not check: there are no releases yet.",
-      "badResponse": "Could not check: GitHub sent an unexpected answer."
+      "badResponse": "Could not check: GitHub sent an unexpected answer.",
+      "rateLimited": "Could not check: GitHub temporarily limited checks from this network. Try again later."
     }
   },
   "homeTip": {

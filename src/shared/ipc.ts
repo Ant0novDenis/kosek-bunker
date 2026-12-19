@@ -53,7 +53,7 @@ export type FirewallAllowResult = { ok: true; allowed: true } | { ok: false; rea
 export type UpdateCheckResult =
   | { status: 'upToDate'; current: string }
   | { status: 'available'; current: string; latest: string; notes: string; url: string }
-  | { status: 'failed'; reason: 'offline' | 'noReleases' | 'badResponse' }
+  | { status: 'failed'; reason: 'offline' | 'noReleases' | 'rateLimited' | 'badResponse' }
 
 /** Установка обновления: только у установленной версии и не во время партии. */
 export type UpdateInstallResult = { ok: true } | { ok: false; reason: 'portable' | 'inGame' | 'failed'; message?: string }

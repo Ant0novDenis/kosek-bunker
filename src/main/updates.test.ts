@@ -32,5 +32,7 @@ describe('проверка обновлений', () => {
     expect(await checkForUpdate({ current: '0.9.5', fetch: offline })).toEqual({ status: 'failed', reason: 'offline' })
     expect(await checkForUpdate({ current: '0.9.5', fetch: okFetch({ message: 'Not Found' }, 404) })).toEqual({ status: 'failed', reason: 'noReleases' })
     expect(await checkForUpdate({ current: '0.9.5', fetch: okFetch({ nope: 1 }) })).toEqual({ status: 'failed', reason: 'badResponse' })
+    expect(await checkForUpdate({ current: '0.9.5', fetch: okFetch({ message: 'API rate limit exceeded' }, 403) })).toEqual({ status: 'failed', reason: 'rateLimited' })
+    expect(await checkForUpdate({ current: '0.9.5', fetch: okFetch({}, 429) })).toEqual({ status: 'failed', reason: 'rateLimited' })
   })
 })

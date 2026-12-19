@@ -30,6 +30,7 @@ export async function checkForUpdate(opts: { current: string; fetch?: FetchLike;
     return { status: 'failed', reason: 'offline' }
   }
   if (res.status === 404) return { status: 'failed', reason: 'noReleases' }
+  if (res.status === 403 || res.status === 429) return { status: 'failed', reason: 'rateLimited' }
   if (!res.ok) return { status: 'failed', reason: 'badResponse' }
   let body: unknown
   try {

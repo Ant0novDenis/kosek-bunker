@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import { IPC, type AppInfo, type OpenLogsResult } from '@shared/ipc'
+import { IPC, type AppInfo, type FirewallAllowResult, type FirewallStatus, type OpenLogsResult, type UpdateCheckResult, type UpdateInstallResult } from '@shared/ipc'
 import type { ClientErrorReport } from '@shared/clientError'
 
 // Минимальный мост: окно не получает доступа к Node — только к этим функциям.
@@ -30,6 +30,15 @@ contextBridge.exposeInMainWorld('bunker', {
     discard: () => ipcRenderer.invoke(IPC.savesDiscard),
     exportFile: () => ipcRenderer.invoke(IPC.savesExport),
     importFile: (port: number) => ipcRenderer.invoke(IPC.savesImport, { port }),
+  },
+  firewall: {
+    status: (): Promise<FirewallStatus> => ipcRenderer.invoke(IPC.firewallStatus),
+    allow: (): Promise<FirewallAllowResult> => ipcRenderer.invoke(IPC.firewallAllow),
+  },
+  updates: {
+    check: (): Promise<UpdateCheckResult> => ipcRenderer.invoke(IPC.updateCheck),
+    install: (): Promise<UpdateInstallResult> => ipcRenderer.invoke(IPC.updateInstall),
+    openRelease: (url: string): Promise<{ ok: boolean }> => ipcRenderer.invoke(IPC.openExternal, url),
   },
   presets: {
     list: () => ipcRenderer.invoke(IPC.presetsList),

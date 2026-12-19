@@ -1,6 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { app, BrowserWindow, dialog, ipcMain, session, shell } from 'electron'
+import electronUpdater from 'electron-updater'
 import type { PackBundle } from '@core/pack/archive'
 import { importPackXml } from '@core/pack/xml/importXml'
 import { ClientErrorReportSchema } from '@shared/clientError'
@@ -11,7 +12,10 @@ import { createRotatingFileSink } from './log/rotatingFileSink'
 import { DiscoveryList, startListener } from '../server/discovery'
 import { registerHostIpc } from './host/hostIpc'
 import { createHostService, type HostService } from './host/hostService'
+import { createFirewall } from './firewall'
 import { createPackStore } from './packs/packStore'
+import { checkForUpdate } from './updates'
+import { createUpdateInstaller } from './updateInstaller'
 import { createPresetStore } from './presets'
 import { createSaveStore } from './saves/saveStore'
 import { registerSavesIpc } from './saves/savesIpc'
@@ -50,7 +54,8 @@ function registerIpc() {
     }
     return { ok: true }
   })
-  ipcMain.handle(IPC.appInfo, (): AppInfo => ({ version: app.getVersion(), platform: process.platform, logsDir }))
+  ipcMain.handle(IPC.appInfo, (): AppInfo => ({ version: app.getVersion(), platform: process.platform, logsDir, portable: PORTABLE }))
+  registerSystem()
 
   const store = createPackStore({ dir: join(app.getPath('userData'), 'packs'), builtIns: loadBuiltInPacks(), log })
   registerHosting(store)
@@ -77,7 +82,50 @@ function registerIpc() {
   })
 }
 
+const { autoUpdater } = electronUpdater
 let hostService: HostService | undefined
+
+/** Портативная сборка (electron-builder выставляет эту переменную при запуске portable-exe). */
+const PORTABLE = !!process.env['PORTABLE_EXECUTABLE_DIR']
+
+/** Брандмауэр, обновления, внешние ссылки. */
+function registerSystem() {
+  const firewall = createFirewall({ platform: process.platform })
+  ipcMain.handle(IPC.firewallStatus, () => firewall.status())
+  ipcMain.handle(IPC.firewallAllow, async () => {
+    const r = await firewall.allow()
+    log.info('правило брандмауэра', { result: r })
+    return r
+  })
+  ipcMain.handle(IPC.updateCheck, async () => {
+    const r = await checkForUpdate({ current: app.getVersion() })
+    log.info('проверка обновлений', { result: r.status, ...(r.status === 'available' ? { latest: r.latest } : {}), ...(r.status === 'failed' ? { reason: r.reason } : {}) })
+    return r
+  })
+  const installer = createUpdateInstaller({
+    portable: PORTABLE || !app.isPackaged,
+    gameRunning: () => {
+      const g = hostService?.room()?.snapshot().game
+      return !!g && g.phase !== 'ended'
+    },
+    updater: () => {
+      autoUpdater.autoDownload = false
+      autoUpdater.logger = null
+      return autoUpdater
+    },
+  })
+  ipcMain.handle(IPC.updateInstall, async () => {
+    const r = await installer.install()
+    if (!r.ok) log.warn('обновление не установлено', { result: r })
+    return r
+  })
+  // Только страницы релизов на GitHub — окно не может открыть произвольный адрес.
+  ipcMain.handle(IPC.openExternal, async (_e, url: unknown) => {
+    if (typeof url !== 'string' || !/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/releases(\/|$)/.test(url)) return { ok: false }
+    await shell.openExternal(url)
+    return { ok: true }
+  })
+}
 
 /** Лобби на этом компьютере, автопоиск чужих лобби, пресеты настроек. */
 function registerHosting(store: ReturnType<typeof createPackStore>) {

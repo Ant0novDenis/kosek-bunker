@@ -25,7 +25,8 @@
     "logs": "Logs",
     "logsHint": "If something breaks, attach the files from the logs folder to your bug report.",
     "openLogs": "Open logs folder",
-    "logsDesktopOnly": "Logs are stored on the host computer."
+    "logsDesktopOnly": "Logs are stored on the host computer.",
+    "network": "Network"
   },
   "errors": {
     "crashTitle": "Something went wrong",
@@ -236,7 +237,7 @@
     "diagRunning": "Checking…",
     "diagOk": "reachable",
     "diagFail": "unreachable",
-    "diagHelp": "If the phone can't open it: the phone and the computer must be on the same Wi-Fi (not a guest network). Allow the app in Windows Firewall: “Windows Security → Firewall → Allow an app” and tick “Private networks”. The portable version does not add the rule automatically.",
+    "diagHelp": "If the phone cannot open it: the phone and the computer must be on the same Wi-Fi (not a guest network), and connections must be allowed in the firewall (button above; the installer does it for you).",
     "gameRunning": "Game in progress",
     "backToLobby": "Back to lobby",
     "confirmKick": "Remove “{{name}}”?",
@@ -746,5 +747,33 @@
     "start": "Start the game",
     "waiting": "Waiting for the game to start…",
     "collapse": "Collapse"
+  },
+  "firewall": {
+    "allow": "Allow connections in the firewall",
+    "allowed": "Connections are allowed in Windows Firewall (ports 47800 and 47801).",
+    "notAllowed": "Windows Firewall may block phones and other PCs from reaching this computer. Allow connections — Windows will ask for administrator rights once.",
+    "denied": "Did not work: Windows did not grant administrator rights. Click again and answer “Yes”.",
+    "notApplied": "The command ran but the rule did not appear. Allow the app manually: “Windows Security → Firewall → Allow an app”.",
+    "unsupported": "The app cannot configure this system’s firewall."
+  },
+  "updates": {
+    "title": "Updates",
+    "onStart": "Check for updates on start",
+    "check": "Check for updates",
+    "checking": "Checking…",
+    "upToDate": "You have the latest version ({{version}}).",
+    "available": "Version {{version}} is available",
+    "install": "Download and install",
+    "openRelease": "Open the release page",
+    "downloading": "Downloading… The app will restart afterwards.",
+    "inGame": "A game is in progress — install the update after it.",
+    "portable": "This is the portable version — download the new one from the release page.",
+    "installFailed": "Could not install: {{reason}}",
+    "details": "Details",
+    "failed": {
+      "offline": "Could not check: no connection to GitHub. Playing is not affected.",
+      "noReleases": "Could not check: there are no releases yet.",
+      "badResponse": "Could not check: GitHub sent an unexpected answer."
+    }
   }
 }

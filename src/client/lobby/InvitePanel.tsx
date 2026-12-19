@@ -1,3 +1,4 @@
+import { FirewallPanel } from '../system/FirewallPanel'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Diagnostics, HostInfo } from '@shared/host'
@@ -47,6 +48,7 @@ export function InvitePanel() {
           </ul>
         </details>
       )}
+      <FirewallPanel />
       <div className="row">
         <button disabled={checking} onClick={() => void check()}>
           {checking ? t('lobby.diagRunning') : t('lobby.diagnostics')}

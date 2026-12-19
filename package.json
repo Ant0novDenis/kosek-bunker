@@ -22,6 +22,7 @@
     "e2e": "electron-vite build && vitest run --config vitest.e2e.config.ts"
   },
   "dependencies": {
+    "electron-updater": "^6.8.11",
     "fflate": "^0.8.4",
     "i18next": "^27.2.12",
     "qrcode": "^1.5.4",

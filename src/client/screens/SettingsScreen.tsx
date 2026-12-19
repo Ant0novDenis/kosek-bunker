@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import type { AppInfo } from '@shared/ipc'
 import { getBridge } from '../bridge'
 import { DeviceSettings } from '../ui/DeviceSettings'
+import { FirewallPanel } from '../system/FirewallPanel'
+import { UpdatePanel } from '../system/UpdatePanel'
 import { BackButton } from './BackButton'
 
 export function SettingsScreen() {
@@ -34,6 +36,14 @@ export function SettingsScreen() {
       <h2>{t('settings.title')}</h2>
 
       <DeviceSettings />
+
+      {bridge?.firewall && (
+        <section className="panel">
+          <h3>{t('settings.network')}</h3>
+          <FirewallPanel />
+        </section>
+      )}
+      <UpdatePanel />
 
       <section className="panel">
         <h3>{t('settings.logs')}</h3>

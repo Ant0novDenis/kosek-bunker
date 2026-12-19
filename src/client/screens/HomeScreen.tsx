@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useNav, type Screen } from '../state/nav'
+import { UpdateBanner } from '../system/UpdatePanel'
 
 const ITEMS: { key: string; target: Screen }[] = [
   { key: 'menu.createLobby', target: { name: 'createLobby' } },
@@ -18,6 +19,7 @@ export function HomeScreen() {
         <h1>{t('app.title')}</h1>
         <p className="muted">{t('app.tagline')}</p>
       </header>
+      <UpdateBanner />
       <nav className="menu">
         {ITEMS.map((item) => (
           <button key={item.key} className="menu-button" onClick={() => go(item.target)}>

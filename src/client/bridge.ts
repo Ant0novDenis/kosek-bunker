@@ -1,5 +1,5 @@
 import type { ClientErrorReport } from '@shared/clientError'
-import type { AppInfo, OpenLogsResult } from '@shared/ipc'
+import type { AppInfo, FirewallAllowResult, FirewallStatus, OpenLogsResult, UpdateCheckResult, UpdateInstallResult } from '@shared/ipc'
 import type { Diagnostics, DiscoveredLobbyInfo, HostInfo, HostStartResult, SaveInfo, SettingsPreset } from '@shared/host'
 import type { PackActionResult, PackExportFormat, PackImportResponse, PackList, PackSaveResult } from '@shared/packs'
 import type { Pack } from '@core/pack/types'
@@ -18,6 +18,15 @@ export interface DesktopBridge {
     discard(): Promise<void>
     exportFile(): Promise<PackActionResult<{ path: string }>>
     importFile(port: number): Promise<HostStartResult | { ok: false; code: 'cancelled' }>
+  }
+  firewall?: {
+    status(): Promise<FirewallStatus>
+    allow(): Promise<FirewallAllowResult>
+  }
+  updates?: {
+    check(): Promise<UpdateCheckResult>
+    install(): Promise<UpdateInstallResult>
+    openRelease(url: string): Promise<{ ok: boolean }>
   }
   presets: {
     list(): Promise<SettingsPreset[]>

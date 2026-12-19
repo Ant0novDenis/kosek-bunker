@@ -377,3 +377,5 @@ details.requires summary { cursor: pointer; color: var(--muted); font-size: 0.9r
 
 /* встроенный пак открыт только для просмотра — поля явно неактивны */
 fieldset:disabled input, fieldset:disabled select, fieldset:disabled textarea, fieldset:disabled button, fieldset:disabled .chip { opacity: 0.55; cursor: not-allowed; }
+.update-notes { white-space: pre-wrap; font: inherit; font-size: 0.9rem; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px; max-height: 200px; overflow: auto; }
+.update-banner { margin-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
